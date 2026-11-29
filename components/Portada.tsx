@@ -25,10 +25,10 @@ export default function Portada({
             separa tu pollera con depósito.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="#catalogo" className="boton-lleno">
+            <Link href="/catalogo" className="boton-lleno">
               Ver catálogo
             </Link>
-            <Link href="#como-funciona" className="boton-contorno">
+            <Link href="/como-funciona" className="boton-contorno">
               Cómo funciona
             </Link>
           </div>
@@ -62,7 +62,7 @@ export default function Portada({
                 />
               ) : (
                 <div className="grid h-full place-items-center text-center">
-                  <span className="font-display text-2xl text-white">Polleras Mi Tierra</span>
+                  <span className="font-display text-2xl text-white">Polleras de Mi Tierra</span>
                 </div>
               )}
             </div>

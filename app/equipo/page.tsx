@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import BotonAccion from "@/components/BotonAccion";
+import BotonEnvio from "@/components/BotonEnvio";
 import {
   cancelarReservaForm,
   confirmarDepositoForm,
   entrarEquipo,
   marcarDevueltaForm,
   nuevaReservaForm,
+  reenviarCorreoForm,
   salirEquipo,
 } from "@/app/actions";
 import { accesoValido, codigoEquipo } from "@/lib/acceso";
@@ -32,7 +34,7 @@ function aviso(mensaje: string | string[] | undefined): string {
     return "Ese código no es correcto.";
   }
   if (valor === "datos") {
-    return "Revisa la fecha, el teléfono y el monto del depósito.";
+    return "Revisa la fecha, el teléfono, el correo y el monto del depósito.";
   }
   return valor;
 }
@@ -73,7 +75,10 @@ export default async function Equipo({
     estado?: string;
   }>;
 }) {
-  const { mensaje, q, estado } = await searchParams;
+  const { mensaje, q, estado: estadoParam } = await searchParams;
+  const estadosValidos = new Set(["TODOS", "PENDIENTE", "CONFIRMADA", "DEVUELTA", "CANCELADA"]);
+  const estado =
+    estadoParam !== undefined && estadosValidos.has(estadoParam) ? estadoParam : "TODOS";
   const noticia = aviso(mensaje);
   const hayCodigo = codigoEquipo() !== "";
   const almacen = await cookies();
@@ -137,17 +142,17 @@ export default async function Equipo({
               required
               className="mt-2 w-full rounded-xl border border-vino/20 bg-crema px-4 py-3 outline-none focus:border-rose-500"
             />
-            <button
-              type="submit"
+            <BotonEnvio
+              pendiente="Entrando..."
               className="mt-4 rounded-full bg-rose-700 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-800"
             >
               Entrar
-            </button>
+            </BotonEnvio>
           </form>
         )}
 
         {hayCodigo && autorizado && (
-          <PanelReservas filtro={q ?? ""} estado={estado ?? "TODOS"} />
+          <PanelReservas filtro={q ?? ""} estado={estado} />
         )}
       </main>
     </div>
@@ -189,6 +194,11 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
     { etiqueta: "Depósitos recibidos", valor: formatoPrecio.format(cobrado) },
   ];
 
+  const ocultosFiltro = [
+    { nombre: "q", valor: filtro },
+    { nombre: "estado", valor: estado },
+  ];
+
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -206,9 +216,9 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
             {origen === "real" ? "Datos conectados" : "Datos de ejemplo"}
           </span>
           <form action={salirEquipo}>
-            <button type="submit" className="text-sm font-semibold text-vino hover:underline">
+            <BotonEnvio pendiente="Saliendo..." className="text-sm font-semibold text-vino hover:underline">
               Salir
-            </button>
+            </BotonEnvio>
           </form>
         </div>
       </div>
@@ -230,6 +240,9 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
           Para cuando la clienta llama o escribe. Si el depósito ya entró, márcalo como confirmado.
         </p>
         <form action={nuevaReservaForm} className="mt-4 grid gap-4 sm:grid-cols-2">
+          {ocultosFiltro.map((campo) => (
+            <input key={campo.nombre} type="hidden" name={campo.nombre} value={campo.valor} />
+          ))}
           <label className="text-xs font-semibold text-stone-700">
             Nombre de la clienta
             <input name="clienteNombre" required className="mt-1 w-full rounded-xl border border-vino/20 px-3 py-2 font-normal" />
@@ -237,6 +250,10 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
           <label className="text-xs font-semibold text-stone-700">
             Teléfono
             <input name="clienteTelefono" type="tel" required className="mt-1 w-full rounded-xl border border-vino/20 px-3 py-2 font-normal" />
+          </label>
+          <label className="text-xs font-semibold text-stone-700">
+            Correo electrónico
+            <input name="clienteCorreo" type="email" required className="mt-1 w-full rounded-xl border border-vino/20 px-3 py-2 font-normal" />
           </label>
           <label className="text-xs font-semibold text-stone-700">
             Pollera
@@ -274,12 +291,12 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
             <input name="confirmada" type="checkbox" className="size-4 accent-rose-700" />
             Ya recibí el depósito
           </label>
-          <button
-            type="submit"
+          <BotonEnvio
+            pendiente="Guardando..."
             className="rounded-full bg-rose-700 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-800 sm:col-span-2 sm:justify-self-start"
           >
             Guardar reserva
-          </button>
+          </BotonEnvio>
         </form>
       </details>
 
@@ -303,9 +320,12 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
             ))}
           </select>
         </label>
-        <button type="submit" className="rounded-full border border-vino/20 px-4 py-2 text-sm font-semibold text-vino hover:bg-crema">
+        <BotonEnvio
+          pendiente="Filtrando..."
+          className="rounded-full border border-vino/20 px-4 py-2 text-sm font-semibold text-vino hover:bg-crema"
+        >
           Filtrar
-        </button>
+        </BotonEnvio>
       </form>
 
       <p className="mt-6 text-sm text-stone-600">
@@ -329,6 +349,19 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
                 <div>
                   <h2 className="text-lg font-semibold">{reserva.clienteNombre}</h2>
                   <p className="text-sm text-stone-600">{reserva.clienteTelefono}</p>
+                  {reserva.clienteCorreo === null ? null : (
+                    <a
+                      href={`mailto:${reserva.clienteCorreo}`}
+                      className="text-sm text-rose-800 underline"
+                    >
+                      {reserva.clienteCorreo}
+                    </a>
+                  )}
+                  <p className="mt-1 text-xs text-stone-500">
+                    {reserva.correoEnviadoEn === null
+                      ? "Correo sin enviar"
+                      : `Correo enviado ${horaBonita(reserva.correoEnviadoEn)}`}
+                  </p>
                 </div>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-semibold ${
@@ -351,6 +384,9 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
               {reserva.estado === "PENDIENTE" ? (
                 <form action={confirmarDepositoForm} className="mt-4 flex flex-wrap items-end gap-3 border-t border-stone-100 pt-4">
                   <input type="hidden" name="id" value={reserva.id} />
+                  {ocultosFiltro.map((campo) => (
+                    <input key={campo.nombre} type="hidden" name={campo.nombre} value={campo.valor} />
+                  ))}
                   <div>
                     <label htmlFor={`metodo-${reserva.id}`} className="block text-xs font-semibold text-stone-700">
                       Forma de pago
@@ -380,12 +416,12 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
                       className="mt-1 w-32 rounded-lg border border-vino/20 bg-white px-3 py-2 text-sm"
                     />
                   </div>
-                  <button
-                    type="submit"
+                  <BotonEnvio
+                    pendiente="Confirmando..."
                     className="rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
                   >
                     Confirmar depósito
-                  </button>
+                  </BotonEnvio>
                   <span className="text-xs text-stone-500">Esperado: {formatoPrecio.format(esperado)}</span>
                 </form>
               ) : (
@@ -411,6 +447,14 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
                 >
                   Llamar
                 </a>
+                <BotonAccion
+                  action={reenviarCorreoForm}
+                  id={reserva.id}
+                  etiqueta="Enviar/reenviar correo"
+                  pendiente="Enviando correo..."
+                  estilo="suave"
+                  ocultos={ocultosFiltro}
+                />
                 {reserva.estado === "CONFIRMADA" ? (
                   <BotonAccion
                     action={marcarDevueltaForm}
@@ -418,6 +462,7 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
                     etiqueta="Marcar devuelta"
                     pregunta="¿La pollera ya volvió al taller?"
                     estilo="suave"
+                  ocultos={ocultosFiltro}
                   />
                 ) : null}
                 {reserva.estado === "PENDIENTE" || reserva.estado === "CONFIRMADA" ? (
@@ -426,6 +471,7 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
                     id={reserva.id}
                     etiqueta="Cerrar solicitud"
                     pregunta="¿Cerrar esta reserva? La fecha volverá a quedar libre."
+                    ocultos={ocultosFiltro}
                   />
                 ) : null}
               </div>

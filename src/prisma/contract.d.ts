@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'2ba783fe648ec7f2acccc10c77f5729ca5a2b8d53726df4c80e4b2b78a219912'>;
+  StorageHashBase<'3fe89a29accd435680f1fb4f8fb52f0ca59dd84745c8fe1bb9c5edc9a5c6a98c'>;
 export type ExecutionHash =
-  ExecutionHashBase<'3a823f96dece6a80f06934c9415e7d1307323ae15405c798ca1c76281c7354ff'>;
+  ExecutionHashBase<'c36dc040a9f764da756e4b43003c7f830825de156aa32f994b5ea47a7749b3c6'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -273,6 +273,12 @@ type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
+      readonly CorreoEnvio: {
+        readonly tipo: {
+          readonly output: 'RESERVA' | 'CITA' | 'DEVOLUCION';
+          readonly input: 'RESERVA' | 'CITA' | 'DEVOLUCION';
+        };
+      };
       readonly Reserva: {
         readonly estado: {
           readonly output: 'PENDIENTE' | 'CONFIRMADA' | 'CANCELADA' | 'DEVUELTA';
@@ -314,6 +320,12 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
+    readonly correos_enviados: {
+      readonly tipo: {
+        readonly output: 'RESERVA' | 'CITA' | 'DEVOLUCION';
+        readonly input: 'RESERVA' | 'CITA' | 'DEVOLUCION';
+      };
+    };
     readonly reservas: {
       readonly estado: {
         readonly output: 'PENDIENTE' | 'CONFIRMADA' | 'CANCELADA' | 'DEVUELTA';
@@ -368,6 +380,18 @@ export namespace Models {
     reserva: public_Reserva;
     readonly [RelationKeys]?: 'pollera' | 'reserva';
   };
+  export type public_CorreoEnvio = {
+    asunto: FieldOutputTypes['public']['CorreoEnvio']['asunto'];
+    creadoEn: FieldOutputTypes['public']['CorreoEnvio']['creadoEn'];
+    destinatario: FieldOutputTypes['public']['CorreoEnvio']['destinatario'];
+    error: FieldOutputTypes['public']['CorreoEnvio']['error'];
+    estado: FieldOutputTypes['public']['CorreoEnvio']['estado'];
+    id: FieldOutputTypes['public']['CorreoEnvio']['id'];
+    reservaId: FieldOutputTypes['public']['CorreoEnvio']['reservaId'];
+    tipo: FieldOutputTypes['public']['CorreoEnvio']['tipo'];
+    reserva: public_Reserva | null;
+    readonly [RelationKeys]?: 'reserva';
+  };
   export type public_Pollera = {
     activa: FieldOutputTypes['public']['Pollera']['activa'];
     color: FieldOutputTypes['public']['Pollera']['color'];
@@ -397,8 +421,10 @@ export namespace Models {
   export type public_Reserva = {
     actualizadoEn: FieldOutputTypes['public']['Reserva']['actualizadoEn'];
     avisoEnviadoEn: FieldOutputTypes['public']['Reserva']['avisoEnviadoEn'];
+    clienteCorreo: FieldOutputTypes['public']['Reserva']['clienteCorreo'];
     clienteNombre: FieldOutputTypes['public']['Reserva']['clienteNombre'];
     clienteTelefono: FieldOutputTypes['public']['Reserva']['clienteTelefono'];
+    correoEnviadoEn: FieldOutputTypes['public']['Reserva']['correoEnviadoEn'];
     creadoEn: FieldOutputTypes['public']['Reserva']['creadoEn'];
     depositoConfirmado: FieldOutputTypes['public']['Reserva']['depositoConfirmado'];
     depositoMonto: FieldOutputTypes['public']['Reserva']['depositoMonto'];
@@ -415,9 +441,10 @@ export namespace Models {
     polleraId: FieldOutputTypes['public']['Reserva']['polleraId'];
     usuarioId: FieldOutputTypes['public']['Reserva']['usuarioId'];
     bloqueo: public_BloqueoPollera | null;
+    correos: public_CorreoEnvio[];
     pollera: public_Pollera;
     usuario: public_Usuario;
-    readonly [RelationKeys]?: 'bloqueo' | 'pollera' | 'usuario';
+    readonly [RelationKeys]?: 'bloqueo' | 'correos' | 'pollera' | 'usuario';
   };
   export type public_Usuario = {
     activo: FieldOutputTypes['public']['Usuario']['activo'];
@@ -436,6 +463,7 @@ export declare const models: {
   public: {
     Accesorio: Models.public_Accesorio;
     BloqueoPollera: Models.public_BloqueoPollera;
+    CorreoEnvio: Models.public_CorreoEnvio;
     Pollera: Models.public_Pollera;
     PolleraAccesorio: Models.public_PolleraAccesorio;
     Reserva: Models.public_Reserva;
@@ -568,6 +596,83 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'bloqueos_pollera';
+                    readonly columns: readonly ['reservaId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'reservas';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly correos_enviados: {
+              columns: {
+                readonly asunto: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly creadoEn: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly destinatario: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly error: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly estado: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reservaId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly tipo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'correos_enviados_reservaId_idx_178ec2fd';
+                  readonly prefix: 'correos_enviados_reservaId_idx';
+                  readonly columns: readonly ['reservaId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'correos_enviados';
                     readonly columns: readonly ['reservaId'];
                   };
                   readonly target: {
@@ -753,6 +858,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly clienteCorreo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly clienteNombre: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -763,6 +874,13 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly correoEnviadoEn: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
                 readonly creadoEn: {
@@ -996,6 +1114,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['DUENA', 'EMPLEADO'];
             };
+            readonly TipoCorreo: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['RESERVA', 'CITA', 'DEVOLUCION'];
+            };
           };
         };
       };
@@ -1014,6 +1136,10 @@ type ContractBase = Omit<
     readonly bloqueos_pollera: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'BloqueoPollera';
+    };
+    readonly correos_enviados: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'CorreoEnvio';
     };
     readonly pollera_accesorios: {
       readonly namespace: 'public' & NamespaceId;
@@ -1141,6 +1267,74 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly polleraId: { readonly column: 'polleraId' };
                 readonly reservaId: { readonly column: 'reservaId' };
+              };
+            };
+          };
+          readonly CorreoEnvio: {
+            readonly fields: {
+              readonly asunto: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly creadoEn: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly destinatario: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly error: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly estado: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reservaId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tipo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly reserva: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Reserva';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['reservaId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'correos_enviados';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly asunto: { readonly column: 'asunto' };
+                readonly creadoEn: { readonly column: 'creadoEn' };
+                readonly destinatario: { readonly column: 'destinatario' };
+                readonly error: { readonly column: 'error' };
+                readonly estado: { readonly column: 'estado' };
+                readonly id: { readonly column: 'id' };
+                readonly reservaId: { readonly column: 'reservaId' };
+                readonly tipo: { readonly column: 'tipo' };
               };
             };
           };
@@ -1330,6 +1524,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly clienteCorreo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly clienteNombre: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1337,6 +1535,14 @@ type ContractBase = Omit<
               readonly clienteTelefono: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly correoEnviadoEn: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
               };
               readonly creadoEn: {
                 readonly nullable: false;
@@ -1424,6 +1630,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['reservaId'];
                 };
               };
+              readonly correos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CorreoEnvio';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['reservaId'];
+                };
+              };
               readonly pollera: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1455,8 +1672,10 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly actualizadoEn: { readonly column: 'actualizadoEn' };
                 readonly avisoEnviadoEn: { readonly column: 'avisoEnviadoEn' };
+                readonly clienteCorreo: { readonly column: 'clienteCorreo' };
                 readonly clienteNombre: { readonly column: 'clienteNombre' };
                 readonly clienteTelefono: { readonly column: 'clienteTelefono' };
+                readonly correoEnviadoEn: { readonly column: 'correoEnviadoEn' };
                 readonly creadoEn: { readonly column: 'creadoEn' };
                 readonly depositoConfirmado: { readonly column: 'depositoConfirmado' };
                 readonly depositoMonto: { readonly column: 'depositoMonto' };
@@ -1569,6 +1788,14 @@ type ContractBase = Omit<
               { readonly name: 'EMPLEADO'; readonly value: 'EMPLEADO' },
             ];
           };
+          readonly TipoCorreo: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'RESERVA'; readonly value: 'RESERVA' },
+              { readonly name: 'CITA'; readonly value: 'CITA' },
+              { readonly name: 'DEVOLUCION'; readonly value: 'DEVOLUCION' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly EstadoReserva: readonly [
@@ -1588,6 +1815,11 @@ type ContractBase = Omit<
           readonly Rol: readonly [
             { readonly name: 'DUENA'; readonly value: 'DUENA' },
             { readonly name: 'EMPLEADO'; readonly value: 'EMPLEADO' },
+          ];
+          readonly TipoCorreo: readonly [
+            { readonly name: 'RESERVA'; readonly value: 'RESERVA' },
+            { readonly name: 'CITA'; readonly value: 'CITA' },
+            { readonly name: 'DEVOLUCION'; readonly value: 'DEVOLUCION' },
           ];
         };
       };
@@ -1653,6 +1885,26 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'bloqueos_pollera';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'correos_enviados';
+            readonly field: 'creadoEn';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'correos_enviados';
             readonly field: 'id';
             readonly namespace: 'public';
           };

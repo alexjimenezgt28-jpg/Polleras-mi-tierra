@@ -12,6 +12,10 @@
       "model": "BloqueoPollera",
       "namespace": "public"
     },
+    "correos_enviados": {
+      "model": "CorreoEnvio",
+      "namespace": "public"
+    },
     "pollera_accesorios": {
       "model": "PolleraAccesorio",
       "namespace": "public"
@@ -90,6 +94,23 @@
               {
                 "name": "EMPLEADO",
                 "value": "EMPLEADO"
+              }
+            ]
+          },
+          "TipoCorreo": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "RESERVA",
+                "value": "RESERVA"
+              },
+              {
+                "name": "CITA",
+                "value": "CITA"
+              },
+              {
+                "name": "DEVOLUCION",
+                "value": "DEVOLUCION"
               }
             ]
           }
@@ -271,6 +292,123 @@
               },
               "namespaceId": "public",
               "table": "bloqueos_pollera"
+            }
+          },
+          "CorreoEnvio": {
+            "fields": {
+              "asunto": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "creadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "destinatario": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "error": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "estado": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reservaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TipoCorreo",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "reserva": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "reservaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Reserva",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "asunto": {
+                  "column": "asunto"
+                },
+                "creadoEn": {
+                  "column": "creadoEn"
+                },
+                "destinatario": {
+                  "column": "destinatario"
+                },
+                "error": {
+                  "column": "error"
+                },
+                "estado": {
+                  "column": "estado"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "reservaId": {
+                  "column": "reservaId"
+                },
+                "tipo": {
+                  "column": "tipo"
+                }
+              },
+              "namespaceId": "public",
+              "table": "correos_enviados"
             }
           },
           "Pollera": {
@@ -557,6 +695,13 @@
                   }
                 }
               },
+              "clienteCorreo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "clienteNombre": {
                 "nullable": false,
                 "type": {
@@ -569,6 +714,16 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "correoEnviadoEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "creadoEn": {
@@ -722,6 +877,21 @@
                   "namespace": "public"
                 }
               },
+              "correos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "reservaId"
+                  ]
+                },
+                "to": {
+                  "model": "CorreoEnvio",
+                  "namespace": "public"
+                }
+              },
               "pollera": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -763,11 +933,17 @@
                 "avisoEnviadoEn": {
                   "column": "avisoEnviadoEn"
                 },
+                "clienteCorreo": {
+                  "column": "clienteCorreo"
+                },
                 "clienteNombre": {
                   "column": "clienteNombre"
                 },
                 "clienteTelefono": {
                   "column": "clienteTelefono"
+                },
+                "correoEnviadoEn": {
+                  "column": "correoEnviadoEn"
                 },
                 "creadoEn": {
                   "column": "creadoEn"
@@ -1083,6 +1259,104 @@
                 }
               ]
             },
+            "correos_enviados": {
+              "checks": [
+                {
+                  "expression": "\"tipo\" IN ('RESERVA', 'CITA', 'DEVOLUCION')",
+                  "name": "correos_enviados_tipo_check_a6d9ee46",
+                  "prefix": "correos_enviados_tipo_check"
+                }
+              ],
+              "columns": {
+                "asunto": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "creadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "destinatario": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "error": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "estado": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "reservaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TipoCorreo",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "correos_enviados_reservaId_idx_178ec2fd"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "reservaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "correos_enviados"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "reservas"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "reservaId"
+                  ],
+                  "name": "correos_enviados_reservaId_idx_178ec2fd",
+                  "prefix": "correos_enviados_reservaId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "pollera_accesorios": {
               "columns": {
                 "accesorioId": {
@@ -1305,6 +1579,11 @@
                     "precision": 3
                   }
                 },
+                "clienteCorreo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "clienteNombre": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1314,6 +1593,14 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "correoEnviadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 },
                 "creadoEn": {
                   "codecId": "pg/timestamptz-date@1",
@@ -1614,6 +1901,14 @@
                 "DUENA",
                 "EMPLEADO"
               ]
+            },
+            "TipoCorreo": {
+              "kind": "valueSet",
+              "values": [
+                "RESERVA",
+                "CITA",
+                "DEVOLUCION"
+              ]
             }
           }
         },
@@ -1621,10 +1916,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2ba783fe648ec7f2acccc10c77f5729ca5a2b8d53726df4c80e4b2b78a219912"
+    "storageHash": "3fe89a29accd435680f1fb4f8fb52f0ca59dd84745c8fe1bb9c5edc9a5c6a98c"
   },
   "execution": {
-    "executionHash": "3a823f96dece6a80f06934c9415e7d1307323ae15405c798ca1c76281c7354ff",
+    "executionHash": "c36dc040a9f764da756e4b43003c7f830825de156aa32f994b5ea47a7749b3c6",
     "mutations": {
       "defaults": [
         {
@@ -1659,6 +1954,31 @@
           },
           "ref": {
             "entry": "bloqueos_pollera",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "correos_enviados",
+            "field": "creadoEn",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "correos_enviados",
             "field": "id",
             "namespace": "public"
           }

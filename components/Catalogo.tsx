@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import FiltrosCatalogo, { filtrosVacios, type Filtros } from "@/components/FiltrosCatalogo";
 import FormularioReserva from "@/components/FormularioReserva";
 import { coloresDe, type Pollera } from "@/lib/catalogo";
@@ -21,6 +21,8 @@ export default function Catalogo({
   const [filtros, setFiltros] = useState<Filtros>(filtrosVacios);
   const [seleccionada, setSeleccionada] = useState<Pollera | null>(null);
   const [fichaAbierta, setFichaAbierta] = useState<string | null>(null);
+  const [avisoFechaAbierto, setAvisoFechaAbierto] = useState(false);
+  const campoFecha = useRef<HTMLInputElement>(null);
 
   const visibles = polleras.filter((pollera) => {
     const porColor = filtros.color === "" || coloresDe(pollera.color).includes(filtros.color);
@@ -58,6 +60,7 @@ export default function Catalogo({
           </div>
         </div>
         <input
+          ref={campoFecha}
           id="fecha-consulta"
           type="date"
           value={fecha}
@@ -187,8 +190,17 @@ export default function Catalogo({
 
                   <button
                     type="button"
-                    disabled={!puedeSolicitar}
-                    onClick={() => setSeleccionada(pollera)}
+                    disabled={ocupada}
+                    aria-haspopup={fecha === "" ? "dialog" : undefined}
+                    onClick={() => {
+                      if (fecha === "") {
+                        setAvisoFechaAbierto(true);
+                        return;
+                      }
+                      if (puedeSolicitar) {
+                        setSeleccionada(pollera);
+                      }
+                    }}
                     className="boton-lleno mt-5 w-full disabled:cursor-not-allowed disabled:bg-none disabled:bg-stone-200 disabled:text-stone-500 disabled:shadow-none"
                   >
                     {ocupada
@@ -212,6 +224,56 @@ export default function Catalogo({
               </article>
             );
           })}
+        </div>
+      )}
+
+      {avisoFechaAbierto && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-vino/40 px-4 backdrop-blur-sm"
+          onClick={() => setAvisoFechaAbierto(false)}
+          role="presentation"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-aviso-fecha"
+            aria-describedby="texto-aviso-fecha"
+            onClick={(evento) => evento.stopPropagation()}
+            className="tarjeta w-full max-w-md p-6 text-center shadow-xl"
+          >
+            <span className="mx-auto grid size-14 place-items-center rounded-full border border-oro/50 bg-gradient-to-br from-crema to-amber-100 font-display text-2xl text-vino">
+              F
+            </span>
+            <h2
+              id="titulo-aviso-fecha"
+              className="mt-4 font-display text-2xl text-vino"
+            >
+              Primero elige una fecha
+            </h2>
+            <p id="texto-aviso-fecha" className="mt-2 text-sm leading-relaxed text-tinta/70">
+              Usa el calendario de arriba para darnos la fecha del alquiler. Así sabremos qué
+              polleras siguen libres y podremos tomar tu solicitud.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setAvisoFechaAbierto(false);
+                  requestAnimationFrame(() => campoFecha.current?.focus());
+                }}
+                className="boton-lleno !px-5 !py-3 !text-xs"
+              >
+                Elegir fecha aquí
+              </button>
+              <button
+                type="button"
+                onClick={() => setAvisoFechaAbierto(false)}
+                className="boton-contorno !px-5 !py-3 !text-xs"
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </section>

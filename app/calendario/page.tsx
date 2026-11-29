@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import BotonCopiarAviso from "@/components/BotonCopiarAviso";
+import BotonEnvio from "@/components/BotonEnvio";
 import BotonWhatsApp from "@/components/BotonWhatsApp";
+import SelectorReserva from "@/components/SelectorReserva";
 import { guardarAgendaForm, registrarAvisoForm } from "@/app/actions";
 import { accesoValido } from "@/lib/acceso";
 import { listarReservas, type Reserva } from "@/lib/reservas";
@@ -163,17 +165,13 @@ export default async function CalendarioPage({
           <form action={guardarAgendaForm} className="mt-5 grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-semibold text-stone-700">
               Reserva
-              <select
-                name="id"
-                defaultValue={seleccionada.id}
-                className="mt-1 w-full rounded-xl border border-vino/20 bg-crema/70 px-3 py-2 font-normal text-tinta outline-none focus:border-rosa"
-              >
-                {activas.map((reserva) => (
-                  <option key={reserva.id} value={reserva.id}>
-                    {reserva.clienteNombre} · {reserva.polleraNombre} · {reserva.fecha}
-                  </option>
-                ))}
-              </select>
+              <SelectorReserva
+                id={seleccionada.id}
+                opciones={activas.map((reserva) => ({
+                  id: reserva.id,
+                  etiqueta: `${reserva.clienteNombre} · ${reserva.polleraNombre} · ${reserva.fecha}`,
+                }))}
+              />
             </label>
             <label className="text-sm font-semibold text-stone-700">
               Fecha de prueba
@@ -221,12 +219,12 @@ export default async function CalendarioPage({
                 className="mt-1 w-full rounded-xl border border-vino/20 bg-crema/70 px-3 py-2 font-normal text-tinta outline-none focus:border-rosa"
               />
             </label>
-            <button
-              type="submit"
+            <BotonEnvio
+              pendiente="Guardando..."
               className="rounded-full bg-rose-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-800 sm:col-span-2 sm:justify-self-start"
             >
               Guardar agenda
-            </button>
+            </BotonEnvio>
           </form>
         ) : (
           <p className="mt-4 text-sm text-stone-600">Todavía no hay reservas para agendar.</p>
@@ -269,6 +267,12 @@ export default async function CalendarioPage({
                             >
                               {reserva.clienteTelefono}
                             </a>
+                            <p className="mt-1 text-xs text-stone-500">
+                              Correo:{" "}
+                              {reserva.correoEnviadoEn === null
+                                ? "pendiente"
+                                : `enviado ${horaCorta(reserva.correoEnviadoEn)}`}
+                            </p>
                           </div>
                           <Link
                             href={`/calendario?id=${reserva.id}`}
@@ -286,12 +290,12 @@ export default async function CalendarioPage({
                           {reserva.avisoEnviadoEn === null ? (
                             <form action={registrarAvisoForm}>
                               <input type="hidden" name="id" value={reserva.id} />
-                              <button
-                                type="submit"
+                              <BotonEnvio
+                                pendiente="Registrando..."
                                 className="rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100"
                               >
                                 Ya avisé
-                              </button>
+                              </BotonEnvio>
                             </form>
                           ) : (
                             <span className="text-xs font-medium text-emerald-800">

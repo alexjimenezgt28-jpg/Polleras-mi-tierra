@@ -5,7 +5,7 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
     <footer className="border-t border-vino/10 bg-white/60">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
         <div>
-          <p className="font-display text-xl text-vino">Polleras Mi Tierra</p>
+          <p className="font-display text-xl text-vino">Polleras de Mi Tierra</p>
           <p className="mt-2 max-w-xs text-sm leading-relaxed text-tinta/65">
             Alquiler y venta de indumentaria típica panameña, con depósito, prueba y entrega
             coordinada.
@@ -20,13 +20,13 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
             <Link href="/ventas" className="hover:text-rosa">
               Prendas en venta
             </Link>
-            <Link href="#catalogo" className="hover:text-rosa">
-              Catálogo principal
+            <Link href="/catalogo" className="hover:text-rosa">
+              Catálogo
             </Link>
-            <Link href="#como-funciona" className="hover:text-rosa">
+            <Link href="/como-funciona" className="hover:text-rosa">
               Cómo funciona
             </Link>
-            <Link href="#preguntas" className="hover:text-rosa">
+            <Link href="/preguntas" className="hover:text-rosa">
               Preguntas frecuentes
             </Link>
           </div>

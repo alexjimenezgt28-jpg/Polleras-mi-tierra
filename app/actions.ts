@@ -5,6 +5,12 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { accesoValido, codigoEquipo, marcaAcceso } from "@/lib/acceso";
 import {
+  enviarCorreoCita,
+  enviarCorreoDevolucion,
+  enviarCorreoReserva,
+  enviarCorreoSegunEstado,
+} from "@/lib/correos";
+import {
   actualizarAgenda,
   cancelarReserva,
   crearReserva,
@@ -40,6 +46,22 @@ function telefonoValido(telefono: string): boolean {
   return digitos.length === 8 || (digitos.length === 11 && digitos.startsWith("507"));
 }
 
+function correoValido(correo: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
+}
+
+function redirigirEquipo(formData: FormData, mensaje: string): never {
+  const filtros = [
+    texto(formData, "q") === "" ? "" : `q=${encodeURIComponent(texto(formData, "q"))}`,
+    texto(formData, "estado") === "TODOS"
+      ? ""
+      : `estado=${encodeURIComponent(texto(formData, "estado"))}`,
+  ].filter((parte) => parte !== "");
+
+  const params = filtros.length === 0 ? "" : `${filtros.join("&")}&`;
+  redirect(`/equipo?${params}mensaje=${encodeURIComponent(mensaje)}`);
+}
+
 export async function solicitarReserva(
   _estadoAnterior: Resultado,
   formData: FormData,
@@ -47,6 +69,7 @@ export async function solicitarReserva(
   const polleraId = texto(formData, "polleraId");
   const clienteNombre = texto(formData, "clienteNombre");
   const clienteTelefono = texto(formData, "clienteTelefono");
+  const clienteCorreo = texto(formData, "clienteCorreo");
   const fecha = texto(formData, "fecha");
   const modalidad: Modalidad =
     texto(formData, "modalidad") === "POLLERA_CON_PRENDAS"
@@ -62,13 +85,27 @@ export async function solicitarReserva(
   if (!telefonoValido(clienteTelefono)) {
     return { ok: false, mensaje: "Escribe un teléfono de 8 dígitos (o con el 507)." };
   }
+  if (!correoValido(clienteCorreo)) {
+    return { ok: false, mensaje: "Escribe un correo válido para enviarte la confirmación." };
+  }
 
   try {
-    await crearReserva({ polleraId, clienteNombre, clienteTelefono, fecha, modalidad });
+    const reserva = await crearReserva({
+      polleraId,
+      clienteNombre,
+      clienteTelefono,
+      clienteCorreo,
+      fecha,
+      modalidad,
+    });
+    const envio = await enviarCorreoReserva(reserva.id);
     revalidatePath("/equipo");
     return {
       ok: true,
-      mensaje: "Solicitud registrada. La pollera sigue libre hasta que se confirme el depósito.",
+      mensaje:
+        envio.enviados > 0
+          ? `Solicitud registrada. ${envio.enviados === 1 ? "Enviamos el detalle a 1 destinatario" : `Enviamos el detalle a ${envio.enviados} destinatarios`}; la pollera sigue libre hasta que se confirme el depósito.`
+          : "Solicitud registrada, pero no pudimos enviar el correo. Revisa la configuración o usa el botón de reenvío.",
     };
   } catch {
     return { ok: false, mensaje: "No se pudo registrar la solicitud. Intenta de nuevo." };
@@ -113,13 +150,13 @@ export async function confirmarDepositoForm(formData: FormData) {
   const monto = Number(texto(formData, "monto"));
 
   if (id === "" || !Number.isFinite(monto) || monto <= 0) {
-    redirect("/equipo?mensaje=datos");
+    redirigirEquipo(formData, "datos");
   }
 
   const resultado = await confirmarDeposito(id, metodo, monto);
   revalidatePath("/equipo");
   revalidatePath("/");
-  redirect(`/equipo?mensaje=${encodeURIComponent(resultado.mensaje)}`);
+  redirigirEquipo(formData, resultado.mensaje);
 }
 
 export async function guardarAgendaForm(formData: FormData) {
@@ -142,10 +179,15 @@ export async function guardarAgendaForm(formData: FormData) {
   }
 
   const resultado = await actualizarAgenda(datos);
+  if (resultado.ok) {
+    await enviarCorreoCita(datos.id);
+  }
   revalidatePath("/calendario");
   revalidatePath("/hoy");
   revalidatePath("/equipo");
-  redirect(`/calendario?mensaje=${encodeURIComponent(resultado.mensaje)}`);
+  redirect(
+    `/calendario?id=${encodeURIComponent(datos.id)}&mensaje=${encodeURIComponent(resultado.mensaje)}`,
+  );
 }
 
 export async function registrarAvisoForm(formData: FormData) {
@@ -156,14 +198,14 @@ export async function registrarAvisoForm(formData: FormData) {
 
   const id = texto(formData, "id");
   if (id === "") {
-    redirect("/equipo?mensaje=datos");
+    redirigirEquipo(formData, "datos");
   }
 
   const resultado = await marcarAvisoEnviado(id);
   revalidatePath("/equipo");
   revalidatePath("/hoy");
   revalidatePath("/calendario");
-  redirect(`/equipo?mensaje=${encodeURIComponent(resultado.mensaje)}`);
+  redirigirEquipo(formData, resultado.mensaje);
 }
 
 function revalidarTodo() {
@@ -180,7 +222,7 @@ async function idsAutorizados(formData: FormData): Promise<string> {
   }
   const id = texto(formData, "id");
   if (id === "") {
-    redirect("/equipo?mensaje=datos");
+    redirigirEquipo(formData, "datos");
   }
   return id;
 }
@@ -189,14 +231,32 @@ export async function cancelarReservaForm(formData: FormData) {
   const id = await idsAutorizados(formData);
   const resultado = await cancelarReserva(id);
   revalidarTodo();
-  redirect(`/equipo?mensaje=${encodeURIComponent(resultado.mensaje)}`);
+  redirigirEquipo(formData, resultado.mensaje);
 }
 
 export async function marcarDevueltaForm(formData: FormData) {
   const id = await idsAutorizados(formData);
   const resultado = await marcarDevuelta(id);
+  if (resultado.ok) {
+    await enviarCorreoDevolucion(id);
+  }
   revalidarTodo();
-  redirect(`/equipo?mensaje=${encodeURIComponent(resultado.mensaje)}`);
+  redirigirEquipo(formData, resultado.mensaje);
+}
+
+export async function reenviarCorreoForm(formData: FormData) {
+  const id = await idsAutorizados(formData);
+  const envio = await enviarCorreoSegunEstado(id);
+  const mensaje =
+    envio.enviados === 0 && envio.fallidos === 0
+      ? "No se envió correo. Revisa la configuración y el correo de la clienta."
+      : `Correo enviado a ${envio.enviados} destinatario(s).${
+          envio.fallidos === 0
+            ? ""
+            : ` No se pudo enviar a ${envio.fallidos} destinatario(s).`
+        }`;
+  revalidarTodo();
+  redirigirEquipo(formData, mensaje);
 }
 
 export async function nuevaReservaForm(formData: FormData) {
@@ -216,6 +276,7 @@ export async function nuevaReservaForm(formData: FormData) {
     polleraId: texto(formData, "polleraId"),
     clienteNombre: texto(formData, "clienteNombre"),
     clienteTelefono: texto(formData, "clienteTelefono"),
+    clienteCorreo: texto(formData, "clienteCorreo"),
     fecha: texto(formData, "fecha"),
     modalidad,
     confirmada: formData.get("confirmada") === "on",
@@ -228,12 +289,19 @@ export async function nuevaReservaForm(formData: FormData) {
     datos.clienteNombre === "" ||
     datos.clienteTelefono === "" ||
     !fechaValida(datos.fecha) ||
-    !telefonoValido(datos.clienteTelefono)
+    !telefonoValido(datos.clienteTelefono) ||
+    !correoValido(datos.clienteCorreo)
   ) {
-    redirect("/equipo?mensaje=datos");
+    redirigirEquipo(formData, "datos");
   }
 
   const resultado = await crearReservaManual(datos);
+  if (resultado.ok && resultado.reservaId !== undefined) {
+    await enviarCorreoReserva(resultado.reservaId);
+    if (datos.confirmada) {
+      await enviarCorreoCita(resultado.reservaId);
+    }
+  }
   revalidarTodo();
-  redirect(`/equipo?mensaje=${encodeURIComponent(resultado.mensaje)}`);
+  redirigirEquipo(formData, resultado.mensaje);
 }

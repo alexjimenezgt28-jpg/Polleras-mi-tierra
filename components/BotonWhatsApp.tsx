@@ -3,7 +3,10 @@ function numeroWhatsApp(telefono: string): string {
   if (digitos.length === 8) {
     return `507${digitos}`;
   }
-  return digitos;
+  if (digitos.length === 11 && digitos.startsWith("507")) {
+    return digitos;
+  }
+  return "";
 }
 
 export default function BotonWhatsApp({

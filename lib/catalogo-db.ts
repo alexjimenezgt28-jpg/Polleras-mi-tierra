@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { db } from "@/src/prisma/db";
 import { polleras as pollerasEjemplo, type Pollera } from "@/lib/catalogo";
 import { reservasEnMemoria } from "@/lib/memoria";
@@ -57,6 +58,8 @@ export async function obtenerPolleras(): Promise<ResultadoCatalogo> {
   if (!hayConexionConfigurada()) {
     return { polleras: conBloqueosEnMemoria(pollerasEjemplo), origen: "ejemplo" };
   }
+
+  await io();
 
   try {
     const filas = await db.orm.public.Pollera

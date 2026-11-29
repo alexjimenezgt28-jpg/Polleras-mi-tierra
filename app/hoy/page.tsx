@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import BotonCopiarAviso from "@/components/BotonCopiarAviso";
+import BotonEnvio from "@/components/BotonEnvio";
 import BotonImprimir from "@/components/BotonImprimir";
 import BotonWhatsApp from "@/components/BotonWhatsApp";
 import { registrarAvisoForm } from "@/app/actions";
@@ -56,6 +57,12 @@ function TarjetaReserva({
           >
             {reserva.clienteTelefono}
           </a>
+          <p className="mt-1 text-xs text-stone-500">
+            Correo:{" "}
+            {reserva.correoEnviadoEn === null
+              ? "pendiente"
+              : `enviado ${horaCorta(reserva.correoEnviadoEn)}`}
+          </p>
         </div>
         <Link
           href={`/calendario?id=${reserva.id}`}
@@ -71,12 +78,12 @@ function TarjetaReserva({
         {reserva.avisoEnviadoEn === null ? (
           <form action={registrarAvisoForm}>
             <input type="hidden" name="id" value={reserva.id} />
-            <button
-              type="submit"
+            <BotonEnvio
+              pendiente="Registrando..."
               className="rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100"
             >
               Ya avisé
-            </button>
+            </BotonEnvio>
           </form>
         ) : (
           <span className="text-xs font-medium text-emerald-800">

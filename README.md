@@ -1,4 +1,4 @@
-# Polleras Mi Tierra
+# Polleras de Mi Tierra
 
 Solución digital integral para la gestión de inventario y alquiler de indumentaria típica panameña. Centraliza la disponibilidad de polleras, las solicitudes de clientes y la agenda de pruebas, entregas y devoluciones.
 
@@ -20,6 +20,15 @@ En `.env` define:
 - `DATABASE_URL`: cadena de conexión a PostgreSQL 15 o superior.
 - `CODIGO_EQUIPO`: clave para entrar a `/equipo`. Sin ella, el área del equipo permanece cerrada.
 - `CONTACTO_WHATSAPP`: número opcional para las consultas del módulo de ventas. Déjalo con el valor `507XXXXXXXX` para ocultar los botones de contacto.
+- `CORREO_PROVEEDOR`: `resend` o `mailjet`. Por defecto usa Resend.
+- `RESEND_API_KEY`: clave de [Resend](https://resend.com). Se usa cuando `CORREO_PROVEEDOR=resend`.
+- `CORREO_REMITENTE`: remitente verificado en Resend, por ejemplo `"Polleras de Mi Tierra <hola@tudominio.com>"`.
+- `MAILJET_API_KEY` y `MAILJET_API_SECRET`: credenciales de [Mailjet](https://app.mailjet.com/). Se usan cuando `CORREO_PROVEEDOR=mailjet`.
+- `MAILJET_REMITENTE`: correo verificado en Mailjet como remitente, por ejemplo `alex@correo.com`.
+- `CORREO_EQUIPO`: buzón que recibe la copia de cada notificación.
+- `SITE_URL`: dirección pública de la app para armar el enlace de confirmación del correo. En local usa `http://localhost:3000`; al publicar, cambia por la URL real.
+
+Mailjet Free permite verificar una dirección de correo sin comprar dominio: en **Account Settings > Senders & Domains > Add a sender address** y confirmar el enlace. Sirve para pruebas; su límite es de 200 correos por día y 6,000 por mes.
 
 Crear las tablas y arrancar:
 
@@ -32,9 +41,15 @@ Abre `http://localhost:3000`. Si `DATABASE_URL` está vacía o es el valor de ej
 
 ## Módulos
 
+El inicio funciona como selector: cada apartado se abre solo al tocar su propio botón. No hay secciones apiladas en una sola página.
+
+- **Catálogo** (`/catalogo`): índice general con accesos separados a alquiler y ventas.
+- **Cómo funciona** (`/como-funciona`): los tres pasos de la solicitud, en su propia página.
+- **Preguntas** (`/preguntas`): preguntas frecuentes, en su propia página.
 - **Alquiler** (`/alquiler`): módulo exclusivo de polleras. Fichas, precios (sola / con prendas y tembleques), disponibilidad por fecha y filtros por color, talla, estilo regional y técnica de confección, con contador de registros.
 - **Ventas** (`/ventas`): módulo exclusivo de prendas para vestir (camisas, faldas, enaguas, rebozos, vestidos y polleras). No incluye accesorios como tembleques, joyero ni zapatos. Filtros por color, talla, estilo regional y categoría, con consulta opcional por WhatsApp.
-- **Solicitudes**: el cliente envía nombre, teléfono y modalidad; la fecha queda pendiente hasta que se confirme el depósito.
+- **Solicitudes**: el cliente envía nombre, teléfono, correo y modalidad; la fecha queda pendiente hasta que se confirme el depósito.
+- **Correos**: al solicitar, guardar agenda o marcar una devolución se notifica a la clienta y al equipo con el proveedor configurado. El correo de la clienta incluye un aviso para revisar Spam y un botón de confirmación; al tocarlo se envía un aviso al remitente y al equipo indicando que el correo de reserva ya le llegó a la usuaria, y se muestra: "El equipo de trabajo de Polleras de Mi Tierra confirma que su reserva fue hecha de forma exitosa. Agradecemos su confianza." El panel de equipo muestra el estado y permite reenviar. Si faltan credenciales o remitente, los eventos se registran igual sin enviar correos.
 - **Área del equipo** (`/equipo`): acceso con clave, búsqueda y filtros, reservas por teléfono, confirmación de depósito, devoluciones y cierre de solicitudes.
 - **Panel de hoy** (`/hoy`): pruebas, entregas y devoluciones del día en hora de Panamá, con opción de imprimir.
 - **Calendario** (`/calendario`): fechas y horas de prueba, entrega y devolución, notas y mensajes listos para WhatsApp.
@@ -50,7 +65,7 @@ Abre `http://localhost:3000`. Si `DATABASE_URL` está vacía o es el valor de ej
 | `npm start` | Servidor de producción |
 | `npm run contract:emit` | Regenera `contract.json` y `contract.d.ts` tras editar `src/prisma/contract.prisma` |
 
-El contrato de datos vive en `src/prisma/contract.prisma`; los archivos generados deben commitearse junto con él. Si ya tenías una base de datos creada, agrega las columnas `tecnica` y `estilo` a `polleras` antes de usar los filtros correspondientes.
+El contrato de datos vive en `src/prisma/contract.prisma`; los archivos generados deben commitearse junto con él. Si ya tenías una base de datos creada, agrega las columnas `tecnica` y `estilo` a `polleras`, las columnas `clienteCorreo` y `correoEnviadoEn` a `reservas`, y crea la tabla `correos_enviados` antes de usar las notificaciones.
 
 ## Datos de ejemplo
 

@@ -26,6 +26,13 @@ enum MetodoPago {
   TRANSFERENCIA = "TRANSFERENCIA"
 }
 
+enum TipoCorreo {
+  @@type("pg/text@1")
+  RESERVA = "RESERVA"
+  CITA = "CITA"
+  DEVOLUCION = "DEVOLUCION"
+}
+
 model Usuario {
   id       String   @id @onCreate(uuid())
   nombre   String
@@ -85,6 +92,7 @@ model Reserva {
   id                 String                          @id @onCreate(uuid())
   clienteNombre      String
   clienteTelefono    String
+  clienteCorreo      String?
   fechaReserva       Date
   fechaPrueba        Date?
   horaPrueba         Time?
@@ -96,6 +104,7 @@ model Reserva {
   depositoMonto      Decimal(precision: 10, scale: 2)?
   depositoConfirmado DateTime?
   avisoEnviadoEn     DateTime?
+  correoEnviadoEn    DateTime?
   notas              String?
   creadoEn           temporal.CreatedAt
   actualizadoEn      temporal.UpdatedAt
@@ -104,6 +113,7 @@ model Reserva {
   usuario            Usuario                         @relation(fields: [usuarioId], references: [id])
   usuarioId          String
   bloqueo            BloqueoPollera?
+  correos            CorreoEnvio[]
 
   @@index([polleraId, fechaReserva])
   @@map("reservas")
@@ -120,4 +130,19 @@ model BloqueoPollera {
 
   @@unique([polleraId, fecha])
   @@map("bloqueos_pollera")
+}
+
+model CorreoEnvio {
+  id          String      @id @onCreate(uuid())
+  tipo        TipoCorreo
+  reserva     Reserva?    @relation(fields: [reservaId], references: [id], onDelete: SetNull)
+  reservaId   String?
+  destinatario String
+  asunto      String
+  estado      String
+  error       String?
+  creadoEn    temporal.CreatedAt
+
+  @@index([reservaId])
+  @@map("correos_enviados")
 }

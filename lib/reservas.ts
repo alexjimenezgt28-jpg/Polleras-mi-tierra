@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { io } from "next/cache";
 import { db } from "@/src/prisma/db";
 import {
   fechaHoraIso,
@@ -9,6 +10,7 @@ import {
 } from "@/lib/catalogo-db";
 import {
   reservasEnMemoria,
+  type EstadoReserva,
   type MetodoPago,
   type Modalidad,
   type Reserva,
@@ -21,6 +23,7 @@ export type DatosReserva = {
   polleraId: string;
   clienteNombre: string;
   clienteTelefono: string;
+  clienteCorreo?: string | null;
   fecha: string;
   modalidad: Modalidad;
 };
@@ -28,6 +31,10 @@ export type DatosReserva = {
 export type Resultado = {
   ok: boolean;
   mensaje: string;
+};
+
+export type ResultadoConReserva = Resultado & {
+  reservaId?: string;
 };
 
 export type DatosAgenda = {
@@ -46,6 +53,55 @@ export type DatosReservaManual = DatosReserva & {
 };
 
 const mensajeConfirmada = "Depósito confirmado. La pollera quedó apartada para esa fecha.";
+
+type FilaReserva = {
+  id: string;
+  polleraId: string;
+  clienteNombre: string;
+  clienteTelefono: string;
+  clienteCorreo: string | null;
+  fechaReserva: unknown;
+  modalidad: Modalidad;
+  estado: EstadoReserva;
+  metodoPago: MetodoPago | null;
+  depositoMonto: unknown;
+  depositoConfirmado: unknown;
+  avisoEnviadoEn: unknown;
+  correoEnviadoEn: unknown;
+  fechaPrueba: unknown;
+  horaPrueba: unknown;
+  fechaEntrega: unknown;
+  fechaDevolucion: unknown;
+  notas: string | null;
+  pollera?: { nombre: string } | null;
+};
+
+function aReserva(fila: FilaReserva): Reserva {
+  return {
+    id: fila.id,
+    polleraId: fila.polleraId,
+    polleraNombre: fila.pollera?.nombre ?? "Pollera",
+    clienteNombre: fila.clienteNombre,
+    clienteTelefono: fila.clienteTelefono,
+    clienteCorreo: fila.clienteCorreo,
+    fecha: fechaIso(fila.fechaReserva),
+    modalidad: fila.modalidad,
+    estado: fila.estado,
+    metodoPago: fila.metodoPago,
+    monto:
+      fila.depositoMonto === null || fila.depositoMonto === undefined
+        ? null
+        : Number(fila.depositoMonto),
+    confirmadaEn: fechaHoraIso(fila.depositoConfirmado),
+    fechaPrueba: fila.fechaPrueba === null ? null : fechaIso(fila.fechaPrueba),
+    horaPrueba: horaIso(fila.horaPrueba),
+    fechaEntrega: fila.fechaEntrega === null ? null : fechaIso(fila.fechaEntrega),
+    fechaDevolucion: fila.fechaDevolucion === null ? null : fechaIso(fila.fechaDevolucion),
+    notas: fila.notas ?? null,
+    avisoEnviadoEn: fechaHoraIso(fila.avisoEnviadoEn),
+    correoEnviadoEn: fechaHoraIso(fila.correoEnviadoEn),
+  };
+}
 
 export function hoyPanama(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -69,6 +125,7 @@ export async function crearReserva(datos: DatosReserva): Promise<Reserva> {
     polleraNombre: pollera.nombre,
     clienteNombre: datos.clienteNombre,
     clienteTelefono: datos.clienteTelefono,
+    clienteCorreo: datos.clienteCorreo ?? null,
     fecha: datos.fecha,
     modalidad: datos.modalidad,
     estado: "PENDIENTE",
@@ -81,6 +138,7 @@ export async function crearReserva(datos: DatosReserva): Promise<Reserva> {
     fechaDevolucion: null,
     notas: null,
     avisoEnviadoEn: null,
+    correoEnviadoEn: null,
   };
 
   if (origen === "ejemplo" || !hayConexionConfigurada()) {
@@ -101,6 +159,7 @@ export async function crearReserva(datos: DatosReserva): Promise<Reserva> {
       id: reserva.id,
       clienteNombre: reserva.clienteNombre,
       clienteTelefono: reserva.clienteTelefono,
+      clienteCorreo: reserva.clienteCorreo,
       fechaReserva: reserva.fecha,
       estado: "PENDIENTE",
       modalidad: reserva.modalidad,
@@ -117,12 +176,15 @@ export async function listarReservas(): Promise<{ reservas: Reserva[]; origen: O
     return { reservas: reservasEnMemoria, origen: "ejemplo" };
   }
 
+  await io();
+
   try {
     const filas = await db.orm.public.Reserva
       .select(
         "id",
         "clienteNombre",
         "clienteTelefono",
+        "clienteCorreo",
         "fechaReserva",
         "estado",
         "modalidad",
@@ -130,6 +192,7 @@ export async function listarReservas(): Promise<{ reservas: Reserva[]; origen: O
         "depositoMonto",
         "depositoConfirmado",
         "avisoEnviadoEn",
+        "correoEnviadoEn",
         "fechaPrueba",
         "horaPrueba",
         "fechaEntrega",
@@ -142,29 +205,50 @@ export async function listarReservas(): Promise<{ reservas: Reserva[]; origen: O
       .all();
 
     return {
-      reservas: filas.map((fila) => ({
-        id: fila.id,
-        polleraId: fila.polleraId,
-        polleraNombre: fila.pollera?.nombre ?? "Pollera",
-        clienteNombre: fila.clienteNombre,
-        clienteTelefono: fila.clienteTelefono,
-        fecha: fechaIso(fila.fechaReserva),
-        modalidad: fila.modalidad,
-        estado: fila.estado,
-        metodoPago: fila.metodoPago,
-        monto: fila.depositoMonto === null ? null : Number(fila.depositoMonto),
-        confirmadaEn: fechaHoraIso(fila.depositoConfirmado),
-        fechaPrueba: fila.fechaPrueba === null ? null : fechaIso(fila.fechaPrueba),
-        horaPrueba: horaIso(fila.horaPrueba),
-        fechaEntrega: fila.fechaEntrega === null ? null : fechaIso(fila.fechaEntrega),
-        fechaDevolucion: fila.fechaDevolucion === null ? null : fechaIso(fila.fechaDevolucion),
-        notas: fila.notas ?? null,
-        avisoEnviadoEn: fechaHoraIso(fila.avisoEnviadoEn),
-      })),
+      reservas: filas.map(aReserva),
       origen: "real",
     };
   } catch {
     return { reservas: reservasEnMemoria, origen: "ejemplo" };
+  }
+}
+
+export async function obtenerReserva(id: string): Promise<Reserva | null> {
+  if (!hayConexionConfigurada()) {
+    return reservasEnMemoria.find((reserva) => reserva.id === id) ?? null;
+  }
+
+  await io();
+
+  try {
+    const fila = await db.orm.public.Reserva
+      .select(
+        "id",
+        "clienteNombre",
+        "clienteTelefono",
+        "clienteCorreo",
+        "fechaReserva",
+        "estado",
+        "modalidad",
+        "metodoPago",
+        "depositoMonto",
+        "depositoConfirmado",
+        "avisoEnviadoEn",
+        "correoEnviadoEn",
+        "fechaPrueba",
+        "horaPrueba",
+        "fechaEntrega",
+        "fechaDevolucion",
+        "notas",
+        "polleraId",
+      )
+      .include("pollera", (pollera) => pollera.select("nombre"))
+      .where({ id })
+      .first();
+
+    return fila ? aReserva(fila) : null;
+  } catch {
+    return reservasEnMemoria.find((reserva) => reserva.id === id) ?? null;
   }
 }
 
@@ -315,6 +399,26 @@ export async function marcarAvisoEnviado(id: string): Promise<Resultado> {
   }
 }
 
+export async function marcarCorreoEnviado(id: string): Promise<Resultado> {
+  if (!hayConexionConfigurada()) {
+    const reserva = reservasEnMemoria.find((item) => item.id === id);
+    if (!reserva) {
+      return { ok: false, mensaje: "No encontramos esa solicitud." };
+    }
+    reserva.correoEnviadoEn = new Date().toISOString();
+    return { ok: true, mensaje: "Correo registrado." };
+  }
+
+  try {
+    await db.transaction(async (tx) => {
+      await tx.orm.public.Reserva.where({ id }).update({ correoEnviadoEn: new Date() });
+    });
+    return { ok: true, mensaje: "Correo registrado." };
+  } catch {
+    return { ok: false, mensaje: "No se pudo registrar el correo." };
+  }
+}
+
 export async function cancelarReserva(id: string): Promise<Resultado> {
   if (!hayConexionConfigurada()) {
     const reserva = reservasEnMemoria.find((item) => item.id === id);
@@ -382,7 +486,7 @@ export async function marcarDevuelta(id: string): Promise<Resultado> {
   }
 }
 
-export async function crearReservaManual(datos: DatosReservaManual): Promise<Resultado> {
+export async function crearReservaManual(datos: DatosReservaManual): Promise<ResultadoConReserva> {
   if (datos.confirmada && (!Number.isFinite(datos.monto) || datos.monto <= 0)) {
     return { ok: false, mensaje: "Revisa el monto del depósito." };
   }
@@ -393,13 +497,18 @@ export async function crearReservaManual(datos: DatosReservaManual): Promise<Res
       return {
         ok: true,
         mensaje: "Reserva anotada. Queda pendiente hasta que confirmes el depósito.",
+        reservaId: reserva.id,
       };
     }
 
     const confirmacion = await confirmarDeposito(reserva.id, datos.metodo, datos.monto);
     return confirmacion.ok
-      ? { ok: true, mensaje: "Reserva anotada y confirmada. La fecha quedó apartada." }
-      : confirmacion;
+      ? {
+          ok: true,
+          mensaje: "Reserva anotada y confirmada. La fecha quedó apartada.",
+          reservaId: reserva.id,
+        }
+      : { ...confirmacion, reservaId: reserva.id };
   } catch {
     return { ok: false, mensaje: "No se pudo anotar la reserva. Intenta de nuevo." };
   }

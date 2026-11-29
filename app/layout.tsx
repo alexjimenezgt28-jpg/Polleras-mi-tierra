@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Polleras Mi Tierra | Alquiler de polleras típicas",
+  title: "Polleras de Mi Tierra | Alquiler de polleras típicas",
   description: "Catálogo de polleras típicas con consulta de disponibilidad por fecha.",
 };
 

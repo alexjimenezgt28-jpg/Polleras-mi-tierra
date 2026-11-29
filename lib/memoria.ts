@@ -8,6 +8,7 @@ export type Reserva = {
   polleraNombre: string;
   clienteNombre: string;
   clienteTelefono: string;
+  clienteCorreo: string | null;
   fecha: string;
   modalidad: Modalidad;
   estado: EstadoReserva;
@@ -20,6 +21,7 @@ export type Reserva = {
   fechaDevolucion: string | null;
   notas: string | null;
   avisoEnviadoEn: string | null;
+  correoEnviadoEn: string | null;
 };
 
 const globalMemoria = globalThis as typeof globalThis & {

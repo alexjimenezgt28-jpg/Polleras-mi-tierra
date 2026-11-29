@@ -6,29 +6,29 @@ export default function Encabezado() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-full bg-gradient-to-br from-vino to-rosa font-display text-sm font-bold text-white shadow-lg">
-            PM
+            PDMT
           </span>
           <span className="flex flex-col leading-tight">
-            <strong className="font-display text-base text-vino">Polleras Mi Tierra</strong>
+            <strong className="font-display text-base text-vino">Polleras de Mi Tierra</strong>
             <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-oro">
               Alquiler típico
             </span>
           </span>
         </Link>
-        <nav className="flex items-center gap-4 text-sm font-semibold text-vino/80 sm:gap-6">
+        <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-xs font-semibold text-vino/80 sm:gap-x-6 sm:text-sm">
           <Link href="/alquiler" className="transition hover:text-rosa">
             Alquiler
           </Link>
           <Link href="/ventas" className="transition hover:text-rosa">
             Ventas
           </Link>
-          <Link href="#catalogo" className="hidden transition hover:text-rosa md:inline">
+          <Link href="/catalogo" className="transition hover:text-rosa">
             Catálogo
           </Link>
-          <Link href="#como-funciona" className="hidden transition hover:text-rosa lg:inline">
+          <Link href="/como-funciona" className="transition hover:text-rosa">
             Cómo funciona
           </Link>
-          <Link href="#preguntas" className="hidden transition hover:text-rosa lg:inline">
+          <Link href="/preguntas" className="transition hover:text-rosa">
             Preguntas
           </Link>
           <Link href="/equipo" className="boton-contorno !px-4 !py-2 text-xs">

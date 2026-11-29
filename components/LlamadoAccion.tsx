@@ -13,7 +13,7 @@ export default function LlamadoAccion() {
           Apartar es fácil. Elige una pollera y da el primer paso.
         </h2>
         <Link
-          href="#catalogo"
+          href="/catalogo"
           className="mt-6 inline-flex rounded-full bg-white px-6 py-3 text-sm font-bold text-vino transition hover:-translate-y-0.5 hover:bg-crema"
         >
           Ir al catálogo

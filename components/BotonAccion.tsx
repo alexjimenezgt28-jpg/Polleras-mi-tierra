@@ -1,22 +1,32 @@
 "use client";
 
 import type { FormEventHandler } from "react";
+import BotonEnvio from "@/components/BotonEnvio";
+
+type CampoOculto = {
+  nombre: string;
+  valor: string;
+};
 
 export default function BotonAccion({
   action,
   id,
   etiqueta,
   pregunta,
+  pendiente = "Procesando...",
   estilo = "fuerte",
+  ocultos = [],
 }: {
   action: (formData: FormData) => Promise<void>;
   id: string;
   etiqueta: string;
-  pregunta: string;
+  pregunta?: string;
+  pendiente?: string;
   estilo?: "fuerte" | "suave";
+  ocultos?: CampoOculto[];
 }) {
   const confirmar: FormEventHandler<HTMLFormElement> = (evento) => {
-    if (!window.confirm(pregunta)) {
+    if (pregunta !== undefined && !window.confirm(pregunta)) {
       evento.preventDefault();
     }
   };
@@ -24,8 +34,11 @@ export default function BotonAccion({
   return (
     <form action={action} onSubmit={confirmar}>
       <input type="hidden" name="id" value={id} />
-      <button
-        type="submit"
+      {ocultos.map((campo) => (
+        <input key={campo.nombre} type="hidden" name={campo.nombre} value={campo.valor} />
+      ))}
+      <BotonEnvio
+        pendiente={pendiente}
         className={`rounded-full border px-3 py-1 text-xs font-semibold ${
           estilo === "fuerte"
             ? "border-vino/20 text-vino hover:bg-crema"
@@ -33,7 +46,7 @@ export default function BotonAccion({
         }`}
       >
         {etiqueta}
-      </button>
+      </BotonEnvio>
     </form>
   );
 }
