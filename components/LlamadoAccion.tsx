@@ -14,7 +14,7 @@ export default function LlamadoAccion() {
         </h2>
         <Link
           href="/catalogo"
-          className="mt-6 inline-flex rounded-full bg-white px-6 py-3 text-sm font-bold text-vino transition hover:-translate-y-0.5 hover:bg-crema"
+          className="boton-lleno boton-pollera mt-6"
         >
           Ir al catálogo
         </Link>

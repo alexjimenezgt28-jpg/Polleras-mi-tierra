@@ -25,7 +25,7 @@ export default function Portada({
             separa tu pollera con depósito.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/catalogo" className="boton-lleno">
+            <Link href="/catalogo" className="boton-lleno boton-pollera">
               Ver catálogo
             </Link>
             <Link href="/como-funciona" className="boton-contorno">
