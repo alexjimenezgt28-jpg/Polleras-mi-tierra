@@ -12,6 +12,7 @@ import {
 } from "@/lib/correos";
 import {
   actualizarAgenda,
+  actualizarSolicitud,
   cancelarReserva,
   crearReserva,
   crearReservaManual,
@@ -29,7 +30,7 @@ function texto(formData: FormData, nombre: string): string {
   return typeof valor === "string" ? valor.trim() : "";
 }
 
-function fechaValida(fecha: string): boolean {
+function fechaValida(fecha: string, permitirPasada = false): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
     return false;
   }
@@ -37,7 +38,7 @@ function fechaValida(fecha: string): boolean {
   return (
     !Number.isNaN(valor.getTime()) &&
     valor.toISOString().slice(0, 10) === fecha &&
-    fecha >= hoyPanama()
+    (permitirPasada || fecha >= hoyPanama())
   );
 }
 
@@ -302,6 +303,37 @@ export async function nuevaReservaForm(formData: FormData) {
       await enviarCorreoCita(resultado.reservaId);
     }
   }
+  revalidarTodo();
+  redirigirEquipo(formData, resultado.mensaje);
+}
+
+export async function editarSolicitudForm(formData: FormData) {
+  const id = await idsAutorizados(formData);
+  const modalidad: Modalidad =
+    texto(formData, "modalidad") === "POLLERA_CON_PRENDAS"
+      ? "POLLERA_CON_PRENDAS"
+      : "POLLERA_SOLA";
+  const datos = {
+    id,
+    polleraId: texto(formData, "polleraId"),
+    clienteNombre: texto(formData, "clienteNombre"),
+    clienteTelefono: texto(formData, "clienteTelefono"),
+    clienteCorreo: texto(formData, "clienteCorreo"),
+    fecha: texto(formData, "fecha"),
+    modalidad,
+  };
+
+  if (
+    datos.polleraId === "" ||
+    datos.clienteNombre === "" ||
+    !telefonoValido(datos.clienteTelefono) ||
+    !correoValido(datos.clienteCorreo) ||
+    !fechaValida(datos.fecha, true)
+  ) {
+    redirigirEquipo(formData, "datos");
+  }
+
+  const resultado = await actualizarSolicitud(datos);
   revalidarTodo();
   redirigirEquipo(formData, resultado.mensaje);
 }

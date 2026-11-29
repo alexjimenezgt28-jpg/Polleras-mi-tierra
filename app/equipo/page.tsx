@@ -5,6 +5,7 @@ import BotonEnvio from "@/components/BotonEnvio";
 import {
   cancelarReservaForm,
   confirmarDepositoForm,
+  editarSolicitudForm,
   entrarEquipo,
   marcarDevueltaForm,
   nuevaReservaForm,
@@ -34,7 +35,7 @@ function aviso(mensaje: string | string[] | undefined): string {
     return "Ese código no es correcto.";
   }
   if (valor === "datos") {
-    return "Revisa la fecha, el teléfono, el correo y el monto del depósito.";
+    return "Revisa los datos escritos: nombre, fecha, teléfono, correo y monto si aplica.";
   }
   return valor;
 }
@@ -439,6 +440,104 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
                   )}
                 </p>
               )}
+
+              <details className="mt-4 rounded-xl border border-vino/10 bg-crema/60 p-4">
+                <summary className="cursor-pointer text-sm font-semibold text-vino">
+                  Corregir datos de la solicitud
+                </summary>
+                <p className="mt-2 text-xs text-stone-600">
+                  {reserva.estado === "PENDIENTE"
+                    ? "Puedes cambiar nombre, teléfono, correo, fecha, pollera y modalidad."
+                    : "En una reserva confirmada solo se corrigen nombre, teléfono y correo; la fecha y la pollera se conservan."}
+                </p>
+                <form action={editarSolicitudForm} className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <input type="hidden" name="id" value={reserva.id} />
+                  {ocultosFiltro.map((campo) => (
+                    <input key={campo.nombre} type="hidden" name={campo.nombre} value={campo.valor} />
+                  ))}
+                  <label className="text-xs font-semibold text-stone-700">
+                    Nombre de la clienta
+                    <input
+                      name="clienteNombre"
+                      defaultValue={reserva.clienteNombre}
+                      required
+                      className="mt-1 w-full rounded-xl border border-vino/20 bg-white px-3 py-2 font-normal"
+                    />
+                  </label>
+                  <label className="text-xs font-semibold text-stone-700">
+                    Teléfono
+                    <input
+                      name="clienteTelefono"
+                      type="tel"
+                      defaultValue={reserva.clienteTelefono}
+                      required
+                      className="mt-1 w-full rounded-xl border border-vino/20 bg-white px-3 py-2 font-normal"
+                    />
+                  </label>
+                  <label className="text-xs font-semibold text-stone-700">
+                    Correo electrónico
+                    <input
+                      name="clienteCorreo"
+                      type="email"
+                      defaultValue={reserva.clienteCorreo ?? ""}
+                      required
+                      className="mt-1 w-full rounded-xl border border-vino/20 bg-white px-3 py-2 font-normal"
+                    />
+                  </label>
+                  {reserva.estado === "PENDIENTE" ? (
+                    <>
+                      <label className="text-xs font-semibold text-stone-700">
+                        Fecha del alquiler
+                        <input
+                          name="fecha"
+                          type="date"
+                          defaultValue={reserva.fecha}
+                          required
+                          className="mt-1 w-full rounded-xl border border-vino/20 bg-white px-3 py-2 font-normal"
+                        />
+                      </label>
+                      <label className="text-xs font-semibold text-stone-700">
+                        Pollera
+                        <select
+                          name="polleraId"
+                          defaultValue={reserva.polleraId}
+                          required
+                          className="mt-1 w-full rounded-xl border border-vino/20 bg-white px-3 py-2 font-normal"
+                        >
+                          {polleras.map((pollera) => (
+                            <option key={pollera.id} value={pollera.id}>
+                              {pollera.nombre}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="text-xs font-semibold text-stone-700">
+                        Modalidad
+                        <select
+                          name="modalidad"
+                          defaultValue={reserva.modalidad}
+                          className="mt-1 w-full rounded-xl border border-vino/20 bg-white px-3 py-2 font-normal"
+                        >
+                          <option value="POLLERA_SOLA">Solo pollera</option>
+                          <option value="POLLERA_CON_PRENDAS">Con prendas y tembleques</option>
+                        </select>
+                      </label>
+                    </>
+                  ) : (
+                    <>
+                      <input type="hidden" name="fecha" value={reserva.fecha} />
+                      <input type="hidden" name="polleraId" value={reserva.polleraId} />
+                      <input type="hidden" name="modalidad" value={reserva.modalidad} />
+                    </>
+                  )}
+                  <BotonEnvio
+                    pendiente="Guardando..."
+                    className="rounded-full bg-rose-700 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-800 sm:col-span-2 sm:justify-self-start"
+                  >
+                    Guardar corrección
+                  </BotonEnvio>
+                </form>
+              </details>
 
               <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-3">
                 <a

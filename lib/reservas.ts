@@ -52,6 +52,16 @@ export type DatosReservaManual = DatosReserva & {
   monto: number;
 };
 
+export type DatosEdicionReserva = {
+  id: string;
+  polleraId: string;
+  clienteNombre: string;
+  clienteTelefono: string;
+  clienteCorreo: string;
+  fecha: string;
+  modalidad: Modalidad;
+};
+
 const mensajeConfirmada = "Depósito confirmado. La pollera quedó apartada para esa fecha.";
 
 type FilaReserva = {
@@ -346,6 +356,45 @@ function textoAgenda(valor: string): string | null {
   return valor.trim() === "" ? null : valor.trim();
 }
 
+function registrarCorreccion(notas: string | null, resumen: string): string {
+  const sello = new Date().toLocaleString("es-PA", {
+    timeZone: "America/Panama",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+  const previas = notas === null || notas.trim() === "" ? "" : `${notas.trim()}\n`;
+  return `${previas}Corrección ${sello}: ${resumen}`;
+}
+
+function resumenCorreccion(
+  anterior: Reserva,
+  datos: DatosEdicionReserva,
+  polleraNombre: string,
+): string {
+  const partes: string[] = [];
+  if (anterior.clienteNombre !== datos.clienteNombre) {
+    partes.push(`nombre: "${anterior.clienteNombre}" → "${datos.clienteNombre}"`);
+  }
+  if (anterior.clienteTelefono !== datos.clienteTelefono) {
+    partes.push(`teléfono: "${anterior.clienteTelefono}" → "${datos.clienteTelefono}"`);
+  }
+  if ((anterior.clienteCorreo ?? "") !== datos.clienteCorreo) {
+    partes.push(`correo: "${anterior.clienteCorreo ?? ""}" → "${datos.clienteCorreo}"`);
+  }
+  if (anterior.estado === "PENDIENTE") {
+    if (anterior.fecha !== datos.fecha) {
+      partes.push(`fecha: ${anterior.fecha} → ${datos.fecha}`);
+    }
+    if (anterior.polleraId !== datos.polleraId) {
+      partes.push(`pollera: ${anterior.polleraNombre} → ${polleraNombre}`);
+    }
+    if (anterior.modalidad !== datos.modalidad) {
+      partes.push(`modalidad: ${anterior.modalidad} → ${datos.modalidad}`);
+    }
+  }
+  return partes.join("; ");
+}
+
 export async function actualizarAgenda(datos: DatosAgenda): Promise<Resultado> {
   const cambios = {
     fechaPrueba: textoAgenda(datos.fechaPrueba),
@@ -376,6 +425,77 @@ export async function actualizarAgenda(datos: DatosAgenda): Promise<Resultado> {
     return { ok: true, mensaje: "Agenda guardada." };
   } catch {
     return { ok: false, mensaje: "No se pudo guardar la agenda. Intenta de nuevo." };
+  }
+}
+
+export async function actualizarSolicitud(datos: DatosEdicionReserva): Promise<Resultado> {
+  const { polleras } = await obtenerPolleras();
+  const pollera = polleras.find((item) => item.id === datos.polleraId);
+  if (!pollera) {
+    return { ok: false, mensaje: "No encontramos esa pollera." };
+  }
+
+  const anterior = await obtenerReserva(datos.id);
+  if (!anterior) {
+    return { ok: false, mensaje: "No encontramos esa solicitud." };
+  }
+
+  const resumen = resumenCorreccion(anterior, datos, pollera.nombre);
+  const datosContacto = {
+    clienteNombre: datos.clienteNombre,
+    clienteTelefono: datos.clienteTelefono,
+    clienteCorreo: textoAgenda(datos.clienteCorreo),
+  };
+  const datosLibres =
+    anterior.estado === "PENDIENTE"
+      ? {
+          fecha: datos.fecha,
+          polleraId: datos.polleraId,
+          polleraNombre: pollera.nombre,
+          modalidad: datos.modalidad,
+        }
+      : {};
+  const nota = resumen === "" ? {} : { notas: registrarCorreccion(anterior.notas, resumen) };
+  const mensaje =
+    resumen === ""
+      ? "No había cambios que guardar."
+      : "Datos corregidos y anotados en el historial de la solicitud.";
+
+  if (!hayConexionConfigurada()) {
+    const indice = reservasEnMemoria.findIndex((item) => item.id === datos.id);
+    if (indice === -1) {
+      return { ok: false, mensaje: "No encontramos esa solicitud." };
+    }
+    reservasEnMemoria[indice] = {
+      ...reservasEnMemoria[indice],
+      ...datosContacto,
+      ...datosLibres,
+      ...nota,
+    };
+    return { ok: true, mensaje };
+  }
+
+  try {
+    await db.transaction(async (tx) => {
+      const fila = await tx.orm.public.Reserva.where({ id: datos.id }).forUpdate().first();
+      if (!fila) {
+        throw new Error("No encontramos esa solicitud.");
+      }
+      await tx.orm.public.Reserva.where({ id: datos.id }).update({
+        ...datosContacto,
+        ...(anterior.estado === "PENDIENTE"
+          ? {
+              fechaReserva: datos.fecha,
+              polleraId: datos.polleraId,
+              modalidad: datos.modalidad,
+            }
+          : {}),
+        ...nota,
+      });
+    });
+    return { ok: true, mensaje };
+  } catch {
+    return { ok: false, mensaje: "No se pudo guardar la corrección. Intenta de nuevo." };
   }
 }
 
