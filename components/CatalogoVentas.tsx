@@ -3,12 +3,14 @@
 import { useState } from "react";
 import BotonWhatsApp from "@/components/BotonWhatsApp";
 import FiltrosCatalogo, { filtrosVacios, type Filtros } from "@/components/FiltrosCatalogo";
+import FotoPollera from "@/components/FotoPollera";
 import { coloresDe } from "@/lib/catalogo";
 import type { PrendaVenta } from "@/lib/ventas";
 
 const formatoPrecio = new Intl.NumberFormat("es-PA", {
   style: "currency",
   currency: "PAB",
+  maximumFractionDigits: 0,
 });
 
 export default function CatalogoVentas({
@@ -33,63 +35,90 @@ export default function CatalogoVentas({
     <section aria-labelledby="titulo-ventas">
       <FiltrosCatalogo articulos={prendas} onBuscar={setFiltros} modo="venta" />
 
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-vino">
-          Número de registros encontrados: <strong>{visibles.length}</strong>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <p className="text-sm text-humo" aria-live="polite">
+          <strong className="mr-1 font-display text-3xl font-semibold text-vino">
+            {visibles.length}
+          </strong>
+          {visibles.length === 1 ? "prenda disponible" : "prendas en la selección"}
         </p>
-        <p className="text-xs text-tinta/55">
+        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-humo">
           {Object.values(filtros).every((valor) => valor === "")
-            ? "Mostrando todas las prendas"
-            : "Filtros aplicados"}
+            ? "Colección completa"
+            : "Filtros activos"}
         </p>
       </div>
 
       {visibles.length === 0 ? (
-        <p className="tarjeta p-6 text-sm text-tinta/70">
-          No hay prendas con esos filtros. Prueba con otro color, talla, estilo o categoría.
-        </p>
+        <div className="border border-dashed border-vino/25 bg-white/40 p-8 text-center">
+          <p className="font-display text-2xl text-vino">No encontramos esa combinación.</p>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-humo">
+            Prueba con otro color, talla, estilo o categoría. También puedes limpiar los filtros y
+            empezar de nuevo.
+          </p>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {visibles.map((prenda) => (
-            <article key={prenda.id} className="group tarjeta tarjeta-interactiva overflow-hidden">
-              <div className="foto-cubierta relative h-56 overflow-hidden bg-gradient-to-br from-rosa via-fresa to-oro">
-                {prenda.imagenUrl === null ? (
-                  <div className="grid h-full place-items-center text-center">
-                    <span className="font-display text-xl text-white">Foto de la prenda</span>
-                  </div>
-                ) : (
-                  <div
-                    role="img"
-                    aria-label={`Foto de ${prenda.nombre}`}
-                    className="foto-pollera h-full w-full"
-                    style={{
-                      backgroundImage: `url("${prenda.imagenUrl.replace(/["\\]/g, "")}")`,
-                    }}
-                  />
-                )}
-                <span className="absolute right-3 top-3 z-10 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-vino">
+            <article
+              key={prenda.id}
+              className="group flex flex-col border border-vino/15 bg-white/55 transition duration-300 hover:-translate-y-1 hover:border-vino/30 hover:bg-white"
+            >
+              <div className="relative aspect-[4/5] overflow-hidden bg-arena">
+                <FotoPollera
+                  src={prenda.imagenUrl}
+                  alt={`Foto de ${prenda.nombre}`}
+                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
+                  className="object-cover transition duration-700 group-hover:scale-[1.05]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-vino/75 via-vino/5 to-transparent" />
+                <span className="absolute right-3 top-3 z-10 bg-crema px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-vino shadow-sm">
                   En venta
                 </span>
-                <span className="absolute bottom-3 left-4 z-10 text-xs font-semibold uppercase tracking-[0.18em] text-white/90">
-                  {prenda.categoria}
-                </span>
+                <div className="absolute inset-x-0 bottom-0 z-10 p-5 text-crema">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-oro">
+                    {prenda.categoria} · Talla {prenda.talla}
+                  </p>
+                  <h2 className="mt-1 font-display text-2xl font-semibold leading-tight">
+                    {prenda.nombre}
+                  </h2>
+                </div>
               </div>
 
-              <div className="p-5">
-                <h2 className="font-display text-xl text-vino">{prenda.nombre}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-tinta/70">{prenda.descripcion}</p>
+              <div className="flex flex-1 flex-col p-5">
+                <p className="text-sm leading-relaxed text-humo">{prenda.descripcion}</p>
+
+                <dl className="mt-4 grid grid-cols-2 gap-3 border-y border-vino/10 py-3 text-sm">
+                  <div>
+                    <dt className="text-[9px] font-bold uppercase tracking-[0.16em] text-humo">
+                      Estilo
+                    </dt>
+                    <dd className="mt-1 font-semibold text-vino">{prenda.estilo}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[9px] font-bold uppercase tracking-[0.16em] text-humo">
+                      Color
+                    </dt>
+                    <dd className="mt-1 font-semibold text-vino">{prenda.color}</dd>
+                  </div>
+                </dl>
+
+                <p className="mt-4 font-display text-2xl font-semibold text-vino">
+                  {formatoPrecio.format(prenda.precio)}
+                </p>
 
                 <button
                   type="button"
                   onClick={() =>
                     setFichaAbierta(fichaAbierta === prenda.id ? null : prenda.id)
                   }
-                  className="mt-3 rounded-full border border-vino/20 px-3 py-1 text-xs font-bold text-vino transition hover:bg-crema"
+                  className="mt-4 self-start border-b border-vino/30 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-vino transition hover:border-rosa hover:text-rosa"
                 >
-                  {fichaAbierta === prenda.id ? "Ocultar ficha" : "Ver ficha"}
+                  {fichaAbierta === prenda.id ? "Ocultar ficha" : "Ver ficha completa"}
                 </button>
+
                 {fichaAbierta === prenda.id ? (
-                  <div className="mt-3 space-y-2 rounded-xl border border-oro/30 bg-crema/70 p-4 text-sm text-tinta/80">
+                  <div className="mt-4 space-y-2 border-l border-oro/60 bg-crema/70 p-4 text-sm text-tinta/80">
                     <p>
                       <strong className="text-vino">Categoría:</strong> {prenda.categoria}
                     </p>
@@ -103,21 +132,6 @@ export default function CatalogoVentas({
                   </div>
                 ) : null}
 
-                <dl className="mt-4 grid grid-cols-2 gap-3 border-y border-vino/10 py-3 text-sm">
-                  <div>
-                    <dt className="text-xs uppercase tracking-wide text-tinta/50">Talla</dt>
-                    <dd className="font-semibold text-vino">{prenda.talla}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs uppercase tracking-wide text-tinta/50">Precio</dt>
-                    <dd className="font-semibold text-vino">{formatoPrecio.format(prenda.precio)}</dd>
-                  </div>
-                </dl>
-
-                <span className="mt-4 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
-                  Precio de venta
-                </span>
-
                 {telefono !== "" ? (
                   <div className="mt-5">
                     <BotonWhatsApp
@@ -125,7 +139,11 @@ export default function CatalogoVentas({
                       mensaje={`Hola, me interesa comprar: ${prenda.nombre} (talla ${prenda.talla}, ${prenda.color}). ¿Está disponible?`}
                     />
                   </div>
-                ) : null}
+                ) : (
+                  <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.14em] text-humo">
+                    Consulta por WhatsApp cuando esté configurado
+                  </p>
+                )}
               </div>
             </article>
           ))}

@@ -23,7 +23,7 @@ export default function SelectorReserva({
       onChange={(evento) =>
         router.push(`/calendario?id=${encodeURIComponent(evento.target.value)}`)
       }
-      className="mt-1 w-full rounded-xl border border-vino/20 bg-crema/70 px-3 py-2 font-normal text-tinta outline-none focus:border-rosa"
+      className="mt-1 w-full border border-vino/20 bg-crema px-3 py-2.5 font-normal text-tinta outline-none focus:border-rosa"
     >
       {opciones.map((opcion) => (
         <option key={opcion.id} value={opcion.id}>

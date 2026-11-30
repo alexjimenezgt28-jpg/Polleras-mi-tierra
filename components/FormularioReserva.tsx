@@ -11,9 +11,15 @@ type DatosFormulario = {
   clienteNombre: string;
   clienteTelefono: string;
   clienteCorreo: string;
-  fecha: string;
   modalidad: "POLLERA_SOLA" | "POLLERA_CON_PRENDAS";
 };
+
+const formatoFecha = new Intl.DateTimeFormat("es-PA", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
 
 export default function FormularioReserva({
   pollera,
@@ -29,9 +35,10 @@ export default function FormularioReserva({
     clienteNombre: "",
     clienteTelefono: "",
     clienteCorreo: "",
-    fecha,
     modalidad: "POLLERA_SOLA",
   });
+  const fechaLegible =
+    fecha === "" ? "" : formatoFecha.format(new Date(`${fecha}T12:00:00`));
 
   function actualizar(clave: keyof DatosFormulario, valor: string) {
     setDatos((anteriores) => ({ ...anteriores, [clave]: valor }));
@@ -40,10 +47,10 @@ export default function FormularioReserva({
   return (
     <form
       action={action}
-      className="mt-5 space-y-3 rounded-2xl border border-oro/30 bg-crema/70 p-4"
+      className="mt-5 space-y-3 border border-vino/20 bg-crema p-4"
     >
       <input type="hidden" name="polleraId" value={pollera.id} />
-      <p className="font-display text-lg text-vino">Solicitar {pollera.nombre}</p>
+      <p className="font-display text-xl font-semibold text-vino">Solicitar {pollera.nombre}</p>
       <p className="text-xs leading-relaxed text-stone-600">
         Si el correo fue enviado a la sección de Spam, márcalo como “No es spam”. Dentro del correo encontrarás el botón “Confirmar que vi el correo de reserva”: al tocarlo se envía un mensaje al equipo de trabajo de Polleras de Mi Tierra para que sepan que ya lo viste. El equipo de trabajo de Polleras de Mi Tierra confirma que su reserva fue hecha de forma exitosa. Agradecemos su confianza.
       </p>
@@ -51,7 +58,7 @@ export default function FormularioReserva({
       <div>
         <label
           htmlFor={`nombre-${pollera.id}`}
-          className="block text-xs font-bold text-vino"
+          className="block text-[10px] font-bold uppercase tracking-[0.14em] text-vino"
         >
           Tu nombre
         </label>
@@ -62,14 +69,14 @@ export default function FormularioReserva({
           onChange={(evento) => actualizar("clienteNombre", evento.target.value)}
           autoComplete="name"
           required
-          className="mt-1 w-full rounded-xl border border-vino/20 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/20"
+          className="mt-1 w-full border border-vino/20 bg-white px-3 py-2.5 text-sm text-tinta outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/15"
         />
       </div>
 
       <div>
         <label
           htmlFor={`telefono-${pollera.id}`}
-          className="block text-xs font-bold text-vino"
+          className="block text-[10px] font-bold uppercase tracking-[0.14em] text-vino"
         >
           Tu teléfono
         </label>
@@ -81,14 +88,14 @@ export default function FormularioReserva({
           onChange={(evento) => actualizar("clienteTelefono", evento.target.value)}
           autoComplete="tel"
           required
-          className="mt-1 w-full rounded-xl border border-vino/20 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/20"
+          className="mt-1 w-full border border-vino/20 bg-white px-3 py-2.5 text-sm text-tinta outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/15"
         />
       </div>
 
       <div>
         <label
           htmlFor={`correo-${pollera.id}`}
-          className="block text-xs font-bold text-vino"
+          className="block text-[10px] font-bold uppercase tracking-[0.14em] text-vino"
         >
           Tu correo electrónico
         </label>
@@ -101,32 +108,27 @@ export default function FormularioReserva({
           autoComplete="email"
           required
           placeholder="nombre@correo.com"
-          className="mt-1 w-full rounded-xl border border-vino/20 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/20"
+          className="mt-1 w-full border border-vino/20 bg-white px-3 py-2.5 text-sm text-tinta outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/15"
         />
       </div>
 
       <div>
-        <label
-          htmlFor={`fecha-${pollera.id}`}
-          className="block text-xs font-bold text-vino"
-        >
+        <p className="block text-[10px] font-bold uppercase tracking-[0.14em] text-vino">
           Fecha del alquiler
-        </label>
-        <input
-          id={`fecha-${pollera.id}`}
-          name="fecha"
-          type="date"
-          value={datos.fecha}
-          onChange={(evento) => actualizar("fecha", evento.target.value)}
-          required
-          className="mt-1 w-full rounded-xl border border-vino/20 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/20"
-        />
+        </p>
+        <p className="mt-1 border border-vino/20 bg-white px-3 py-2.5 text-sm font-semibold capitalize text-vino">
+          {fechaLegible}
+        </p>
+        <input type="hidden" name="fecha" value={fecha} />
+        <p className="mt-1 text-[11px] leading-relaxed text-stone-600">
+          Para cambiarla, cierra esta solicitud y usa “Reservar fecha”.
+        </p>
       </div>
 
       <div>
         <label
           htmlFor={`modalidad-${pollera.id}`}
-          className="block text-xs font-bold text-vino"
+          className="block text-[10px] font-bold uppercase tracking-[0.14em] text-vino"
         >
           ¿Qué necesitas?
         </label>
@@ -142,7 +144,7 @@ export default function FormularioReserva({
                 : "POLLERA_SOLA",
             )
           }
-          className="mt-1 w-full rounded-xl border border-vino/20 bg-white px-3 py-2 text-sm text-stone-900 outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/20"
+          className="mt-1 w-full border border-vino/20 bg-white px-3 py-2.5 text-sm text-tinta outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/15"
         >
           <option value="POLLERA_SOLA">Solo la pollera</option>
           <option value="POLLERA_CON_PRENDAS">Con prendas y tembleques</option>

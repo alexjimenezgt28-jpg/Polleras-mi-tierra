@@ -26,7 +26,7 @@ export default function BotonWhatsApp({
       href={`https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="rounded-full bg-emerald-700 px-3 py-1 text-xs font-semibold text-white transition hover:bg-emerald-800"
+      className="inline-flex w-full items-center justify-center rounded-full bg-emerald-700 px-4 py-3 text-xs font-bold text-white transition hover:bg-emerald-800"
     >
       Escribir por WhatsApp
     </a>

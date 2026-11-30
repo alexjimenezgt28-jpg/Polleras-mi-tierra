@@ -14,6 +14,7 @@ import {
 } from "@/app/actions";
 import { accesoValido, codigoEquipo } from "@/lib/acceso";
 import { obtenerPolleras } from "@/lib/catalogo-db";
+import { fechaMinimaReserva } from "@/lib/fechas";
 import { listarReservas, type EstadoReserva, type Reserva } from "@/lib/reservas";
 
 export const instant = false;
@@ -165,6 +166,7 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
     listarReservas(),
     obtenerPolleras(),
   ]);
+  const fechaMinima = fechaMinimaReserva();
 
   const consulta = filtro.trim().toLocaleLowerCase("es");
   const visibles = reservas.filter((reserva) => {
@@ -268,7 +270,16 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
           </label>
           <label className="text-xs font-semibold text-stone-700">
             Fecha del alquiler
-            <input name="fecha" type="date" required className="mt-1 w-full rounded-xl border border-vino/20 px-3 py-2 font-normal" />
+            <input
+              name="fecha"
+              type="date"
+              required
+              min={fechaMinima}
+              className="mt-1 w-full rounded-xl border border-vino/20 px-3 py-2 font-normal"
+            />
+            <span className="mt-1 block text-[11px] font-normal text-stone-500">
+              Mínimo 3 días de anticipación.
+            </span>
           </label>
           <label className="text-xs font-semibold text-stone-700">
             Modalidad
@@ -493,6 +504,7 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
                           type="date"
                           defaultValue={reserva.fecha}
                           required
+                          min={fechaMinima}
                           className="mt-1 w-full rounded-xl border border-vino/20 bg-white px-3 py-2 font-normal"
                         />
                       </label>

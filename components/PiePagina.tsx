@@ -2,49 +2,65 @@ import Link from "next/link";
 
 export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
   return (
-    <footer className="border-t border-vino/10 bg-white/60">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
+    <footer className="border-t border-vino/15 bg-vino text-crema">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_0.8fr_0.8fr]">
         <div>
-          <p className="font-display text-xl text-vino">Polleras de Mi Tierra</p>
-          <p className="mt-2 max-w-xs text-sm leading-relaxed text-tinta/65">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 place-items-center border border-oro/60 font-display text-xs font-semibold tracking-[0.08em] text-crema">
+              PDMT
+            </span>
+            <p className="font-display text-2xl font-semibold">Polleras de Mi Tierra</p>
+          </div>
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-crema/65">
             Alquiler y venta de indumentaria típica panameña, con depósito, prueba y entrega
             coordinada.
           </p>
+          <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.22em] text-oro">
+            Hecho con cariño para cada celebración
+          </p>
         </div>
+
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-rosa">Enlaces</p>
-          <div className="mt-3 flex flex-col gap-2 text-sm font-medium text-vino/85">
-            <Link href="/alquiler" className="hover:text-rosa">
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-oro">Explorar</p>
+          <div className="mt-4 grid gap-3 text-sm font-medium text-crema/80">
+            <Link href="/catalogo?modulo=alquiler" className="transition hover:text-crema">
               Alquiler de polleras
             </Link>
-            <Link href="/ventas" className="hover:text-rosa">
+            <Link href="/catalogo?modulo=ventas" className="transition hover:text-crema">
               Prendas en venta
             </Link>
-            <Link href="/catalogo" className="hover:text-rosa">
+            <Link href="/catalogo" className="transition hover:text-crema">
               Catálogo
             </Link>
-            <Link href="/como-funciona" className="hover:text-rosa">
+            <Link href="/como-funciona" className="transition hover:text-crema">
               Cómo funciona
             </Link>
-            <Link href="/preguntas" className="hover:text-rosa">
+            <Link href="/preguntas" className="transition hover:text-crema">
               Preguntas frecuentes
             </Link>
           </div>
         </div>
+
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-rosa">Estado del catálogo</p>
-          <p className="mt-3 text-sm leading-relaxed text-tinta/65">
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-oro">
+            Estado del catálogo
+          </p>
+          <p className="mt-4 text-sm leading-relaxed text-crema/65">
             {origen === "real"
               ? "Conectado a la base de datos. Las fotos se muestran cuando se cargan en el catálogo."
               : "Datos de ejemplo. Configura la conexión en .env para ver tus propias polleras."}
           </p>
-          <Link href="/equipo" className="mt-3 inline-block text-sm font-semibold text-vino underline decoration-oro underline-offset-4">
+          <Link
+            href="/equipo"
+            className="mt-4 inline-block border-b border-oro/50 pb-1 text-sm font-semibold text-crema transition hover:border-crema"
+          >
             Área del equipo
           </Link>
         </div>
       </div>
-      <div className="border-t border-vino/10 py-4 text-center text-xs text-tinta/55">
-        Hecho con cariño para cada celebración.
+
+      <div className="border-t border-crema/10 py-4 text-center text-[11px] text-crema/45">
+        © Polleras de Mi Tierra · Panamá
       </div>
     </footer>
   );

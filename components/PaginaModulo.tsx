@@ -12,7 +12,7 @@ export default function PaginaModulo({
   return (
     <div className="min-h-screen bg-crema text-tinta">
       <Encabezado />
-      <main>{children}</main>
+      <main id="contenido">{children}</main>
       <PiePagina origen={origen} />
     </div>
   );

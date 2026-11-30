@@ -8,6 +8,9 @@ import {
   horaIso,
   obtenerPolleras,
 } from "@/lib/catalogo-db";
+import { fechaMinimaReserva, hoyPanama } from "@/lib/fechas";
+
+export { hoyPanama };
 import {
   reservasEnMemoria,
   type EstadoReserva,
@@ -113,20 +116,14 @@ function aReserva(fila: FilaReserva): Reserva {
   };
 }
 
-export function hoyPanama(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Panama",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
-
 export async function crearReserva(datos: DatosReserva): Promise<Reserva> {
   const { polleras, origen } = await obtenerPolleras();
   const pollera = polleras.find((item) => item.id === datos.polleraId);
   if (!pollera) {
     throw new Error("No encontramos esa pollera.");
+  }
+  if (datos.fecha < fechaMinimaReserva()) {
+    throw new Error("Las reservas necesitan al menos 3 días de anticipación.");
   }
 
   const reserva: Reserva = {
@@ -438,6 +435,12 @@ export async function actualizarSolicitud(datos: DatosEdicionReserva): Promise<R
   const anterior = await obtenerReserva(datos.id);
   if (!anterior) {
     return { ok: false, mensaje: "No encontramos esa solicitud." };
+  }
+  if (anterior.estado === "PENDIENTE" && datos.fecha < fechaMinimaReserva()) {
+    return {
+      ok: false,
+      mensaje: "La fecha debe tener al menos 3 días de anticipación.",
+    };
   }
 
   const resumen = resumenCorreccion(anterior, datos, pollera.nombre);

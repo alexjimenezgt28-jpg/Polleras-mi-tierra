@@ -1,18 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-crema: #fff8f2;
-  --color-vino: #6d1239;
-  --color-rosa: #b21e5b;
-  --color-fresa: #d94f7a;
-  --color-oro: #c8952f;
-  --color-tinta: #2b1b22;
-  --font-display: Georgia, "Times New Roman", serif;
+  --color-crema: oklch(0.973 0.018 84);
+  --color-arena: oklch(0.93 0.035 78);
+  --color-vino: oklch(0.31 0.115 15);
+  --color-rosa: oklch(0.54 0.17 4);
+  --color-fresa: oklch(0.66 0.15 12);
+  --color-oro: oklch(0.71 0.11 82);
+  --color-tinta: oklch(0.22 0.025 20);
+  --color-humo: oklch(0.48 0.018 30);
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
 }
 
 :root {
-  --background: #fff8f2;
-  --foreground: #2b1b22;
+  --background: oklch(0.973 0.018 84);
+  --foreground: oklch(0.22 0.025 20);
+  --ease-suave: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 html {
@@ -20,95 +23,123 @@ html {
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(circle at 8% 12%, oklch(0.54 0.17 4 / 0.1), transparent 28%),
+    radial-gradient(circle at 92% 4%, oklch(0.71 0.11 82 / 0.12), transparent 24%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+  background-size: auto, auto, 180px 180px;
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: oklch(0.31 0.115 15 / 0.92);
+  color: oklch(0.98 0.012 84);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-rosa);
+  outline-offset: 4px;
 }
 
 .lienzo {
   background:
-    radial-gradient(circle at 12% 18%, rgba(217, 79, 122, 0.16), transparent 32%),
-    radial-gradient(circle at 88% 8%, rgba(200, 149, 47, 0.18), transparent 30%),
-    radial-gradient(circle at 70% 90%, rgba(109, 18, 57, 0.1), transparent 38%),
-    linear-gradient(160deg, #fffaf5 0%, #fff3e8 55%, #fbe9e0 100%);
+    radial-gradient(circle at 14% 18%, oklch(0.66 0.15 12 / 0.13), transparent 30%),
+    radial-gradient(circle at 86% 8%, oklch(0.71 0.11 82 / 0.16), transparent 28%),
+    linear-gradient(180deg, oklch(0.985 0.014 84), oklch(0.955 0.026 80));
 }
 
 .tarjeta {
-  border: 1px solid rgba(109, 18, 57, 0.1);
-  border-radius: 1.5rem;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 20px 50px -28px rgba(109, 18, 57, 0.45);
-  backdrop-filter: blur(6px);
+  border: 1px solid oklch(0.31 0.115 15 / 0.12);
+  border-radius: 1.1rem;
+  background: oklch(0.995 0.005 84 / 0.9);
+  box-shadow: 0 18px 46px -32px oklch(0.31 0.115 15 / 0.55);
 }
 
 .tarjeta-interactiva {
   transition:
-    transform 0.35s ease,
-    box-shadow 0.35s ease,
-    border-color 0.35s ease;
+    transform 0.35s var(--ease-suave),
+    box-shadow 0.35s var(--ease-suave),
+    border-color 0.35s var(--ease-suave);
 }
 
 .tarjeta-interactiva:hover {
-  transform: translateY(-6px);
-  border-color: rgba(178, 30, 91, 0.3);
-  box-shadow: 0 30px 60px -26px rgba(109, 18, 57, 0.5);
+  transform: translateY(-4px);
+  border-color: oklch(0.54 0.17 4 / 0.3);
+  box-shadow: 0 26px 54px -30px oklch(0.31 0.115 15 / 0.55);
 }
 
 .titulo-grande {
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 6vw, 4.6rem);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  font-weight: 700;
+  font-size: clamp(3.1rem, 8.2vw, 7.4rem);
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+  font-weight: 560;
+  text-wrap: balance;
+}
+
+.titulo-editorial {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5vw, 4.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-weight: 560;
+  text-wrap: balance;
 }
 
 .texto-degradado {
-  background: linear-gradient(100deg, #6d1239 10%, #b21e5b 55%, #c8952f 100%);
+  background: linear-gradient(100deg, oklch(0.31 0.115 15), oklch(0.54 0.17 4) 55%, oklch(0.71 0.11 82));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .linea-adorno {
-  width: 4.5rem;
-  height: 0.2rem;
+  width: 4rem;
+  height: 0.18rem;
   border-radius: 999px;
-  background: linear-gradient(90deg, #6d1239, #d94f7a, #c8952f);
+  background: linear-gradient(90deg, var(--color-vino), var(--color-rosa) 62%, var(--color-oro));
 }
 
 .boton-lleno {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   border-radius: 999px;
-  padding: 0.85rem 1.6rem;
-  background: linear-gradient(120deg, #6d1239, #b21e5b);
+  padding: 0.9rem 1.55rem;
+  background: var(--color-vino);
   color: #fff;
-  font-size: 0.9rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  box-shadow: 0 14px 28px -14px rgba(109, 18, 57, 0.9);
+  letter-spacing: 0.02em;
+  box-shadow: 0 16px 28px -18px oklch(0.31 0.115 15 / 0.9);
   transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
+    transform 0.25s var(--ease-suave),
+    background-color 0.25s var(--ease-suave),
+    box-shadow 0.25s var(--ease-suave);
 }
 
 .boton-lleno:hover {
   transform: translateY(-2px);
-  box-shadow: 0 20px 34px -14px rgba(109, 18, 57, 0.95);
+  background: var(--color-rosa);
+  box-shadow: 0 20px 34px -18px oklch(0.31 0.115 15 / 0.9);
 }
 
 .boton-pollera {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-color: #6d1239;
+  background-color: var(--color-vino);
   background-image:
-    linear-gradient(100deg, rgba(109, 18, 57, 0.94), rgba(109, 18, 57, 0.58)),
+    linear-gradient(100deg, oklch(0.31 0.115 15 / 0.94), oklch(0.31 0.115 15 / 0.55)),
     url("/polleras/gala-roja.png");
   background-position: center, center 42%;
   background-size: cover;
   color: #fff;
-  text-shadow: 0 1px 8px rgba(20, 4, 12, 0.5);
+  text-shadow: 0 1px 8px oklch(0.16 0.04 15 / 0.5);
 }
 
 .boton-pollera::after {
@@ -116,9 +147,9 @@ body {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.18) 50%, transparent 65%);
+  background: linear-gradient(115deg, transparent 35%, oklch(1 0 0 / 0.18) 50%, transparent 65%);
   transform: translateX(-120%);
-  transition: transform 0.7s ease;
+  transition: transform 0.7s var(--ease-suave);
 }
 
 .boton-pollera:hover::after {
@@ -129,31 +160,120 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(109, 18, 57, 0.25);
+  gap: 0.5rem;
+  border: 1px solid oklch(0.31 0.115 15 / 0.25);
   border-radius: 999px;
-  padding: 0.8rem 1.5rem;
-  background: rgba(255, 255, 255, 0.75);
-  color: #6d1239;
-  font-size: 0.9rem;
+  padding: 0.85rem 1.45rem;
+  background: oklch(1 0 0 / 0.35);
+  color: var(--color-vino);
+  font-size: 0.84rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
   transition:
-    background 0.25s ease,
-    transform 0.25s ease;
+    background-color 0.25s var(--ease-suave),
+    border-color 0.25s var(--ease-suave),
+    transform 0.25s var(--ease-suave);
 }
 
 .boton-contorno:hover {
-  background: #fff;
+  background: oklch(1 0 0 / 0.8);
+  border-color: var(--color-vino);
   transform: translateY(-2px);
+}
+
+.chip-filtro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  border: 1px solid oklch(0.31 0.115 15 / 0.16);
+  border-radius: 999px;
+  padding: 0.5rem 0.9rem;
+  background: oklch(1 0 0 / 0.55);
+  color: oklch(0.31 0.115 15 / 0.78);
+  font-size: 0.72rem;
+  font-weight: 700;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.chip-filtro:hover {
+  border-color: oklch(0.54 0.17 4 / 0.4);
+  color: var(--color-vino);
+}
+
+.chip-filtro[aria-pressed="true"] {
+  border-color: var(--color-vino);
+  background: var(--color-vino);
+  color: #fff;
+}
+
+.chip-filtro-todos {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: oklch(0.71 0.11 82 / 0.72);
+  border-width: 1.5px;
+  background-color: oklch(0.99 0.01 84);
+  background-image: linear-gradient(135deg, oklch(0.99 0.01 84 / 0.98), oklch(0.94 0.045 84 / 0.88));
+  color: var(--color-vino);
+  font-weight: 800;
+  transition:
+    transform 0.3s var(--ease-suave),
+    background-color 0.3s var(--ease-suave),
+    border-color 0.3s var(--ease-suave),
+    color 0.3s var(--ease-suave),
+    box-shadow 0.3s var(--ease-suave);
+}
+
+.chip-filtro-todos::after {
+  content: "";
+  position: absolute;
+  inset: -50% -20%;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 38%, oklch(1 0 0 / 0.55) 50%, transparent 62%);
+  transform: translateX(-120%) skewX(-16deg);
+  transition: transform 0.65s var(--ease-suave);
+  pointer-events: none;
+}
+
+.chip-filtro-todos:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-vino);
+  background-color: var(--color-vino);
+  background-image: none;
+  color: #fff;
+  box-shadow: 0 14px 26px -16px oklch(0.31 0.115 15 / 0.85);
+}
+
+.chip-filtro-todos:hover::after {
+  transform: translateX(120%) skewX(-16deg);
+}
+
+.chip-filtro-todos[aria-pressed="true"] {
+  border-color: var(--color-oro);
+  background-color: var(--color-oro);
+  background-image: none;
+  color: var(--color-vino);
+  box-shadow: 0 10px 20px -14px oklch(0.71 0.11 82 / 0.9);
+}
+
+.chip-filtro-todos[aria-pressed="true"]:hover {
+  border-color: var(--color-vino);
+  background-color: var(--color-vino);
+  color: #fff;
 }
 
 .foto-pollera {
   background-size: cover;
   background-position: center;
-  transition: transform 0.7s ease;
+  transition: transform 0.7s var(--ease-suave);
 }
 
 .group:hover .foto-pollera {
-  transform: scale(1.07);
+  transform: scale(1.06);
 }
 
 .foto-cubierta::after {
@@ -161,7 +281,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(43, 27, 34, 0.05) 45%, rgba(109, 18, 57, 0.55) 100%);
+  background: linear-gradient(180deg, transparent 42%, oklch(0.22 0.025 20 / 0.62) 100%);
 }
 
 .numero-paso {
@@ -169,18 +289,59 @@ body {
   place-items: center;
   width: 3.25rem;
   height: 3.25rem;
-  border: 1px solid rgba(200, 149, 47, 0.55);
+  border: 1px solid oklch(0.71 0.11 82 / 0.55);
   border-radius: 999px;
-  background: linear-gradient(140deg, #fff, #fff1e4);
-  color: #6d1239;
+  background: oklch(0.99 0.01 84);
+  color: var(--color-vino);
   font-family: var(--font-display);
   font-size: 1.35rem;
-  font-weight: 700;
-  box-shadow: 0 10px 22px -14px rgba(109, 18, 57, 0.8);
+  font-weight: 600;
+  box-shadow: 0 10px 22px -16px oklch(0.31 0.115 15 / 0.8);
+}
+
+.etiqueta-seccion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--color-rosa);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.etiqueta-seccion::before {
+  content: "";
+  width: 1.9rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.entrada {
+  animation: entrada 0.85s var(--ease-suave) both;
+}
+
+.entrada-retraso-1 {
+  animation-delay: 0.1s;
+}
+
+.entrada-retraso-2 {
+  animation-delay: 0.2s;
+}
+
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .flotar {
-  animation: flotar 6s ease-in-out infinite;
+  animation: flotar 7s ease-in-out infinite;
 }
 
 @keyframes flotar {
@@ -189,8 +350,38 @@ body {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-10px);
+    transform: translateY(-8px);
   }
+}
+
+@supports (animation-timeline: view()) {
+  .revelar {
+    animation: revelar linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 32%;
+  }
+
+  @keyframes revelar {
+    from {
+      opacity: 0.35;
+      transform: translateY(24px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+dialog {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+dialog::backdrop {
+  background: oklch(0.22 0.025 20 / 0.55);
+  backdrop-filter: blur(5px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -199,10 +390,13 @@ body {
   }
 
   .flotar,
+  .entrada,
+  .revelar,
   .tarjeta-interactiva,
   .foto-pollera,
   .boton-lleno,
-  .boton-contorno {
+  .boton-contorno,
+  .boton-pollera::after {
     animation: none;
     transition: none;
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
 import { ESTILOS, TECNICAS, coloresDe, type ArticuloCatalogo } from "@/lib/catalogo";
 
 export type ModoCatalogo = "alquiler" | "venta";
@@ -20,6 +20,51 @@ export const filtrosVacios: Filtros = {
   estilo: "",
   categoria: "",
 };
+
+function GrupoFiltro({
+  etiqueta,
+  opciones,
+  valor,
+  onCambiar,
+}: {
+  etiqueta: string;
+  opciones: string[];
+  valor: string;
+  onCambiar: (valor: string) => void;
+}) {
+  if (opciones.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-col gap-2 border-t border-vino/10 pt-4 first:border-t-0 first:pt-0 sm:flex-row sm:items-start">
+      <span className="w-24 shrink-0 pt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-humo">
+        {etiqueta}
+      </span>
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <button
+          type="button"
+          onClick={() => onCambiar("")}
+          className="chip-filtro chip-filtro-todos"
+          aria-pressed={valor === ""}
+        >
+          Todos
+        </button>
+        {opciones.map((opcion) => (
+          <button
+            key={opcion}
+            type="button"
+            onClick={() => onCambiar(valor === opcion ? "" : opcion)}
+            className="chip-filtro"
+            aria-pressed={valor === opcion}
+          >
+            {opcion}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function FiltrosCatalogo({
   articulos,
@@ -75,13 +120,13 @@ export default function FiltrosCatalogo({
     [articulos, modo],
   );
 
-  function actualizar(clave: keyof Filtros, valor: string) {
-    setFiltros((anteriores) => ({ ...anteriores, [clave]: valor }));
-  }
+  const hayFiltros = Object.values(filtros).some((valor) => valor !== "");
+  const activos = Object.values(filtros).filter((valor) => valor !== "").length;
 
-  function buscar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    onBuscar(filtros);
+  function actualizar(clave: keyof Filtros, valor: string) {
+    const siguientes = { ...filtros, [clave]: valor };
+    setFiltros(siguientes);
+    onBuscar(siguientes);
   }
 
   function limpiar() {
@@ -90,100 +135,78 @@ export default function FiltrosCatalogo({
   }
 
   return (
-    <form onSubmit={buscar} className="tarjeta mb-8 p-5 sm:p-6">
-      <p className="text-sm font-semibold leading-relaxed text-vino">
-        {modo === "alquiler"
-          ? "Busca por color, talla, estilo regional y técnica de confección; si necesitas una pollera de lujo en específico"
-          : "Busca prendas en venta por color, talla, estilo regional y categoría. Los accesorios no están incluidos."}
-      </p>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
-        <label className="text-xs font-bold uppercase tracking-wide text-tinta/60">
-          Filtrar por Color
-          <select
-            value={filtros.color}
-            onChange={(evento) => actualizar("color", evento.target.value)}
-            className="mt-2 w-full rounded-xl border border-vino/20 bg-white px-3 py-3 text-sm font-normal text-tinta outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/20"
-          >
-            <option value="">Seleccionar color</option>
-            {colores.map((opcion) => (
-              <option key={opcion} value={opcion}>
-                {opcion}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-xs font-bold uppercase tracking-wide text-tinta/60">
-          Filtrar por talla
-          <select
-            value={filtros.talla}
-            onChange={(evento) => actualizar("talla", evento.target.value)}
-            className="mt-2 w-full rounded-xl border border-vino/20 bg-white px-3 py-3 text-sm font-normal text-tinta outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/20"
-          >
-            <option value="">Seleccionar talla</option>
-            {tallas.map((opcion) => (
-              <option key={opcion} value={opcion}>
-                {opcion}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-xs font-bold uppercase tracking-wide text-tinta/60">
-          Filtrar por estilo regional
-          <select
-            value={filtros.estilo}
-            onChange={(evento) => actualizar("estilo", evento.target.value)}
-            className="mt-2 w-full rounded-xl border border-vino/20 bg-white px-3 py-3 text-sm font-normal text-tinta outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/20"
-          >
-            <option value="">Seleccionar estilo regional</option>
-            {estilos.map((opcion) => (
-              <option key={opcion} value={opcion}>
-                {opcion}
-              </option>
-            ))}
-          </select>
-        </label>
+    <details className="group mb-8 border-y border-vino/15 py-5">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="etiqueta-seccion block">Filtrar la colección</span>
+          <span className="mt-2 block max-w-xl text-sm leading-relaxed text-humo">
+            Toca el botón para abrir color, talla, estilo regional y{" "}
+            {modo === "alquiler" ? "técnica" : "categoría"}. Los cambios se aplican al instante.
+          </span>
+        </span>
+        <span className="flex items-center gap-3">
+          {hayFiltros ? (
+            <span className="bg-vino px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-crema">
+              {activos} {activos === 1 ? "activo" : "activos"}
+            </span>
+          ) : null}
+          <span className="inline-flex items-center gap-2 border border-vino/30 bg-white/35 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-vino transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-vino group-hover:bg-vino group-hover:text-crema group-hover:shadow-[0_16px_30px_-20px_oklch(0.31_0.115_15_/_0.8)] group-open:border-vino group-open:bg-vino group-open:text-crema">
+            <span className="group-open:hidden">Mostrar filtros</span>
+            <span className="hidden group-open:inline">Ocultar filtros</span>
+            <span className="text-base leading-none transition group-hover:rotate-90 group-open:rotate-45">+</span>
+          </span>
+        </span>
+      </summary>
+
+      <div className="mt-6 grid gap-4">
+        <GrupoFiltro
+          etiqueta="Color"
+          opciones={colores}
+          valor={filtros.color}
+          onCambiar={(valor) => actualizar("color", valor)}
+        />
+        <GrupoFiltro
+          etiqueta="Talla"
+          opciones={tallas}
+          valor={filtros.talla}
+          onCambiar={(valor) => actualizar("talla", valor)}
+        />
+        <GrupoFiltro
+          etiqueta="Estilo"
+          opciones={estilos}
+          valor={filtros.estilo}
+          onCambiar={(valor) => actualizar("estilo", valor)}
+        />
         {modo === "alquiler" ? (
-          <label className="text-xs font-bold uppercase tracking-wide text-tinta/60">
-            Filtrar por técnica de confección
-            <select
-              value={filtros.tecnica}
-              onChange={(evento) => actualizar("tecnica", evento.target.value)}
-              className="mt-2 w-full rounded-xl border border-vino/20 bg-white px-3 py-3 text-sm font-normal text-tinta outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/20"
-            >
-              <option value="">Seleccionar técnica de confección</option>
-              {tecnicas.map((opcion) => (
-                <option key={opcion} value={opcion}>
-                  {opcion}
-                </option>
-              ))}
-            </select>
-          </label>
+          <GrupoFiltro
+            etiqueta="Técnica"
+            opciones={tecnicas}
+            valor={filtros.tecnica}
+            onCambiar={(valor) => actualizar("tecnica", valor)}
+          />
         ) : (
-          <label className="text-xs font-bold uppercase tracking-wide text-tinta/60">
-            Filtrar por categoría
-            <select
-              value={filtros.categoria}
-              onChange={(evento) => actualizar("categoria", evento.target.value)}
-              className="mt-2 w-full rounded-xl border border-vino/20 bg-white px-3 py-3 text-sm font-normal text-tinta outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/20"
-            >
-              <option value="">Seleccionar categoría</option>
-              {categorias.map((opcion) => (
-                <option key={opcion} value={opcion}>
-                  {opcion}
-                </option>
-              ))}
-            </select>
-          </label>
+          <GrupoFiltro
+            etiqueta="Categoría"
+            opciones={categorias}
+            valor={filtros.categoria}
+            onCambiar={(valor) => actualizar("categoria", valor)}
+          />
         )}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-vino/10 pt-4">
+          <p className="text-[11px] leading-relaxed text-humo">
+            Los filtros se combinan entre sí. Vuelve a tocar las opciones para quitarlas.
+          </p>
+          {hayFiltros ? (
+            <button
+              type="button"
+              onClick={limpiar}
+              className="border-b border-vino/40 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-vino transition hover:border-rosa hover:text-rosa"
+            >
+              Limpiar filtros
+            </button>
+          ) : null}
+        </div>
       </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button type="submit" className="boton-lleno !px-5 !py-3 !text-xs">
-          {modo === "alquiler" ? "Buscar polleras" : "Buscar prendas"}
-        </button>
-        <button type="button" onClick={limpiar} className="boton-contorno !px-4 !py-3 !text-xs">
-          Limpiar
-        </button>
-      </div>
-    </form>
+    </details>
   );
 }

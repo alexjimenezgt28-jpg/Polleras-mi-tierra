@@ -1,51 +1,48 @@
-import Link from "next/link";
+import { io } from "next/cache";
 import CabeceraModulo from "@/components/CabeceraModulo";
+import CatalogoHub from "@/components/CatalogoHub";
 import PaginaModulo from "@/components/PaginaModulo";
 import { obtenerPolleras } from "@/lib/catalogo-db";
-import { prendasVenta } from "@/lib/ventas";
-
-export const metadata = {
-  title: "Catálogo | Polleras de Mi Tierra",
-  description: "Índice general para elegir entre polleras en alquiler y prendas en venta.",
-};
+import { fechaMinimaReserva } from "@/lib/fechas";
+import { NOTA_VENTAS, prendasVenta } from "@/lib/ventas";
 
 export const instant = false;
 
-export default async function CatalogoPage() {
-  const { polleras, origen } = await obtenerPolleras();
+export const metadata = {
+  title: "Catálogo de alquiler y venta | Polleras de Mi Tierra",
+  description: "Polleras en alquiler con disponibilidad por fecha y prendas típicas en venta.",
+};
 
-  const opciones = [
-    {
-      titulo: "Polleras en alquiler",
-      texto: `${polleras.length} polleras con disponibilidad por fecha, filtros y solicitud con depósito.`,
-      href: "/alquiler",
-    },
-    {
-      titulo: "Prendas en venta",
-      texto: `${prendasVenta.length} prendas para vestir, sin accesorios, con precio y filtros por categoría.`,
-      href: "/ventas",
-    },
-  ];
+export default async function CatalogoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ modulo?: string }>;
+}) {
+  await io();
+
+  const { polleras, origen } = await obtenerPolleras();
+  const fechaMinima = fechaMinimaReserva();
+  const configurado = process.env["CONTACTO_WHATSAPP"] ?? "";
+  const telefono = configurado.includes("XXXX") ? "" : configurado;
+  const { modulo } = await searchParams;
 
   return (
     <PaginaModulo origen={origen}>
       <CabeceraModulo
-        etiqueta="Módulo de catálogo"
-        titulo="Catálogo"
-        descripcion="Aquí solo verás el índice. Abre uno de los dos módulos para consultar las fichas completas."
+        etiqueta="Catálogo"
+        titulo="Alquiler y venta, en un solo lugar."
+        descripcion={`Elige el módulo que necesitas sin salir del catálogo. ${NOTA_VENTAS}`}
       />
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <div className="grid gap-5 sm:grid-cols-2">
-          {opciones.map((opcion) => (
-            <Link key={opcion.href} href={opcion.href} className="tarjeta tarjeta-interactiva p-6">
-              <h2 className="font-display text-2xl text-vino">{opcion.titulo}</h2>
-              <p className="mt-3 text-sm leading-relaxed text-tinta/70">{opcion.texto}</p>
-              <span className="mt-6 inline-block text-xs font-bold uppercase tracking-wide text-rosa">
-                Abrir módulo
-              </span>
-            </Link>
-          ))}
-        </div>
+      <section className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6">
+        <CatalogoHub
+          key={modulo === "ventas" ? "ventas" : "alquiler"}
+          polleras={polleras}
+          origen={origen}
+          fechaMinima={fechaMinima}
+          prendas={prendasVenta}
+          telefono={telefono}
+          moduloInicial={modulo === "ventas" ? "ventas" : "alquiler"}
+        />
       </section>
     </PaginaModulo>
   );

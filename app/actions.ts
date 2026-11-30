@@ -17,13 +17,13 @@ import {
   crearReserva,
   crearReservaManual,
   confirmarDeposito,
-  hoyPanama,
   marcarAvisoEnviado,
   marcarDevuelta,
   type MetodoPago,
   type Modalidad,
   type Resultado,
 } from "@/lib/reservas";
+import { fechaMinimaReserva } from "@/lib/fechas";
 
 function texto(formData: FormData, nombre: string): string {
   const valor = formData.get(nombre);
@@ -38,7 +38,7 @@ function fechaValida(fecha: string, permitirPasada = false): boolean {
   return (
     !Number.isNaN(valor.getTime()) &&
     valor.toISOString().slice(0, 10) === fecha &&
-    (permitirPasada || fecha >= hoyPanama())
+    (permitirPasada || fecha >= fechaMinimaReserva())
   );
 }
 
@@ -81,7 +81,10 @@ export async function solicitarReserva(
     return { ok: false, mensaje: "Faltan datos. Escribe tu nombre y tu teléfono." };
   }
   if (!fechaValida(fecha)) {
-    return { ok: false, mensaje: "Escoge una fecha válida, desde hoy en adelante." };
+    return {
+      ok: false,
+      mensaje: "Escoge una fecha con al menos 3 días de anticipación.",
+    };
   }
   if (!telefonoValido(clienteTelefono)) {
     return { ok: false, mensaje: "Escribe un teléfono de 8 dígitos (o con el 507)." };
