@@ -1,10 +1,12 @@
 import CabeceraModulo from "@/components/CabeceraModulo";
+import ComoFunciona from "@/components/ComoFunciona";
 import PaginaModulo from "@/components/PaginaModulo";
 import PreguntasFrecuentes from "@/components/PreguntasFrecuentes";
 
 export const metadata = {
-  title: "Preguntas frecuentes | Polleras de Mi Tierra",
-  description: "Respuestas sobre depósitos, conjuntos, pruebas, entregas y devoluciones.",
+  title: "Preguntas y proceso",
+  description:
+    "Cómo funciona la solicitud, el depósito y la entrega, junto a las preguntas más frecuentes.",
 };
 
 export default function PreguntasPage() {
@@ -12,9 +14,10 @@ export default function PreguntasPage() {
     <PaginaModulo>
       <CabeceraModulo
         etiqueta="Módulo de ayuda"
-        titulo="Preguntas frecuentes"
-        descripcion="Aquí están las respuestas que más nos preguntan. Cada respuesta se abre al tocarla."
+        titulo="Preguntas y proceso"
+        descripcion="Primero te contamos cómo se aparta una pollera. Después respondemos las dudas que más nos escriben."
       />
+      <ComoFunciona />
       <PreguntasFrecuentes />
     </PaginaModulo>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { INSTAGRAM_URL, enlaceWhatsApp, telefonoVisible } from "@/lib/contacto";
 
 export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
   return (
@@ -32,8 +33,8 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
             <Link href="/catalogo" className="transition hover:text-crema">
               Catálogo
             </Link>
-            <Link href="/como-funciona" className="transition hover:text-crema">
-              Cómo funciona
+            <Link href="/redes-sociales" className="transition hover:text-crema">
+              Redes sociales
             </Link>
             <Link href="/preguntas" className="transition hover:text-crema">
               Preguntas frecuentes
@@ -56,6 +57,28 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
           >
             Área del equipo
           </Link>
+
+          <div className="mt-6 border-t border-crema/10 pt-4">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-oro">Síguenos</p>
+            <div className="mt-3 grid gap-2 text-sm font-semibold text-crema/80">
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition hover:text-crema"
+              >
+                Instagram ↗
+              </a>
+              <a
+                href={enlaceWhatsApp()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition hover:text-crema"
+              >
+                WhatsApp {telefonoVisible()} ↗
+              </a>
+            </div>
+          </div>
         </div>
       </div>
 

@@ -9,7 +9,7 @@ import { NOTA_VENTAS, prendasVenta } from "@/lib/ventas";
 export const instant = false;
 
 export const metadata = {
-  title: "Catálogo de alquiler y venta | Polleras de Mi Tierra",
+  title: "Catálogo de alquiler y venta",
   description: "Polleras en alquiler con disponibilidad por fecha y prendas típicas en venta.",
 };
 

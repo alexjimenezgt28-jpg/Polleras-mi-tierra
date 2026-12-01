@@ -1,13 +1,4 @@
-function numeroWhatsApp(telefono: string): string {
-  const digitos = telefono.replace(/\D/g, "");
-  if (digitos.length === 8) {
-    return `507${digitos}`;
-  }
-  if (digitos.length === 11 && digitos.startsWith("507")) {
-    return digitos;
-  }
-  return "";
-}
+import { numeroWhatsApp } from "@/lib/contacto";
 
 export default function BotonWhatsApp({
   telefono,

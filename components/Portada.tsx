@@ -5,13 +5,7 @@ import { useEffect, useState } from "react";
 import FotoPollera from "@/components/FotoPollera";
 import type { Pollera } from "@/lib/catalogo";
 
-export default function Portada({
-  destacadas,
-  total,
-}: {
-  destacadas: Pollera[];
-  total: number;
-}) {
+export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
   const [indice, setIndice] = useState(0);
   const [pausado, setPausado] = useState(false);
   const totalSlides = destacadas.length;
@@ -47,7 +41,7 @@ export default function Portada({
             <Link href="/catalogo?modulo=alquiler" className="boton-lleno boton-pollera">
               Ver polleras disponibles
             </Link>
-            <Link href="/como-funciona" className="boton-contorno">
+            <Link href="/preguntas#como-funciona" className="boton-contorno">
               Cómo funciona
             </Link>
           </div>
@@ -58,7 +52,7 @@ export default function Portada({
                 Colección
               </dt>
               <dd className="mt-1 font-display text-2xl font-semibold text-vino">
-                {total} polleras
+                Curada a mano
               </dd>
             </div>
             <div>

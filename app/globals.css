@@ -156,6 +156,63 @@ body {
   transform: translateX(120%);
 }
 
+.boton-foto {
+  --foto: url("/polleras/gala-roja.png");
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--color-vino);
+  color: #fff;
+  text-shadow: 0 1px 8px oklch(0.16 0.04 15 / 0.5);
+}
+
+.boton-foto::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(100deg, oklch(0.31 0.115 15 / 0.93), oklch(0.31 0.115 15 / 0.42)),
+    var(--foto);
+  background-position: center, center 42%;
+  background-size: cover;
+  transition: transform 0.8s var(--ease-suave);
+}
+
+.boton-foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 35%, oklch(1 0 0 / 0.18) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease-suave);
+}
+
+.boton-foto:hover::before {
+  transform: scale(1.06);
+}
+
+.boton-foto:hover::after {
+  transform: translateX(120%);
+}
+
+.boton-foto-gala {
+  --foto: url("/polleras/gala-roja.png");
+}
+
+.boton-foto-oro {
+  --foto: url("/polleras/fiesta-dorada.png");
+}
+
+.boton-foto-azul {
+  --foto: url("/polleras/encaje-azul.png");
+}
+
+.boton-foto-verde {
+  --foto: url("/polleras/diario-verde.png");
+}
+
 .boton-contorno {
   display: inline-flex;
   align-items: center;
@@ -396,7 +453,9 @@ dialog::backdrop {
   .foto-pollera,
   .boton-lleno,
   .boton-contorno,
-  .boton-pollera::after {
+  .boton-pollera::after,
+  .boton-foto::before,
+  .boton-foto::after {
     animation: none;
     transition: none;
   }

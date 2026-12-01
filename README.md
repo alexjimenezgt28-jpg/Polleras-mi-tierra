@@ -44,8 +44,8 @@ Abre `http://localhost:3000`. Si `DATABASE_URL` está vacía o es el valor de ej
 El inicio funciona como selector: cada apartado se abre solo al tocar su propio botón. No hay secciones apiladas en una sola página.
 
 - **Catálogo** (`/catalogo`): índice general con accesos separados a alquiler y ventas.
-- **Cómo funciona** (`/como-funciona`): los tres pasos de la solicitud, en su propia página.
-- **Preguntas** (`/preguntas`): preguntas frecuentes, en su propia página.
+- **Preguntas y proceso** (`/preguntas`): los tres pasos de la solicitud y las preguntas frecuentes en una sola página. `/como-funciona` redirige aquí.
+- **Redes sociales** (`/redes-sociales`): accesos a Instagram y WhatsApp, publicaciones reales e ideas de contenido.
 - **Alquiler** (`/alquiler`): módulo exclusivo de polleras. Fichas, precios (sola / con prendas y tembleques), disponibilidad por fecha y filtros por color, talla, estilo regional y técnica de confección, con contador de registros.
 - **Ventas** (`/ventas`): módulo exclusivo de prendas para vestir (camisas, faldas, enaguas, rebozos, vestidos y polleras). No incluye accesorios como tembleques, joyero ni zapatos. Filtros por color, talla, estilo regional y categoría, con consulta opcional por WhatsApp.
 - **Solicitudes**: el cliente envía nombre, teléfono, correo y modalidad; la fecha queda pendiente hasta que se confirme el depósito.

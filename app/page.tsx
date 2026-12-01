@@ -13,7 +13,7 @@ export default async function Home() {
     <div className="min-h-screen bg-crema text-tinta">
       <Encabezado />
       <main id="contenido">
-        <Portada destacadas={polleras.slice(0, 4)} total={polleras.length} />
+        <Portada destacadas={polleras.slice(0, 4)} />
         <Lookbook polleras={polleras} />
         <Modulos />
         <LlamadoAccion />
