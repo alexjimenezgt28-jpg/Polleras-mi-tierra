@@ -1,4 +1,4 @@
-import { INSTAGRAM_URL, enlaceWhatsApp, telefonoVisible } from "@/lib/contacto";
+import { INSTAGRAM_URL, enlaceWhatsApp } from "@/lib/contacto";
 
 const preguntas = [
   {
@@ -28,7 +28,8 @@ const preguntas = [
   },
   {
     pregunta: "¿Cómo resuelvo una duda antes de solicitar?",
-    respuesta: `Escríbenos por Instagram o WhatsApp al ${telefonoVisible()}. Te ayudamos a elegir el estilo, revisar disponibilidad y entender qué incluye cada opción.`,
+    respuesta:
+      "Escríbenos por Instagram o WhatsApp. Te ayudamos a elegir el estilo, revisar disponibilidad y entender qué incluye cada opción.",
   },
 ];
 

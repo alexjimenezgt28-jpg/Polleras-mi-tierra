@@ -1,10 +1,5 @@
 import Image from "next/image";
-import {
-  INSTAGRAM_URL,
-  INSTAGRAM_USUARIO,
-  enlaceWhatsApp,
-  telefonoVisible,
-} from "@/lib/contacto";
+import { INSTAGRAM_URL, INSTAGRAM_USUARIO, enlaceWhatsApp } from "@/lib/contacto";
 
 const publicaciones = [
   {
@@ -181,11 +176,11 @@ export default function RedesSociales() {
                 WhatsApp
               </p>
               <h2 className="mt-3 font-display text-3xl font-semibold sm:text-4xl">
-                {telefonoVisible()}
+                Digna Escudero
               </h2>
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-humo">
                 Escríbenos para consultar disponibilidad, precios o coordinar una visita. Te
-                responde el equipo.
+                responde Digna Escudero.
               </p>
             </div>
           </a>

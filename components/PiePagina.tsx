@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { INSTAGRAM_URL, enlaceWhatsApp, telefonoVisible } from "@/lib/contacto";
+import { INSTAGRAM_URL, enlaceWhatsApp } from "@/lib/contacto";
 
 export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
   return (
@@ -75,7 +75,7 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
                 rel="noopener noreferrer"
                 className="transition hover:text-crema"
               >
-                WhatsApp {telefonoVisible()} ↗
+                WhatsApp · Digna Escudero ↗
               </a>
             </div>
           </div>
