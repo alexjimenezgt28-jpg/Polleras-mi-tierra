@@ -61,6 +61,9 @@ El inicio funciona como selector: cada apartado se abre solo al tocar su propio 
 | `npm run dev` | Servidor de desarrollo |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Comprobación de tipos |
+| `npm test` | Pruebas unitarias con Vitest (una sola pasada) |
+| `npm run test:watch` | Pruebas en modo vigilancia |
+| `npm run test:coverage` | Pruebas con reporte de cobertura en `coverage/` |
 | `npm run build` | Build de producción (antes emite el contrato de Prisma) |
 | `npm start` | Servidor de producción |
 | `npm run contract:emit` | Regenera `contract.json` y `contract.d.ts` tras editar `src/prisma/contract.prisma` |
