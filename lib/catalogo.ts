@@ -19,6 +19,10 @@ export const ESTILOS = [
   "Lujo",
 ] as const;
 
+export const LINEAS = ["Damas", "Niñas", "Lujo"] as const;
+
+export type Linea = (typeof LINEAS)[number];
+
 export type ArticuloCatalogo = {
   id: string;
   nombre: string;
@@ -27,6 +31,10 @@ export type ArticuloCatalogo = {
   estilo: string;
   tecnica?: string;
   categoria?: string;
+  linea?: Linea;
+  medidas?: string;
+  incluye?: string[];
+  noIncluye?: string[];
 };
 
 export type Pollera = ArticuloCatalogo & {
@@ -45,6 +53,40 @@ export function coloresDe(color: string): string[] {
     .filter((parte) => parte !== "")
     .map((parte) => parte.charAt(0).toUpperCase() + parte.slice(1).toLowerCase());
   return Array.from(new Set(partes));
+}
+
+const MEDIDAS_POR_TALLA: Record<string, string> = {
+  S: "Busto 86 cm · cintura 66 cm · largo 102 cm",
+  M: "Busto 92 cm · cintura 72 cm · largo 106 cm",
+  L: "Busto 98 cm · cintura 78 cm · largo 110 cm",
+  "4": "Pecho 58 cm · cintura 54 cm · largo 72 cm",
+  "6": "Pecho 62 cm · cintura 56 cm · largo 78 cm",
+  "8": "Pecho 66 cm · cintura 60 cm · largo 84 cm",
+  "10": "Pecho 72 cm · cintura 64 cm · largo 90 cm",
+};
+
+export function lineaDe(articulo: {
+  nombre: string;
+  estilo: string;
+  linea?: Linea;
+}): Linea {
+  if (articulo.linea) {
+    return articulo.linea;
+  }
+
+  if (articulo.nombre.toLocaleLowerCase("es").includes("niña")) {
+    return "Niñas";
+  }
+
+  return articulo.estilo === "Lujo" ? "Lujo" : "Damas";
+}
+
+export function medidasDe(articulo: { talla: string; medidas?: string }): string {
+  return (
+    articulo.medidas ??
+    MEDIDAS_POR_TALLA[articulo.talla.toUpperCase()] ??
+    `Talla ${articulo.talla} · medidas exactas se confirman en la prueba.`
+  );
 }
 
 export const polleras: Pollera[] = [
@@ -277,9 +319,61 @@ export const polleras: Pollera[] = [
     descripcion: "Conjunto blanco con trencillas de mundillo, tembleques de perla y velo.",
     tecnica: "Encaje de mundillo",
     estilo: "Blanca",
+    linea: "Lujo",
     precioSola: 130,
     precioCombo: 200,
     imagenUrl: "/polleras/encaje-azul.png",
     fechasOcupadas: ["2026-12-25"],
+  },
+  {
+    id: "nina-gala-rosa",
+    nombre: "Pollera de niña gala rosa",
+    talla: "6",
+    color: "Rosado y blanco",
+    descripcion: "Conjunto de gala para niña con falda amplia, camisa bordada y tembleques ligeros.",
+    tecnica: "Bordado a mano",
+    estilo: "Guararé",
+    linea: "Niñas",
+    medidas: "Talla 6 · pecho 62 cm · cintura 56 cm · largo 78 cm",
+    incluye: ["Pollera", "Camisa", "Enagua", "Tembleques"],
+    noIncluye: ["Zapatillas", "Joyero", "Maquillaje"],
+    precioSola: 30,
+    precioCombo: 50,
+    imagenUrl: "/polleras/gala-roja.png",
+    fechasOcupadas: ["2026-12-06"],
+  },
+  {
+    id: "nina-montuna-verde",
+    nombre: "Pollera de niña montuna",
+    talla: "8",
+    color: "Verde y crema",
+    descripcion: "Pollera de campo para niña, cómoda para desfiles y presentaciones escolares.",
+    tecnica: "Sin labor (tela estampada)",
+    estilo: "Montuna",
+    linea: "Niñas",
+    medidas: "Talla 8 · pecho 66 cm · cintura 60 cm · largo 84 cm",
+    incluye: ["Pollera", "Camisa", "Enagua"],
+    noIncluye: ["Tembleques", "Zapatillas", "Joyero"],
+    precioSola: 28,
+    precioCombo: 45,
+    imagenUrl: "/polleras/diario-verde.png",
+    fechasOcupadas: ["2026-12-13"],
+  },
+  {
+    id: "nina-blanca-perla",
+    nombre: "Pollera de niña blanca",
+    talla: "10",
+    color: "Blanco y perla",
+    descripcion: "Conjunto blanco de niña con calados suaves y tembleques de perla.",
+    tecnica: "Talco al sol",
+    estilo: "Blanca",
+    linea: "Niñas",
+    medidas: "Talla 10 · pecho 72 cm · cintura 64 cm · largo 90 cm",
+    incluye: ["Pollera", "Camisa", "Enagua", "Tembleques"],
+    noIncluye: ["Zapatillas", "Joyero", "Maquillaje"],
+    precioSola: 38,
+    precioCombo: 60,
+    imagenUrl: "/polleras/encaje-azul.png",
+    fechasOcupadas: ["2026-12-19"],
   },
 ];
