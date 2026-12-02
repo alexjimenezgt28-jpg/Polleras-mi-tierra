@@ -1,0 +1,73 @@
+# Historial de cambios
+
+Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue la idea de Keep a Changelog.
+
+## [No publicado]
+
+### Agregado
+
+- Carpeta `specs/` con alcance, arquitectura, reglas de negocio, API y criterios de aceptación.
+- AI Development Log en `specs/ai-log.md` y `docs/ai-development-log.md`.
+- Diagramas de arquitectura original y final en `docs/arquitectura.md`.
+- Este historial de cambios.
+
+## [2026-12-02]
+
+### Agregado
+
+- Suite de pruebas con Vitest y reporte de cobertura.
+- Pruebas de reservas, correos y datos del catálogo.
+- Paso de pruebas en la integración continua.
+
+### Cambiado
+
+- Cobertura de la lógica de `lib/` elevada a 65%.
+- Configuración de ESLint ignora la carpeta de cobertura.
+
+## [2026-12-01]
+
+### Agregado
+
+- Módulo de redes sociales.
+- Contacto de WhatsApp actualizado.
+
+### Cambiado
+
+- Mejoras visuales del catálogo y de la experiencia de navegación.
+
+## [2026-11-30]
+
+### Cambiado
+
+- Rediseño del catálogo y de la página de inicio.
+
+## [2026-11-29]
+
+### Agregado
+
+- Flujo de corrección de solicitudes del equipo.
+- Imagen de fondo en los llamados a la acción principales.
+
+## [2026-11-28]
+
+### Agregado
+
+- Páginas modulares.
+- Flujo de confirmación por correo.
+- Nuevo nombre de marca.
+
+## [2026-11-27]
+
+### Agregado
+
+- Módulos de alquiler y venta.
+- Filtros por color, talla, estilo y técnica o categoría.
+- Integración continua con lint, tipos y build.
+- Documentación de puesta en marcha y validación de entradas.
+
+## [2026-11-25]
+
+### Agregado
+
+- Proyecto inicial con Next.js.
+- Catálogo y estructura base.

@@ -70,9 +70,16 @@ El inicio funciona como selector: cada apartado se abre solo al tocar su propio 
 
 El contrato de datos vive en `src/prisma/contract.prisma`; los archivos generados deben commitearse junto con él. Si ya tenías una base de datos creada, agrega las columnas `tecnica` y `estilo` a `polleras`, las columnas `clienteCorreo` y `correoEnviadoEn` a `reservas`, y crea la tabla `correos_enviados` antes de usar las notificaciones.
 
+## Documentación
+
+- [Specs del proyecto](specs/outcome.md): alcance, arquitectura, reglas de negocio, API y criterios de aceptación.
+- [Diagramas de arquitectura](docs/arquitectura.md): versión original y final.
+- [AI Development Log](docs/ai-development-log.md): cómo se trabajó con agentes de IA.
+- [Historial de cambios](CHANGELOG.md).
+
 ## Datos de ejemplo
 
-Las 18 polleras de ejemplo usan colores y técnicas documentadas por fuentes panameñas. El módulo de ventas parte de 10 prendas de ejemplo ubicadas en `lib/ventas.ts`:
+Las 21 polleras de ejemplo usan colores y técnicas documentadas por fuentes panameñas. El módulo de ventas parte de 13 prendas de ejemplo ubicadas en `lib/ventas.ts`:
 
 - [Sicultura – Técnicas artesanales de la pollera de labor](https://sicultura.gob.pa/manifestaciones-culturales/tecnicas-artesanales-de-la-pollera-de)
 - [Panamá Artesanal – Pollera de lujo o de gala santeña](https://panamaartesanal.com/pollera-de-lujo-o-de-gala-santena/)
