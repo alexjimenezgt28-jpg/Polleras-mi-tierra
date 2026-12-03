@@ -101,18 +101,6 @@ body {
   display: none;
 }
 
-.solicitud-abierta {
-  display: none;
-}
-
-details[open] > .solicitud-resumen .solicitud-cerrada {
-  display: none;
-}
-
-details[open] > .solicitud-resumen .solicitud-abierta {
-  display: inline;
-}
-
 .titulo-grande {
   font-family: var(--font-display);
   font-size: clamp(3.1rem, 8.2vw, 7.4rem);

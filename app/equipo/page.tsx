@@ -16,6 +16,7 @@ import { accesoValido, codigoEquipo } from "@/lib/acceso";
 import { obtenerPolleras } from "@/lib/catalogo-db";
 import { fechaMinimaReserva } from "@/lib/fechas";
 import { listarReservas, type EstadoReserva } from "@/lib/reservas";
+import BotonDesplegarTodas from "./boton-desplegar";
 import PanelClientes from "./panel-clientes";
 import PanelRecordatorios from "./panel-recordatorios";
 import PanelReportes from "./panel-reportes";
@@ -373,13 +374,18 @@ async function PanelReservas({
         </BotonEnvio>
       </form>
 
-      <p className="mt-6 text-sm text-stone-600">
-        {visibles.length === 0
-          ? "No hay solicitudes con ese filtro."
-          : `${visibles.length} de ${reservas.length} solicitudes.`}
-      </p>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-stone-600">
+          {visibles.length === 0
+            ? "No hay solicitudes con ese filtro."
+            : `${visibles.length} de ${reservas.length} solicitudes.`}
+        </p>
+        {visibles.length === 0 ? null : (
+          <BotonDesplegarTodas objetivo="solicitudes-equipo" />
+        )}
+      </div>
 
-      <div className="mt-3 space-y-4">
+      <div id="solicitudes-equipo" className="mt-3 space-y-4">
         {visibles.map((reserva) => {
           const pollera = polleras.find((item) => item.id === reserva.polleraId);
           const esperado = pollera
@@ -389,7 +395,11 @@ async function PanelReservas({
             : 0;
 
           return (
-            <details key={reserva.id} className="tarjeta tarjeta-suave p-5">
+            <details
+              key={reserva.id}
+              data-solicitud="true"
+              className="tarjeta tarjeta-suave p-5"
+            >
               <summary className="solicitud-resumen flex cursor-pointer flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-semibold">{reserva.clienteNombre}</h2>
@@ -414,10 +424,6 @@ async function PanelReservas({
                     }`}
                   >
                     {etiquetaEstado(reserva.estado)}
-                  </span>
-                  <span className="rounded-full border border-vino/20 bg-white px-3 py-1 text-xs font-semibold text-vino">
-                    <span className="solicitud-cerrada">Ver solicitud</span>
-                    <span className="solicitud-abierta">Ocultar</span>
                   </span>
                 </div>
               </summary>
