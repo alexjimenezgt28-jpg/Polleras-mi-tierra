@@ -27,6 +27,7 @@ Registro de cómo se usó IA durante el proyecto. La persona actúa como directo
 | 2026-12-02 | Pruebas | Iniciar pruebas automatizadas. | Vitest, 53 pruebas y CI con `npm test`. | `npm test` |
 | 2026-12-02 | Pruebas | Ampliar cobertura de negocio. | Pruebas de reservas, correos y datos del catálogo. | 101 pruebas en verde |
 | 2026-12-02 | Documentación | Crear specs y bitácoras. | Carpeta `specs/`, `docs/` y `CHANGELOG.md`. | Revisión de contenido |
+| 2026-12-03 | Pruebas | Agregar prototipo de laboratorio y estabilizar la suite. | Pruebas de laboratorio y exclusión de `.opencode` en Vitest. | 110 pruebas en verde |
 
 ## Reglas de uso de IA
 

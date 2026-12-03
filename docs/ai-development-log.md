@@ -67,8 +67,8 @@ Evidencia: `specs/`, `docs/`, `CHANGELOG.md`.
 
 | Indicador | Valor |
 | --- | --- |
-| Grupos de pruebas | 9 |
-| Pruebas automatizadas | 101 |
+| Grupos de pruebas | 10 |
+| Pruebas automatizadas | 110 |
 | Cobertura de líneas de `lib/` | 65% |
 | Módulos con cobertura total | `acceso`, `catalogo`, `fechas`, `memoria`, `resenas`, `ventas` |
 | Comandos de verificación | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |

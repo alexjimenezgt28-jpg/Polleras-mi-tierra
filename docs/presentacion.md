@@ -38,7 +38,7 @@ Elegir cuatro elementos de la sección "Entregar":
 
 1. Repositorio con branches y commits identificables.
 2. Modelo de datos (`src/prisma/contract.prisma`).
-3. Pruebas automatizadas (101 pruebas con Vitest).
+3. Pruebas automatizadas (110 pruebas con Vitest).
 4. AI Development Log (`docs/ai-development-log.md`).
 
 Explicar en una frase qué hizo cada agente y cómo se verificó.

@@ -6,10 +6,23 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 
 ### Agregado
 
+- Prototipo `/laboratorio` con calendario público, citas de prueba, mantenimiento, recordatorios, historial de clientas y reportes.
+- Pruebas unitarias del laboratorio.
+- Skill del proyecto en `.opencode/skills/polleras-proyecto/SKILL.md`.
 - Carpeta `specs/` con alcance, arquitectura, reglas de negocio, API y criterios de aceptación.
 - AI Development Log en `specs/ai-log.md` y `docs/ai-development-log.md`.
 - Diagramas de arquitectura original y final en `docs/arquitectura.md`.
 - Este historial de cambios.
+
+### Corregido
+
+- Vitest excluye `.opencode` para no ejecutar pruebas de dependencias internas.
+- `.gitignore` ignora `.opencode/node_modules`.
+
+### Documentación
+
+- Conteo de pruebas actualizado a 110.
+- Checklist de entrega actualizado con los controles de calidad y los Issues creados.
 
 ## [2026-12-02]
 
