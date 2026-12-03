@@ -389,42 +389,54 @@ async function PanelReservas({
             : 0;
 
           return (
-            <article key={reserva.id} className="tarjeta tarjeta-suave p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
+            <details key={reserva.id} className="tarjeta tarjeta-suave p-5">
+              <summary className="solicitud-resumen flex cursor-pointer flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-semibold">{reserva.clienteNombre}</h2>
                   <p className="text-sm text-stone-600">{reserva.clienteTelefono}</p>
-                  {reserva.clienteCorreo === null ? null : (
-                    <a
-                      href={`mailto:${reserva.clienteCorreo}`}
-                      className="text-sm text-rose-800 underline"
-                    >
-                      {reserva.clienteCorreo}
-                    </a>
-                  )}
-                  <p className="mt-1 text-xs text-stone-500">
-                    {reserva.correoEnviadoEn === null
-                      ? "Correo sin enviar"
-                      : `Correo enviado ${horaBonita(reserva.correoEnviadoEn)}`}
+                  <p className="mt-1 text-sm text-stone-700">
+                    {reserva.polleraNombre} · {fechaBonita(reserva.fecha)}
+                  </p>
+                  <p className="text-xs text-stone-500">
+                    {reserva.modalidad === "POLLERA_SOLA"
+                      ? "Solo pollera"
+                      : "Con prendas y tembleques"}
                   </p>
                 </div>
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    reserva.estado === "CONFIRMADA"
-                      ? "bg-emerald-100 text-emerald-800"
-                      : reserva.estado === "PENDIENTE"
-                        ? "bg-amber-100 text-amber-900"
-                        : "bg-stone-100 text-stone-600"
-                  }`}
-                >
-                  {etiquetaEstado(reserva.estado)}
-                </span>
-              </div>
+                <div className="flex flex-col items-end gap-2">
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                      reserva.estado === "CONFIRMADA"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : reserva.estado === "PENDIENTE"
+                          ? "bg-amber-100 text-amber-900"
+                          : "bg-stone-100 text-stone-600"
+                    }`}
+                  >
+                    {etiquetaEstado(reserva.estado)}
+                  </span>
+                  <span className="rounded-full border border-vino/20 bg-white px-3 py-1 text-xs font-semibold text-vino">
+                    <span className="solicitud-cerrada">Ver solicitud</span>
+                    <span className="solicitud-abierta">Ocultar</span>
+                  </span>
+                </div>
+              </summary>
 
-              <p className="mt-3 text-sm text-stone-700">
-                {reserva.polleraNombre} · {fechaBonita(reserva.fecha)} ·{" "}
-                {reserva.modalidad === "POLLERA_SOLA" ? "Solo pollera" : "Con prendas y tembleques"}
-              </p>
+              <div className="mt-4 border-t border-stone-100 pt-4">
+                {reserva.clienteCorreo === null ? null : (
+                  <a
+                    href={`mailto:${reserva.clienteCorreo}`}
+                    className="text-sm text-rose-800 underline"
+                  >
+                    {reserva.clienteCorreo}
+                  </a>
+                )}
+                <p className="mt-1 text-xs text-stone-500">
+                  {reserva.correoEnviadoEn === null
+                    ? "Correo sin enviar"
+                    : `Correo enviado ${horaBonita(reserva.correoEnviadoEn)}`}
+                </p>
+              </div>
 
               {reserva.estado === "PENDIENTE" ? (
                 <form action={confirmarDepositoForm} className="mt-4 flex flex-wrap items-end gap-3 border-t border-stone-100 pt-4">
@@ -619,7 +631,7 @@ async function PanelReservas({
                   />
                 ) : null}
               </div>
-            </article>
+            </details>
           );
         })}
       </div>
