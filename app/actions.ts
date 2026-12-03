@@ -53,6 +53,7 @@ function correoValido(correo: string): boolean {
 
 function redirigirEquipo(formData: FormData, mensaje: string): never {
   const filtros = [
+    texto(formData, "tab") === "" ? "" : `tab=${encodeURIComponent(texto(formData, "tab"))}`,
     texto(formData, "q") === "" ? "" : `q=${encodeURIComponent(texto(formData, "q"))}`,
     texto(formData, "estado") === "TODOS"
       ? ""

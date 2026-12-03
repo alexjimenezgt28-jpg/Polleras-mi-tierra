@@ -5,10 +5,33 @@ import { useEffect, useState } from "react";
 import FotoPollera from "@/components/FotoPollera";
 import type { Pollera } from "@/lib/catalogo";
 
+type Slide = {
+  id: string;
+  nombre: string;
+  imagenUrl: string;
+  alt: string;
+};
+
+const fotoPortada: Slide = {
+  id: "foto-portada-2026",
+  nombre: "Nuestra tradición",
+  imagenUrl: "/portada/foto-portada-2026.jpg",
+  alt: "Foto de la colección de Polleras de Mi Tierra",
+};
+
 export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
   const [indice, setIndice] = useState(0);
   const [pausado, setPausado] = useState(false);
-  const totalSlides = destacadas.length;
+  const slides: Slide[] = [
+    fotoPortada,
+    ...destacadas.map((pollera) => ({
+      id: pollera.id,
+      nombre: pollera.nombre,
+      imagenUrl: pollera.imagenUrl ?? "/polleras/gala-roja.png",
+      alt: `Foto de ${pollera.nombre}`,
+    })),
+  ];
+  const totalSlides = slides.length;
 
   useEffect(() => {
     if (totalSlides <= 1 || pausado) {
@@ -22,7 +45,7 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
     return () => window.clearTimeout(temporizador);
   }, [indice, totalSlides, pausado]);
 
-  const activa = destacadas[indice];
+  const activa = slides[indice];
   const imagen = activa?.imagenUrl ?? "/polleras/gala-roja.png";
 
   return (
@@ -85,17 +108,17 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
               onBlurCapture={() => setPausado(false)}
             >
               {totalSlides > 0 ? (
-                destacadas.map((pollera, posicion) => (
+                slides.map((slide, posicion) => (
                   <div
-                    key={pollera.id}
+                    key={slide.id}
                     aria-hidden={posicion !== indice}
                     className={`absolute inset-0 transition-opacity duration-1000 ${
                       posicion === indice ? "opacity-100" : "pointer-events-none opacity-0"
                     }`}
                   >
                     <FotoPollera
-                      src={pollera.imagenUrl}
-                      alt={`Foto de ${pollera.nombre}`}
+                      src={slide.imagenUrl}
+                      alt={slide.alt}
                       priority={posicion === 0}
                       sizes="(min-width: 1024px) 44vw, 92vw"
                       className="object-cover"
@@ -116,12 +139,12 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
 
               {totalSlides > 1 ? (
                 <div className="absolute left-4 top-4 z-20 flex items-center gap-1.5 bg-vino/45 px-3 py-2 backdrop-blur-sm">
-                  {destacadas.map((pollera, posicion) => (
+                  {slides.map((slide, posicion) => (
                     <button
-                      key={pollera.id}
+                      key={slide.id}
                       type="button"
                       onClick={() => setIndice(posicion)}
-                      aria-label={`Ver ${pollera.nombre}`}
+                      aria-label={`Ver ${slide.nombre}`}
                       aria-current={posicion === indice}
                       className={`h-1.5 transition-all ${
                         posicion === indice

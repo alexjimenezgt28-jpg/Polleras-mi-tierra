@@ -71,6 +71,28 @@ body {
   box-shadow: 0 26px 54px -30px oklch(0.31 0.115 15 / 0.55);
 }
 
+.tarjeta-suave {
+  transition:
+    background-color 0.2s var(--ease-suave),
+    border-color 0.2s var(--ease-suave),
+    box-shadow 0.2s var(--ease-suave);
+}
+
+.tarjeta-suave:hover {
+  border-color: oklch(0.54 0.17 4 / 0.3);
+  background-color: oklch(1 0 0 / 0.98);
+  box-shadow: 0 20px 42px -34px oklch(0.31 0.115 15 / 0.6);
+}
+
+.equipo button,
+.equipo a {
+  transition:
+    background-color 0.2s var(--ease-suave),
+    border-color 0.2s var(--ease-suave),
+    color 0.2s var(--ease-suave),
+    box-shadow 0.2s var(--ease-suave);
+}
+
 .titulo-grande {
   font-family: var(--font-display);
   font-size: clamp(3.1rem, 8.2vw, 7.4rem);
@@ -450,6 +472,9 @@ dialog::backdrop {
   .entrada,
   .revelar,
   .tarjeta-interactiva,
+  .tarjeta-suave,
+  .equipo button,
+  .equipo a,
   .foto-pollera,
   .boton-lleno,
   .boton-contorno,
