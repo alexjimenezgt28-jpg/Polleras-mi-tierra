@@ -47,3 +47,7 @@ dist/
 .next-dev.err.log
 .next-dev.out.log
 .tmp-*.mjs
+
+# opencode
+.opencode/node_modules/
+
