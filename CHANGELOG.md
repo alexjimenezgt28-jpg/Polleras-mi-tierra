@@ -11,7 +11,7 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 - Recordatorios equipo a clienta de los próximos 7 días con enlaces de WhatsApp y correo.
 - Historial de clientas con ficha cerrada de nombre y cantidad de reservas, y detalle de contacto, pagos y reservas.
 - Panel de reportes con ingresos, polleras más pedidas, reservas por mes y ocupación.
-- Solicitudes del equipo colapsadas por defecto y desplegables con un único botón para todas.
+- Solicitudes del equipo agrupadas en una sección desplegable, con el mismo patrón que la reserva por teléfono.
 - Hover suave en tarjetas y controles del área del equipo.
 - Pruebas unitarias del laboratorio.
 - Skill del proyecto en `.opencode/skills/polleras-proyecto/SKILL.md`.

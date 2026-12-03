@@ -93,14 +93,6 @@ body {
     box-shadow 0.2s var(--ease-suave);
 }
 
-.solicitud-resumen {
-  list-style: none;
-}
-
-.solicitud-resumen::-webkit-details-marker {
-  display: none;
-}
-
 .titulo-grande {
   font-family: var(--font-display);
   font-size: clamp(3.1rem, 8.2vw, 7.4rem);
