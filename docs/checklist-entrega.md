@@ -11,8 +11,8 @@
 - [x] Repositorio Git con branches (`main`, `feat/actual-diseno-2026`, `respaldo/...`).
 - [x] Commits identificables; los aportes de agente llevan `[Agente]`.
 - [x] Crear Issues en GitHub para las tareas principales.
-- [ ] Abrir Pull Requests de las ramas de trabajo hacia `main`.
-- [ ] Revisar que la rama de trabajo esté subida a GitHub.
+- [x] Abrir Pull Requests de las ramas de trabajo hacia `main`.
+- [x] Revisar que la rama de trabajo esté subida a GitHub.
 
 ## Documentación
 
