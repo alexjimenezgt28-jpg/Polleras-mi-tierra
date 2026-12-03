@@ -60,4 +60,4 @@ npm run build
 
 - [x] Los cuatro comandos terminan sin errores.
 - [x] El repositorio no tiene cambios sin commit.
-- [ ] La rama está subida a GitHub.
+- [x] La rama está subida a GitHub.

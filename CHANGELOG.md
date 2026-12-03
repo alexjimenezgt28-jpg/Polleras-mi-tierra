@@ -7,6 +7,11 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 ### Agregado
 
 - Prototipo `/laboratorio` con calendario público, citas de prueba, mantenimiento, recordatorios, historial de clientas y reportes.
+- Pestañas en `/equipo` para Reservas, Recordatorios, Clientas y Reportes, conservando búsqueda y filtros.
+- Recordatorios equipo a clienta de los próximos 7 días con enlaces de WhatsApp y correo.
+- Historial de clientas con ficha cerrada de nombre y cantidad de reservas, y detalle de contacto, pagos y reservas.
+- Panel de reportes con ingresos, polleras más pedidas, reservas por mes y ocupación.
+- Hover suave en tarjetas y controles del área del equipo.
 - Pruebas unitarias del laboratorio.
 - Skill del proyecto en `.opencode/skills/polleras-proyecto/SKILL.md`.
 - Carpeta `specs/` con alcance, arquitectura, reglas de negocio, API y criterios de aceptación.

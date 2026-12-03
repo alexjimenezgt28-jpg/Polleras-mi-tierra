@@ -15,14 +15,23 @@ import {
 import { accesoValido, codigoEquipo } from "@/lib/acceso";
 import { obtenerPolleras } from "@/lib/catalogo-db";
 import { fechaMinimaReserva } from "@/lib/fechas";
-import { listarReservas, type EstadoReserva, type Reserva } from "@/lib/reservas";
+import { listarReservas, type EstadoReserva } from "@/lib/reservas";
+import PanelClientes from "./panel-clientes";
+import PanelRecordatorios from "./panel-recordatorios";
+import PanelReportes from "./panel-reportes";
+import { etiquetaEstado, fechaBonita, formatoPrecio } from "./formato";
 
 export const instant = false;
 
-const formatoPrecio = new Intl.NumberFormat("es-PA", {
-  style: "currency",
-  currency: "PAB",
-});
+const tabsEquipo = ["reservas", "recordatorios", "clientas", "reportes"] as const;
+type TabEquipo = (typeof tabsEquipo)[number];
+
+const etiquetasTabs: Record<TabEquipo, string> = {
+  reservas: "Reservas",
+  recordatorios: "Recordatorios",
+  clientas: "Clientas",
+  reportes: "Reportes",
+};
 
 function aviso(mensaje: string | string[] | undefined): string {
   const valor = Array.isArray(mensaje) ? mensaje[0] : mensaje;
@@ -41,15 +50,6 @@ function aviso(mensaje: string | string[] | undefined): string {
   return valor;
 }
 
-function fechaBonita(fecha: string): string {
-  return new Date(`${fecha}T00:00:00Z`).toLocaleDateString("es-PA", {
-    timeZone: "UTC",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
 function horaBonita(valor: string | null): string {
   if (valor === null) {
     return "";
@@ -61,13 +61,6 @@ function horaBonita(valor: string | null): string {
   });
 }
 
-function etiquetaEstado(estado: Reserva["estado"]): string {
-  if (estado === "CONFIRMADA") return "Confirmada";
-  if (estado === "CANCELADA") return "Cerrada";
-  if (estado === "DEVUELTA") return "Devuelta";
-  return "Pendiente de depósito";
-}
-
 export default async function Equipo({
   searchParams,
 }: {
@@ -75,19 +68,24 @@ export default async function Equipo({
     mensaje?: string | string[];
     q?: string;
     estado?: string;
+    tab?: string;
   }>;
 }) {
-  const { mensaje, q, estado: estadoParam } = await searchParams;
+  const { mensaje, q, estado: estadoParam, tab: tabParam } = await searchParams;
   const estadosValidos = new Set(["TODOS", "PENDIENTE", "CONFIRMADA", "DEVUELTA", "CANCELADA"]);
   const estado =
     estadoParam !== undefined && estadosValidos.has(estadoParam) ? estadoParam : "TODOS";
+  const tab: TabEquipo =
+    tabParam !== undefined && tabsEquipo.includes(tabParam as TabEquipo)
+      ? (tabParam as TabEquipo)
+      : "reservas";
   const noticia = aviso(mensaje);
   const hayCodigo = codigoEquipo() !== "";
   const almacen = await cookies();
   const autorizado = accesoValido(almacen.get("equipo_acceso")?.value);
 
   return (
-    <div className="lienzo min-h-screen text-tinta">
+    <div className="equipo lienzo min-h-screen text-tinta">
       <header className="border-b border-vino/10 bg-white/85 backdrop-blur-md">
         <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
           <p className="text-sm font-semibold uppercase tracking-widest text-vino">
@@ -154,14 +152,54 @@ export default async function Equipo({
         )}
 
         {hayCodigo && autorizado && (
-          <PanelReservas filtro={q ?? ""} estado={estado} />
+          <>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <nav className="flex flex-wrap gap-2" aria-label="Módulos del equipo">
+                {tabsEquipo.map((item) => (
+                  <Link
+                    key={item}
+                    href={`/equipo?tab=${item}`}
+                    aria-current={tab === item ? "page" : undefined}
+                    className={`rounded-full px-4 py-2 text-sm font-semibold ${
+                      tab === item
+                        ? "bg-vino text-crema"
+                        : "border border-vino/15 bg-white/70 text-vino hover:border-vino/40 hover:bg-crema"
+                    }`}
+                  >
+                    {etiquetasTabs[item]}
+                  </Link>
+                ))}
+              </nav>
+              <form action={salirEquipo}>
+                <BotonEnvio
+                  pendiente="Saliendo..."
+                  className="text-sm font-semibold text-vino hover:underline"
+                >
+                  Salir
+                </BotonEnvio>
+              </form>
+            </div>
+
+            {tab === "reservas" && <PanelReservas filtro={q ?? ""} estado={estado} tab={tab} />}
+            {tab === "recordatorios" && <PanelRecordatorios />}
+            {tab === "clientas" && <PanelClientes />}
+            {tab === "reportes" && <PanelReportes />}
+          </>
         )}
       </main>
     </div>
   );
 }
 
-async function PanelReservas({ filtro, estado }: { filtro: string; estado: string }) {
+async function PanelReservas({
+  filtro,
+  estado,
+  tab,
+}: {
+  filtro: string;
+  estado: string;
+  tab: TabEquipo;
+}) {
   const [{ reservas, origen }, { polleras }] = await Promise.all([
     listarReservas(),
     obtenerPolleras(),
@@ -198,6 +236,7 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
   ];
 
   const ocultosFiltro = [
+    { nombre: "tab", valor: tab },
     { nombre: "q", valor: filtro },
     { nombre: "estado", valor: estado },
   ];
@@ -210,32 +249,25 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
             ? "Todavía no hay solicitudes."
             : `${reservas.length} solicitud${reservas.length === 1 ? "" : "es"} registrada${reservas.length === 1 ? "" : "s"}.`}
         </p>
-        <div className="flex items-center gap-3">
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              origen === "real" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"
-            }`}
-          >
-            {origen === "real" ? "Datos conectados" : "Datos de ejemplo"}
-          </span>
-          <form action={salirEquipo}>
-            <BotonEnvio pendiente="Saliendo..." className="text-sm font-semibold text-vino hover:underline">
-              Salir
-            </BotonEnvio>
-          </form>
-        </div>
+        <span
+          className={`rounded-full px-3 py-1 text-xs font-semibold ${
+            origen === "real" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"
+          }`}
+        >
+          {origen === "real" ? "Datos conectados" : "Datos de ejemplo"}
+        </span>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {resumen.map((dato) => (
-          <div key={dato.etiqueta} className="tarjeta p-4">
+          <div key={dato.etiqueta} className="tarjeta tarjeta-suave p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">{dato.etiqueta}</p>
             <p className="mt-2 text-xl font-semibold text-rose-900">{dato.valor}</p>
           </div>
         ))}
       </div>
 
-      <details className="mt-6 tarjeta p-5">
+      <details className="mt-6 tarjeta tarjeta-suave p-5">
         <summary className="cursor-pointer font-semibold text-rose-900">
           Anotar una reserva por teléfono
         </summary>
@@ -312,7 +344,8 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
         </form>
       </details>
 
-      <form method="get" className="mt-6 flex flex-wrap items-end gap-3 tarjeta p-5">
+      <form method="get" className="mt-6 flex flex-wrap items-end gap-3 tarjeta tarjeta-suave p-5">
+        <input type="hidden" name="tab" value={tab} />
         <label className="flex-1 text-xs font-semibold text-stone-700">
           Buscar por clienta, teléfono o pollera
           <input
@@ -356,7 +389,7 @@ async function PanelReservas({ filtro, estado }: { filtro: string; estado: strin
             : 0;
 
           return (
-            <article key={reserva.id} className="tarjeta p-5">
+            <article key={reserva.id} className="tarjeta tarjeta-suave p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-semibold">{reserva.clienteNombre}</h2>
