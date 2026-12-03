@@ -1,5 +1,7 @@
 # Presentación final (5 láminas, 4 minutos)
 
+Láminas generadas: `docs/presentacion-final.pptx` y `docs/presentacion-final.pdf`. Capturas de respaldo en `docs/capturas/`.
+
 ## Reparto del tiempo
 
 | Parte | Tiempo |

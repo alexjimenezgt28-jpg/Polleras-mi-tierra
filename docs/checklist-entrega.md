@@ -42,10 +42,10 @@
 ## Presentación
 
 - [x] Guion de 5 láminas y 4 minutos en `docs/presentacion.md`.
-- [ ] Armar las láminas en PowerPoint o Google Slides.
-- [ ] Preparar capturas de respaldo por si falla la demo.
+- [x] Armar las láminas en PowerPoint o Google Slides (`docs/presentacion-final.pptx` y `docs/presentacion-final.pdf`).
+- [x] Preparar capturas de respaldo por si falla la demo (`docs/capturas/`).
 - [ ] Ensayar la demo con datos de ejemplo.
-- [ ] Preparar respuestas a preguntas del grupo y del profesor.
+- [x] Preparar respuestas a preguntas del grupo y del profesor (`docs/presentacion.md`).
 
 ## Verificación antes de entregar
 

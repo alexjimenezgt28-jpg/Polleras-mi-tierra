@@ -14,6 +14,7 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 - Solicitudes del equipo agrupadas en una sección desplegable, con el mismo patrón que la reserva por teléfono.
 - Hover suave en tarjetas y controles del área del equipo.
 - Foto adicional en el carrusel principal de la portada.
+- Láminas de la presentación final y capturas de respaldo en `docs/`.
 - Pruebas unitarias del laboratorio.
 - Skill del proyecto en `.opencode/skills/polleras-proyecto/SKILL.md`.
 - Carpeta `specs/` con alcance, arquitectura, reglas de negocio, API y criterios de aceptación.
