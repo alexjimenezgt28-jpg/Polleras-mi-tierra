@@ -6,6 +6,8 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 
 ### Agregado
 
+- Reglas de Desarrollo Profesional en `AGENTS.md` y skill del proyecto alineada con ellas.
+- Plantilla `docs/plantilla-resumen-cambio.md` para registrar cada modificación.
 - Prototipo `/laboratorio` con calendario público, citas de prueba, mantenimiento, recordatorios, historial de clientas y reportes.
 - Pestañas en `/equipo` para Reservas, Recordatorios, Clientas y Reportes, conservando búsqueda y filtros.
 - Recordatorios equipo a clienta de los próximos 7 días con enlaces de WhatsApp y correo.

@@ -36,9 +36,21 @@ App de renta de polleras típicas panameñas. Next.js 16 App Router, TypeScript,
 
 - Antes de escribir código, leer las guías de Next.js en `node_modules/next/dist/docs/` (ver `AGENTS.md`).
 - Reutilizar utilidades existentes: `lib/fechas.ts`, `lib/reservas.ts`, `lib/catalogo.ts`, `lib/catalogo-db.ts`, `lib/memoria.ts`, `lib/correos.ts`, `lib/acceso.ts`.
-- Sin comentarios en el código salvo que se pidan.
+- Comentarios en español que expliquen el **porqué** de las decisiones (ver `AGENTS.md`). No comentar obviedades ni dejar código comentado sin explicación.
 - Mantener el modo ejemplo funcional cuando `DATABASE_URL` está vacía o contiene `user:password@localhost` / `mydb`.
 - Autenticación del equipo por cookie (`lib/acceso.ts`); proteger rutas de `/equipo`.
+
+## Reglas profesionales (obligatorias)
+
+Fuente de verdad: `AGENTS.md`. Aplican a toda modificación:
+
+1. Justificar la decisión técnica antes de implementar.
+2. Documentar el porqué en funciones y bloques complejos, con comentarios en español.
+3. Mantener capas lógicas (importaciones, tipos, lógica, exportaciones) y nombres descriptivos (camelCase / PascalCase).
+4. TypeScript estricto; sin `any` sin justificar; validar los datos de entrada.
+5. `try/catch` y mensaje amigable en funciones que toquen la base de datos o APIs externas.
+6. No hardcodear credenciales ni rutas absolutas.
+7. Registrar el resumen del cambio con `docs/plantilla-resumen-cambio.md` en `docs/ai-development-log.md` y reflejar lo relevante en `CHANGELOG.md`.
 
 ## Git
 

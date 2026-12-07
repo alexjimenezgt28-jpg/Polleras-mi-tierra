@@ -92,3 +92,13 @@ Evidencia: `specs/`, `docs/`, `CHANGELOG.md`.
 - Las entradas anteriores a diciembre se reconstruyeron desde Git; no se guardaron los prompts completos.
 - La cobertura de `correos.ts` y `reservas.ts` cubre la lógica en memoria, no una base de datos real.
 - La integración de correo se probó con la lógica de tokens; el envío real depende de credenciales externas.
+
+## Registro de cambios (nuevas modificaciones)
+
+### [2026-12-06] Reglas profesionales y skill actualizada
+
+- **Archivo(s) modificado(s):** `AGENTS.md`, `.opencode/skills/polleras-proyecto/SKILL.md`, `docs/plantilla-resumen-cambio.md`, `docs/ai-development-log.md`, `CHANGELOG.md`.
+- **Qué se hizo:** Se incorporaron las Reglas de Desarrollo Profesional al archivo de contexto, se creó la plantilla de resumen de cambio y se alineó la skill del proyecto.
+- **Por qué:** El estándar pide justificar decisiones, documentar el porqué y registrar cada cambio; la skill anterior decía "sin comentarios salvo que se pidan", lo cual contradecía la nueva regla.
+- **Decisiones relevantes:** `AGENTS.md` conserva el bloque autogenerado de Next.js. La auditoría confirmó `strict: true`, cero usos de `any`, validación de entrada y `.env` ignorado. Se abrieron los issues #13, #14 y #15 para documentación y controles automáticos pendientes.
+- **Verificación:** `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
