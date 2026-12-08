@@ -32,6 +32,7 @@ export default async function CatalogoPage({
         etiqueta="Catálogo"
         titulo="Alquiler y venta, en un solo lugar."
         descripcion={`Elige el módulo que necesitas sin salir del catálogo. ${NOTA_VENTAS}`}
+        volver={{ href: "/", destino: "la página de inicio" }}
       />
       <section className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6">
         <CatalogoHub

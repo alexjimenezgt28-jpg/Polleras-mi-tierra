@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import BotonCopiarAviso from "@/components/BotonCopiarAviso";
 import BotonEnvio from "@/components/BotonEnvio";
 import BotonImprimir from "@/components/BotonImprimir";
+import BotonVolver from "@/components/BotonVolver";
 import BotonWhatsApp from "@/components/BotonWhatsApp";
 import { registrarAvisoForm } from "@/app/actions";
 import { accesoValido } from "@/lib/acceso";
@@ -158,6 +159,7 @@ export default async function HoyPage() {
 
   return (
     <main className="lienzo mx-auto max-w-6xl px-6 py-12">
+      <BotonVolver href="/equipo" destino="el área del equipo" className="mb-4" />
       <nav className="flex flex-wrap gap-3 text-sm font-semibold text-vino">
         <Link href="/equipo" className="hover:underline">
           Panel

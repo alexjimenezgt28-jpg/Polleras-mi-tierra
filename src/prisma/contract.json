@@ -12,6 +12,10 @@
       "model": "BloqueoPollera",
       "namespace": "public"
     },
+    "consentimientos": {
+      "model": "Consentimiento",
+      "namespace": "public"
+    },
     "correos_enviados": {
       "model": "CorreoEnvio",
       "namespace": "public"
@@ -292,6 +296,143 @@
               },
               "namespaceId": "public",
               "table": "bloqueos_pollera"
+            }
+          },
+          "Consentimiento": {
+            "fields": {
+              "aceptadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "correo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "creadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "documento": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "grupoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "hash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ip": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "origen": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reservaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userAgent": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "aceptadoEn": {
+                  "column": "aceptadoEn"
+                },
+                "correo": {
+                  "column": "correo"
+                },
+                "creadoEn": {
+                  "column": "creadoEn"
+                },
+                "documento": {
+                  "column": "documento"
+                },
+                "grupoId": {
+                  "column": "grupoId"
+                },
+                "hash": {
+                  "column": "hash"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "ip": {
+                  "column": "ip"
+                },
+                "origen": {
+                  "column": "origen"
+                },
+                "reservaId": {
+                  "column": "reservaId"
+                },
+                "userAgent": {
+                  "column": "userAgent"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "consentimientos"
             }
           },
           "CorreoEnvio": {
@@ -1259,6 +1400,109 @@
                 }
               ]
             },
+            "consentimientos": {
+              "columns": {
+                "aceptadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "correo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "creadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "documento": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "grupoId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "hash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "ip": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "origen": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "reservaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "userAgent": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "version": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "correo"
+                  ],
+                  "name": "consentimientos_correo_idx_cc59cb41",
+                  "prefix": "consentimientos_correo_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "grupoId"
+                  ],
+                  "name": "consentimientos_grupoId_idx_49e0b9e4",
+                  "prefix": "consentimientos_grupoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "reservaId"
+                  ],
+                  "name": "consentimientos_reservaId_idx_178ec2fd",
+                  "prefix": "consentimientos_reservaId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "correos_enviados": {
               "checks": [
                 {
@@ -1916,10 +2160,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3fe89a29accd435680f1fb4f8fb52f0ca59dd84745c8fe1bb9c5edc9a5c6a98c"
+    "storageHash": "4402acfc32dde88455a1b7067fc55dfd09815fccf419ba6fe4ad398c5152781c"
   },
   "execution": {
-    "executionHash": "c36dc040a9f764da756e4b43003c7f830825de156aa32f994b5ea47a7749b3c6",
+    "executionHash": "1ae3399324c30a5c4ae82b4c0d941441da25d1ecd0705fd2542562d02df99110",
     "mutations": {
       "defaults": [
         {
@@ -1954,6 +2198,31 @@
           },
           "ref": {
             "entry": "bloqueos_pollera",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "consentimientos",
+            "field": "creadoEn",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "consentimientos",
             "field": "id",
             "namespace": "public"
           }

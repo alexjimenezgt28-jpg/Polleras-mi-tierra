@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# consentimientos (contiene datos personales: no versionar)
+/data/
+
 # vercel
 .vercel
 
@@ -47,3 +50,7 @@ dist/
 .next-dev.err.log
 .next-dev.out.log
 .tmp-*.mjs
+
+# opencode
+.opencode/node_modules/
+

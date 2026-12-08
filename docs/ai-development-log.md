@@ -1,0 +1,160 @@
+# AI Development Log
+
+## Propósito
+
+Dejar constancia de cómo se trabajó con IA en el proyecto: qué decidió la persona, qué hizo cada agente, cómo se verificó y qué se aprendió. Sirve como evidencia para la entrega y para la presentación.
+
+## Forma de trabajo
+
+1. La persona define el objetivo y el alcance.
+2. Se divide el trabajo en tareas pequeñas con un criterio de verificación.
+3. Un agente propone o implementa; la persona revisa.
+4. Se valida con lint, tipos, pruebas y build.
+5. Se registra el cambio en Git con un mensaje claro.
+
+## Herramientas
+
+- Agentes con acceso a lectura y edición de archivos, terminal y ejecución de pruebas.
+- Habilidades (skills) para tareas repetibles de documentación.
+- Pruebas automatizadas con Vitest.
+- Integración continua con GitHub Actions.
+
+No se integró un servidor MCP propio dentro de la aplicación. El uso de herramientas de IA se dio en el proceso de desarrollo, no en el runtime del producto.
+
+## Roles
+
+| Rol | Tarea | Criterio de aceptación |
+| --- | --- | --- |
+| Análisis | Ordenar requerimientos y reglas. | Las reglas quedan en `specs/business-rules.md`. |
+| Backend | Implementar lógica y datos. | Pasa tipos y pruebas. |
+| Frontend | Construir páginas y estilos. | Pasa lint y build. |
+| Pruebas | Escribir y ampliar pruebas. | Toda la suite en verde. |
+| Documentación | Redactar specs y bitácoras. | Documentos completos y enlazados. |
+
+## Fases y evidencia
+
+### Fase 1. Base del producto
+
+Se creó la aplicación con Next.js, el catálogo y las primeras rutas. La persona validó el alcance y la información de las polleras.
+
+Evidencia: commits iniciales y `README.md`.
+
+### Fase 2. Módulos de negocio
+
+Se separaron alquiler y venta, se agregaron filtros y se sumó la agenda. La persona revisó las reglas de negocio.
+
+Evidencia: `specs/business-rules.md`, `lib/catalogo.ts`, `lib/ventas.ts`.
+
+### Fase 3. Correos y equipo
+
+Se agregó el envío de correos, el enlace de confirmación firmado y el panel del equipo con clave.
+
+Evidencia: `lib/correos.ts`, `app/api/confirmar-correo/route.ts`, `lib/acceso.ts`.
+
+### Fase 4. Calidad
+
+Se instaló Vitest, se escribieron pruebas y se conectó la suite a la integración continua.
+
+Evidencia: `vitest.config.ts`, `lib/__tests__/`, `.github/workflows/ci.yml`.
+
+### Fase 5. Documentación
+
+Se crearon specs, diagramas, bitácoras y el historial de cambios.
+
+Evidencia: `specs/`, `docs/`, `CHANGELOG.md`.
+
+## Métricas de calidad
+
+| Indicador | Valor |
+| --- | --- |
+| Grupos de pruebas | 11 |
+| Pruebas automatizadas | 123 |
+| Cobertura de líneas de `lib/` | 65% |
+| Módulos con cobertura total | `acceso`, `catalogo`, `fechas`, `look`, `memoria`, `resenas`, `ventas` |
+| Comandos de verificación | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
+
+## Decisiones apoyadas por IA
+
+- Usar un bloqueo único por pollera y fecha para evitar dobles reservas.
+- Mantener la lógica de negocio fuera de la interfaz para poder probarla.
+- Usar un token HMAC con secreto dedicado en el enlace de confirmación del correo.
+- Ofrecer un modo ejemplo con datos en memoria para demostraciones sin base de datos.
+
+## Aprendizajes
+
+- La IA acelera la escritura, pero las reglas de negocio deben quedar escritas y aprobadas por la persona.
+- Sin pruebas, un cambio pequeño puede romper una regla crítica.
+- Las tareas pequeñas con criterio de verificación producen mejores resultados que pedidos amplios.
+- La documentación viva (specs y bitácora) reduce la dependencia de la memoria del agente.
+
+## Limitaciones
+
+- Las entradas anteriores a diciembre se reconstruyeron desde Git; no se guardaron los prompts completos.
+- La cobertura de `correos.ts` y `reservas.ts` cubre la lógica en memoria, no una base de datos real.
+- La integración de correo se probó con la lógica de tokens; el envío real depende de credenciales externas.
+
+## Registro de cambios (nuevas modificaciones)
+
+### [2026-12-06] Reglas profesionales y skill actualizada
+
+- **Archivo(s) modificado(s):** `AGENTS.md`, `.opencode/skills/polleras-proyecto/SKILL.md`, `docs/plantilla-resumen-cambio.md`, `docs/ai-development-log.md`, `CHANGELOG.md`.
+- **Qué se hizo:** Se incorporaron las Reglas de Desarrollo Profesional al archivo de contexto, se creó la plantilla de resumen de cambio y se alineó la skill del proyecto.
+- **Por qué:** El estándar pide justificar decisiones, documentar el porqué y registrar cada cambio; la skill anterior decía "sin comentarios salvo que se pidan", lo cual contradecía la nueva regla.
+- **Decisiones relevantes:** `AGENTS.md` conserva el bloque autogenerado de Next.js. La auditoría confirmó `strict: true`, cero usos de `any`, validación de entrada y `.env` ignorado. Se abrieron los issues #13, #14 y #15 para documentación y controles automáticos pendientes.
+- **Verificación:** `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+
+### [2026-12-07] Seguridad crítica + páginas legales + consentimiento
+
+- **Archivo(s) modificado(s):** `lib/legal-contenido.ts` (nuevo), `components/PaginaLegal.tsx` (nuevo), `components/CheckboxConsentimiento.tsx` (nuevo), `lib/consentimiento.ts` (nuevo), `app/terminos/page.tsx`, `app/privacidad/page.tsx`, `app/cookies/page.tsx`, `app/reembolso/page.tsx` (nuevos), `app/actions.ts`, `components/FormularioReserva.tsx`, `components/PiePagina.tsx`, `app/laboratorio/page.tsx`, `app/acciones-laboratorio.ts`, `.gitignore`, `docs/seguridad-legal/`.
+- **Qué se hizo:** Se crearon las políticas de Términos, Privacidad (Ley 81/2019, ANTAI), Cookies y Reembolso (depósito no reembolsable) con el diseño del sitio; se agregó doble checkbox obligatorio y separado en la reserva con registro trazable de consentimiento (fecha, IP, navegador, versión y hash); y se protegió `/laboratorio` y sus acciones con sesión de equipo.
+- **Por qué (decisión técnica):** El laboratorio exponía datos personales y financieros reales sin autenticación (crítico) y no existía evidencia de aceptación legal. Se centralizó el texto legal en un módulo versionado para poder hashear exactamente lo aceptado y demostrar consentimiento ante la autoridad. El log se guarda en `data/consentimientos.jsonl` (ignorado por git por contener datos personales) y degrada a memoria si falla el disco, sin romper la reserva.
+- **Decisiones relevantes:** `DATOS_RESPONSABLE` en `lib/legal-contenido.ts` tiene datos pendientes (razón social y correo oficial) que deben completarse antes de publicar. Las fotos son del negocio pero falta cesión escrita de las personas (ver `docs/seguridad-legal/derechos-de-imagen.md`, incluye plantilla).
+- **Verificación:** `npm run lint`, `npm run typecheck`, `npm test` (110 pruebas), `npm run build` (4 páginas legales estáticas).
+
+### [2026-12-07] Fases 2, 4, 5 y 6 completadas
+
+- **Archivo(s) modificado(s):** `src/prisma/contract.prisma`, `src/prisma/contract.json`, `src/prisma/contract.d.ts`, `migrations/app/refs/db.json` y snapshot nuevo, `lib/consentimiento.ts`, `lib/acceso.ts`, `lib/limite-intentos.ts` (nuevo), `app/actions.ts`, `app/acciones-laboratorio.ts`, `app/equipo/page.tsx`, `app/laboratorio/page.tsx`, `components/CheckboxConsentimiento.tsx`, `lib/reservas.ts`, `lib/correos.ts`, `next.config.ts`, `lib/whatsapp.ts` (nuevo), `lib/contacto.ts`, `components/BotonWhatsApp.tsx`, `.env` (no versionado), `lib/__tests__/*`.
+- **Qué se hizo:** (1) Se agregó el modelo `Consentimiento` a la base de datos (una fila por documento) y se llevó el doble checkbox a los formularios internos de `/equipo` y a la cita de prueba. (2) Se cambió la sesión del equipo a un token firmado con vencimiento validado en servidor, comparación del código en tiempo constante y límite de 5 intentos por IP. (3) El depósito se reconcilia contra el precio vigente del catálogo. (4) Se quitó el secreto HMAC por defecto y se exige `SECRETO_CONFIRMACION`. (5) Se validan longitudes, horas y montos. (6) Se agregaron cabeceras de seguridad (CSP, HSTS, nosniff, frame-ancestors, Permissions-Policy) y se separaron las utilidades de WhatsApp del módulo que lee variables de entorno.
+- **Por qué (decisión técnica):** La cookie anterior era un hash estático sin caducidad del lado del servidor: copiada una vez, servía para siempre. Firmar el vencimiento con HMAC y validarlo en servidor cierra ese replay. El rate limit por IP frena fuerza bruta. Reconciliar el monto evita cobros fuera de rango. El secreto dedicado separa la firma de correos de la clave de acceso. Las cabeceras son defensa en profundidad barata. El modelo en base de datos hace consultable y auditable la evidencia de consentimiento.
+- **Decisiones relevantes:** La tabla se creó con `prisma db init` (operación aditiva) porque el proyecto no usa migraciones versionadas. El archivador JSONL se conserva como respaldo si falla la base. El rate limit es en memoria del proceso; con varias instancias habría que usar un almacén compartido. La rotación del código de equipo y del secreto de confirmación se hizo en `.env` local; las claves de correo y la contraseña de la base deben rotarse en sus proveedores (ver `docs/seguridad-legal/rotacion-credenciales.md`).
+- **Verificación:** `npm run lint`, `npm run typecheck`, `npm test` (115 pruebas), `npm run build`.
+
+### [2026-12-07] Look Builder, guía de contribución y diagrama ER
+
+- **Archivo(s) modificado(s):** `lib/look.ts` (nuevo), `components/LookBuilder.tsx` (nuevo), `app/look/page.tsx` (nuevo), `components/CatalogoHub.tsx`, `lib/reservas.ts`, `app/actions.ts`, `lib/__tests__/look.test.ts` (nuevo), `lib/__tests__/reservas.test.ts`, `CONTRIBUTING.md` (nuevo), `docs/arquitectura.md`, `README.md`, `CHANGELOG.md`, `docs/ai-development-log.md`.
+- **Qué se hizo:** Se agregó el Look Builder en `/look`: la clienta elige pollera, modalidad (sola o con prendas y tembleques) y accesorios, y ve el desglose y el total en tiempo real en un carrito lateral. La solicitud reutiliza `solicitarReserva` y guarda el resumen del look en las notas de la reserva. Se enlazó desde el módulo de alquiler. Además se creó `CONTRIBUTING.md` (entorno, ramas, commits, gates, Prisma 8, secreto y bitácoras), se agregó el diagrama ER Mermaid a `docs/arquitectura.md`, y se actualizaron README y CHANGELOG.
+- **Por qué (decisión técnica):** El catálogo ya distinguía `precioSola` y `precioCombo`, y el combo incluye camisa, enagua y tembleques. La lógica de precios se aisló en `lib/look.ts` (funciones puras) para probarla y para que la interfaz no pueda inventar totales. El servidor recalcula el resumen desde las mismas reglas: los accesorios desconocidos se ignoran y la longitud de la nota se limita a 400 caracteres. Guardar el detalle en `notas` evita crear una tabla nueva mientras los accesorios reales no estén cargados en `ACCESORIO`/`POLLERA_ACCESORIO`.
+- **Decisiones relevantes:** El Look Builder usa un catálogo fijo en `lib/look.ts` porque las tablas de accesorios existen pero no tienen datos ni lecturas. En modo combo los accesorios incluidos se muestran marcados y deshabilitados, con precio 0, para que el total sea transparente. El resumen se envía como campo oculto y se valida en servidor. `DatosReserva` ahora acepta `notas`, que antes se descartaba.
+- **Verificación:** `npm run lint`, `npm run typecheck`, `npm test` (123 pruebas, 11 grupos), `npm run build`.
+
+### [2026-12-07] Botones de volver con destino explícito
+
+- **Archivo(s) modificado(s):** `components/BotonVolver.tsx` (nuevo), `components/CabeceraModulo.tsx`, `components/PaginaLegal.tsx`, `app/look/page.tsx`, `app/catalogo/page.tsx`, `app/preguntas/page.tsx`, `app/redes-sociales/page.tsx`, `app/equipo/page.tsx`, `app/hoy/page.tsx`, `app/calendario/page.tsx`, `app/laboratorio/page.tsx`, `CHANGELOG.md`, `docs/ai-development-log.md`.
+- **Qué se hizo:** Se creó un botón de retorno reutilizable que indica el destino ("Volver a Alquiler", "Volver al área del equipo", etc.) y se colocó en el Look Builder, los módulos públicos, las páginas legales y los paneles internos. En `/equipo` se corrigió el enlace del menú para que apunte al catálogo real.
+- **Por qué (decisión técnica):** Un "atrás" genérico del navegador puede sacar a la clienta del flujo o devolverla a una pestaña equivocada. El destino explícito evita ambigüedad y mantiene la navegación consistente; el componente centraliza el estilo y la accesibilidad.
+- **Decisiones relevantes:** El Look Builder vuelve a `/catalogo?modulo=alquiler` (no a `/alquiler`, que redirige) para aterrizar en la pestaña de alquiler. Los paneles internos vuelven a `/equipo`, manteniendo el contexto de sesión. En el laboratorio se usa la variante clara porque el encabezado es oscuro.
+- **Verificación:** `npm run lint`, `npm run typecheck`, `npm test` (123 pruebas), `npm run build`.
+
+### [2026-12-07] Gobernanza Microsoft, pendientes de la clienta y skill formal
+
+- **Archivo(s) modificado(s):** `LICENSE` (nuevo), `SECURITY.md` (nuevo), `CONTRIBUTING.md`, `AGENTS.md`, `.opencode/skills/polleras-gobernanza/SKILL.md` (nuevo), `.opencode/skills/polleras-proyecto/SKILL.md`, `docs/pendientes-cliente.md` (nuevo), `docs/decisions.md` (nuevo), `CHANGELOG.md`, `docs/ai-development-log.md`.
+- **Qué se hizo:** Se adoptó el estándar de `microsoft/repo-templates`: licencia MIT, guía de contribución con reporte de errores, propuestas, flujo de PR y CLA implícita, y política de seguridad con canal privado. Se creó una skill formal de gobernanza y se registraron los datos que solo puede entregar la clienta, con prioridades y marcadores provisionales.
+- **Por qué (decisión técnica):** el proyecto se usa para un negocio real y necesita reglas públicas de licencia, contribución y seguridad. Separar la gobernanza en una skill evita que cada sesión improvise archivos o invente datos de la clienta. Documentar los pendientes permite avanzar sin bloquear el desarrollo y saber exactamente qué falta antes de publicar.
+- **Decisiones relevantes:** el correo `seguridad@pollerasdemitierra.com` queda **provisional**; el canal válido hoy es GitHub Security Advisories. La licencia es MIT y el envío de un PR constituye aceptación (CLA implícita). Los pendientes bloqueantes (🔴) están en `docs/pendientes-cliente.md`. Quedan por crear `CODE_OF_CONDUCT.md`, `SUPPORT.md` y las plantillas de `.github/`.
+- **Verificación:** revisión de enlaces y contenido; sin cambios de código, por lo que los quality gates previos (lint, typecheck, 123 pruebas, build) siguen vigentes.
+
+### [2026-12-07] Análisis de estado, temas aplicados y checklist
+
+- **Archivo(s) modificado(s):** `docs/estado-entrega.md` (nuevo), `docs/temas-aplicados.md` (nuevo), `docs/checklist-entrega.md`, `docs/presentacion.md`, `CHANGELOG.md`, `docs/ai-development-log.md`.
+- **Qué se hizo:** Se extrajeron los requisitos del documento del Proyecto Final y se contrastaron con el repositorio. Se documentó el avance por entregable y por fase del ciclo, con un avance técnico estimado de ~82 % y ~72 % ponderado por la rúbrica 40/60. Se creó el mapeo de conceptos del semestre a evidencia y se actualizó el guion de presentación a 123 pruebas, Look Builder, legal y seguridad. El checklist se corrigió para reflejar el estado real: trabajo sin commit, PR sin revisión/merge, presentación desactualizada, demo sin ensayar y despliegue pendiente.
+- **Por qué (decisión técnica):** La presentación y las respuestas valen 60 % de la nota; sin un diagnóstico explícito se corría el riesgo de invertir tiempo en detalles de bajo impacto. El checklist anterior marcaba como completas tareas que no lo estaban (árbol limpio, rama subida), lo que podía ocultar bloqueos antes de la entrega. El mapeo de temas permite defender con evidencia cada concepto del curso.
+- **Decisiones relevantes:** Se mantienen 5 láminas y 4 minutos. La demo incorpora el Look Builder y el consentimiento para mostrar las funciones nuevas. El PPTX y el PDF quedan pendientes de regenerar. La guía no enumera los 16 laboratorios, así que el mapeo cubre los conceptos explícitos y marca como "Confirmar" los específicos de laboratorio.
+- **Verificación:** lectura del `.docx` extraído, auditoría de `git`/`gh` (PR #12, Issues y commits), revisión de specs, presentación y capturas. Sin cambios de código; los quality gates previos (lint, typecheck, 123 pruebas, build) siguen vigentes.
+
+### [2026-12-07] Cierre de gobernanza: conducta, soporte y plantillas
+
+- **Archivo(s) modificado(s):** `CODE_OF_CONDUCT.md` (nuevo), `SUPPORT.md` (nuevo), `.github/ISSUE_TEMPLATE/bug_report.md` (nuevo), `.github/ISSUE_TEMPLATE/feature_request.md` (nuevo), `.github/ISSUE_TEMPLATE/config.yml` (nuevo), `.github/PULL_REQUEST_TEMPLATE.md` (nuevo), `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/ai-development-log.md`.
+- **Qué se hizo:** Se adoptó el Contributor Covenant 2.1 en español como Código de Conducta, se creó una guía de soporte con canales y tiempos de respuesta, y se agregaron las plantillas de Issue (error y mejora), la configuración de contacto y la plantilla de Pull Request. Se enlazaron conducta, soporte, seguridad y licencia desde el README y la guía de contribución.
+- **Por qué (decisión técnica):** El estándar de gobernanza exige un canal claro para conducta y soporte, y las plantillas reducen reportes incompletos y evitan que se publiquen vulnerabilidades o datos personales en Issues públicos. Mantener los enlaces en README y CONTRIBUTING evita documentos huérfanos.
+- **Decisiones relevantes:** El correo `seguridad@pollerasdemitierra.com` sigue marcado como **provisional**; el canal válido hoy es GitHub Security Advisories. La plantilla de PR exige el prefijo `[Humano]`/`[Agente]`, los cuatro quality gates y la revisión de datos sensibles. Las plantillas usan el repositorio `alexjimenezgt28-jpg/Polleras-mi-tierra`.
+- **Verificación:** revisión de enlaces y contenido; no se modificó código, por lo que los quality gates previos (lint, typecheck, 123 pruebas, build) siguen vigentes.

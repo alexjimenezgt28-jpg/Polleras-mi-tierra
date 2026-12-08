@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3fe89a29accd435680f1fb4f8fb52f0ca59dd84745c8fe1bb9c5edc9a5c6a98c'>;
+  StorageHashBase<'4402acfc32dde88455a1b7067fc55dfd09815fccf419ba6fe4ad398c5152781c'>;
 export type ExecutionHash =
-  ExecutionHashBase<'c36dc040a9f764da756e4b43003c7f830825de156aa32f994b5ea47a7749b3c6'>;
+  ExecutionHashBase<'1ae3399324c30a5c4ae82b4c0d941441da25d1ecd0705fd2542562d02df99110'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -380,6 +380,21 @@ export namespace Models {
     reserva: public_Reserva;
     readonly [RelationKeys]?: 'pollera' | 'reserva';
   };
+  export type public_Consentimiento = {
+    aceptadoEn: FieldOutputTypes['public']['Consentimiento']['aceptadoEn'];
+    correo: FieldOutputTypes['public']['Consentimiento']['correo'];
+    creadoEn: FieldOutputTypes['public']['Consentimiento']['creadoEn'];
+    documento: FieldOutputTypes['public']['Consentimiento']['documento'];
+    grupoId: FieldOutputTypes['public']['Consentimiento']['grupoId'];
+    hash: FieldOutputTypes['public']['Consentimiento']['hash'];
+    id: FieldOutputTypes['public']['Consentimiento']['id'];
+    ip: FieldOutputTypes['public']['Consentimiento']['ip'];
+    origen: FieldOutputTypes['public']['Consentimiento']['origen'];
+    reservaId: FieldOutputTypes['public']['Consentimiento']['reservaId'];
+    userAgent: FieldOutputTypes['public']['Consentimiento']['userAgent'];
+    version: FieldOutputTypes['public']['Consentimiento']['version'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_CorreoEnvio = {
     asunto: FieldOutputTypes['public']['CorreoEnvio']['asunto'];
     creadoEn: FieldOutputTypes['public']['CorreoEnvio']['creadoEn'];
@@ -463,6 +478,7 @@ export declare const models: {
   public: {
     Accesorio: Models.public_Accesorio;
     BloqueoPollera: Models.public_BloqueoPollera;
+    Consentimiento: Models.public_Consentimiento;
     CorreoEnvio: Models.public_CorreoEnvio;
     Pollera: Models.public_Pollera;
     PolleraAccesorio: Models.public_PolleraAccesorio;
@@ -605,6 +621,107 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly consentimientos: {
+              columns: {
+                readonly aceptadoEn: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly correo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly creadoEn: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly documento: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly grupoId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly hash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly ip: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly origen: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reservaId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly userAgent: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'consentimientos_correo_idx_cc59cb41';
+                  readonly prefix: 'consentimientos_correo_idx';
+                  readonly columns: readonly ['correo'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'consentimientos_grupoId_idx_49e0b9e4';
+                  readonly prefix: 'consentimientos_grupoId_idx';
+                  readonly columns: readonly ['grupoId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'consentimientos_reservaId_idx_178ec2fd';
+                  readonly prefix: 'consentimientos_reservaId_idx';
+                  readonly columns: readonly ['reservaId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly correos_enviados: {
               columns: {
@@ -1137,6 +1254,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'BloqueoPollera';
     };
+    readonly consentimientos: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Consentimiento';
+    };
     readonly correos_enviados: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'CorreoEnvio';
@@ -1267,6 +1388,85 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly polleraId: { readonly column: 'polleraId' };
                 readonly reservaId: { readonly column: 'reservaId' };
+              };
+            };
+          };
+          readonly Consentimiento: {
+            readonly fields: {
+              readonly aceptadoEn: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly correo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly creadoEn: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly documento: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly grupoId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly hash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly ip: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly origen: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reservaId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userAgent: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'consentimientos';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly aceptadoEn: { readonly column: 'aceptadoEn' };
+                readonly correo: { readonly column: 'correo' };
+                readonly creadoEn: { readonly column: 'creadoEn' };
+                readonly documento: { readonly column: 'documento' };
+                readonly grupoId: { readonly column: 'grupoId' };
+                readonly hash: { readonly column: 'hash' };
+                readonly id: { readonly column: 'id' };
+                readonly ip: { readonly column: 'ip' };
+                readonly origen: { readonly column: 'origen' };
+                readonly reservaId: { readonly column: 'reservaId' };
+                readonly userAgent: { readonly column: 'userAgent' };
+                readonly version: { readonly column: 'version' };
               };
             };
           };
@@ -1885,6 +2085,26 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'bloqueos_pollera';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'consentimientos';
+            readonly field: 'creadoEn';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'consentimientos';
             readonly field: 'id';
             readonly namespace: 'public';
           };

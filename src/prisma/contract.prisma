@@ -146,3 +146,25 @@ model CorreoEnvio {
   @@index([reservaId])
   @@map("correos_enviados")
 }
+
+// Evidencia de consentimiento: una fila por documento aceptado. Permite probar
+// qué versión y texto exacto aceptó cada persona, desde qué canal e IP.
+model Consentimiento {
+  id         String   @id @onCreate(uuid())
+  grupoId    String
+  origen     String
+  documento  String
+  version    String
+  hash       String
+  correo     String?
+  reservaId  String?
+  ip         String?
+  userAgent  String?
+  aceptadoEn DateTime
+  creadoEn   temporal.CreatedAt
+
+  @@index([grupoId])
+  @@index([reservaId])
+  @@index([correo])
+  @@map("consentimientos")
+}

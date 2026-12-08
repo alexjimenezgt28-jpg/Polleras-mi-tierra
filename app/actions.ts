@@ -1,9 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { accesoValido, codigoEquipo, marcaAcceso } from "@/lib/acceso";
+import {
+  accesoValido,
+  codigoCorrecto,
+  codigoEquipo,
+  crearSesion,
+  DURACION_SESION_MS,
+} from "@/lib/acceso";
+import { limpiarIntentos, registrarFallo, segundosBloqueado } from "@/lib/limite-intentos";
 import {
   enviarCorreoCita,
   enviarCorreoDevolucion,
@@ -24,6 +31,7 @@ import {
   type Resultado,
 } from "@/lib/reservas";
 import { fechaMinimaReserva } from "@/lib/fechas";
+import { documentosAceptados, registrarConsentimiento } from "@/lib/consentimiento";
 
 function texto(formData: FormData, nombre: string): string {
   const valor = formData.get(nombre);
@@ -51,8 +59,22 @@ function correoValido(correo: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
 }
 
+// Límites de longitud: evitan entradas desmedidas y abuso de almacenamiento.
+function longitudValida(valor: string, maximo: number): boolean {
+  return valor.length <= maximo;
+}
+
+// El equipo registra datos en nombre de la clienta: la casilla confirma que ella
+// aceptó los documentos. El servidor vuelve a validarlo por si se altera el HTML.
+function consentimientoEquipo(formData: FormData): boolean {
+  return (
+    formData.get("aceptaTerminos") === "on" && formData.get("aceptaPrivacidad") === "on"
+  );
+}
+
 function redirigirEquipo(formData: FormData, mensaje: string): never {
   const filtros = [
+    texto(formData, "tab") === "" ? "" : `tab=${encodeURIComponent(texto(formData, "tab"))}`,
     texto(formData, "q") === "" ? "" : `q=${encodeURIComponent(texto(formData, "q"))}`,
     texto(formData, "estado") === "TODOS"
       ? ""
@@ -76,6 +98,9 @@ export async function solicitarReserva(
     texto(formData, "modalidad") === "POLLERA_CON_PRENDAS"
       ? "POLLERA_CON_PRENDAS"
       : "POLLERA_SOLA";
+  // Resumen del Look Builder (accesorios elegidos). Es opcional: las solicitudes
+  // normales lo envían vacío. Se limita para evitar notas desmedidas.
+  const accesorios = texto(formData, "accesorios");
 
   if (polleraId === "" || clienteNombre === "" || clienteTelefono === "") {
     return { ok: false, mensaje: "Faltan datos. Escribe tu nombre y tu teléfono." };
@@ -92,6 +117,24 @@ export async function solicitarReserva(
   if (!correoValido(clienteCorreo)) {
     return { ok: false, mensaje: "Escribe un correo válido para enviarte la confirmación." };
   }
+  if (
+    !longitudValida(clienteNombre, 80) ||
+    !longitudValida(clienteTelefono, 25) ||
+    !longitudValida(clienteCorreo, 160) ||
+    !longitudValida(accesorios, 400)
+  ) {
+    return { ok: false, mensaje: "Revisa los datos: hay un campo con demasiados caracteres." };
+  }
+  // Doble consentimiento obligatorio: Términos y Privacidad por separado.
+  const aceptaTerminos = formData.get("aceptaTerminos") === "on";
+  const aceptaPrivacidad = formData.get("aceptaPrivacidad") === "on";
+  if (!aceptaTerminos || !aceptaPrivacidad) {
+    return {
+      ok: false,
+      mensaje:
+        "Debes aceptar los Términos y Condiciones y la Política de Privacidad para enviar tu solicitud.",
+    };
+  }
 
   try {
     const reserva = await crearReserva({
@@ -101,6 +144,14 @@ export async function solicitarReserva(
       clienteCorreo,
       fecha,
       modalidad,
+      notas: accesorios === "" ? null : `Look: ${accesorios}`,
+    });
+    // Evidencia trazable de lo aceptado (fecha, IP, navegador, versión y hash).
+    await registrarConsentimiento({
+      origen: "reserva_publica",
+      correo: clienteCorreo,
+      reservaId: reserva.id,
+      documentos: documentosAceptados(["terminos", "privacidad"]),
     });
     const envio = await enviarCorreoReserva(reserva.id);
     revalidatePath("/equipo");
@@ -117,21 +168,36 @@ export async function solicitarReserva(
 }
 
 export async function entrarEquipo(formData: FormData) {
+  // Limita la fuerza bruta por IP: 5 fallos bloquean 15 minutos.
+  const cabeceras = await headers();
+  const reenviada = cabeceras.get("x-forwarded-for") ?? "";
+  const ip = reenviada.split(",")[0]?.trim() || cabeceras.get("x-real-ip") || "desconocida";
+  const clave = `login:${ip}`;
+  const espera = segundosBloqueado(clave);
+  if (espera > 0) {
+    const minutos = Math.ceil(espera / 60);
+    redirect(
+      `/equipo?mensaje=${encodeURIComponent(`Demasiados intentos. Espera ${minutos} minuto(s) e intenta de nuevo.`)}`,
+    );
+  }
+
   const codigo = codigoEquipo();
   if (codigo === "") {
     redirect("/equipo?mensaje=configura");
   }
-  if (texto(formData, "codigo") !== codigo) {
+  if (!codigoCorrecto(texto(formData, "codigo"))) {
+    registrarFallo(clave);
     redirect("/equipo?mensaje=incorrecto");
   }
+  limpiarIntentos(clave);
 
   const almacen = await cookies();
-  almacen.set("equipo_acceso", marcaAcceso(), {
+  almacen.set("equipo_acceso", crearSesion(), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env["NODE_ENV"] === "production",
     path: "/",
-    maxAge: 60 * 60 * 8,
+    maxAge: DURACION_SESION_MS / 1000,
   });
   redirect("/equipo");
 }
@@ -180,6 +246,11 @@ export async function guardarAgendaForm(formData: FormData) {
 
   if (datos.id === "") {
     redirect("/calendario?mensaje=datos");
+  }
+  if (!longitudValida(datos.notas, 1000)) {
+    redirect(
+      `/calendario?id=${encodeURIComponent(datos.id)}&mensaje=${encodeURIComponent("Las notas son demasiado largas (máximo 1000 caracteres).")}`,
+    );
   }
 
   const resultado = await actualizarAgenda(datos);
@@ -294,13 +365,29 @@ export async function nuevaReservaForm(formData: FormData) {
     datos.clienteTelefono === "" ||
     !fechaValida(datos.fecha) ||
     !telefonoValido(datos.clienteTelefono) ||
-    !correoValido(datos.clienteCorreo)
+    !correoValido(datos.clienteCorreo) ||
+    !longitudValida(datos.clienteNombre, 80) ||
+    !longitudValida(datos.clienteTelefono, 25) ||
+    !longitudValida(datos.clienteCorreo, 160)
   ) {
     redirigirEquipo(formData, "datos");
+  }
+  if (!consentimientoEquipo(formData)) {
+    redirigirEquipo(
+      formData,
+      "Confirma que la clienta aceptó los Términos y la Política de Privacidad.",
+    );
   }
 
   const resultado = await crearReservaManual(datos);
   if (resultado.ok && resultado.reservaId !== undefined) {
+    // Deja evidencia de que el equipo registró la aceptación de la clienta.
+    await registrarConsentimiento({
+      origen: "reserva_interna",
+      correo: datos.clienteCorreo,
+      reservaId: resultado.reservaId,
+      documentos: documentosAceptados(["terminos", "privacidad"]),
+    });
     await enviarCorreoReserva(resultado.reservaId);
     if (datos.confirmada) {
       await enviarCorreoCita(resultado.reservaId);
@@ -331,12 +418,29 @@ export async function editarSolicitudForm(formData: FormData) {
     datos.clienteNombre === "" ||
     !telefonoValido(datos.clienteTelefono) ||
     !correoValido(datos.clienteCorreo) ||
-    !fechaValida(datos.fecha, true)
+    !fechaValida(datos.fecha, true) ||
+    !longitudValida(datos.clienteNombre, 80) ||
+    !longitudValida(datos.clienteTelefono, 25) ||
+    !longitudValida(datos.clienteCorreo, 160)
   ) {
     redirigirEquipo(formData, "datos");
   }
+  if (!consentimientoEquipo(formData)) {
+    redirigirEquipo(
+      formData,
+      "Confirma que la clienta mantiene su aceptación de los Términos y la Privacidad.",
+    );
+  }
 
   const resultado = await actualizarSolicitud(datos);
+  if (resultado.ok) {
+    await registrarConsentimiento({
+      origen: "edicion_interna",
+      correo: datos.clienteCorreo,
+      reservaId: datos.id,
+      documentos: documentosAceptados(["terminos", "privacidad"]),
+    });
+  }
   revalidarTodo();
   redirigirEquipo(formData, resultado.mensaje);
 }
