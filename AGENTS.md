@@ -30,8 +30,20 @@ Antes de escribir o modificar cualquier línea de código, debes:
 ## 5. Verificación y Referencias
 
 - Estas reglas también viven en la skill del proyecto: `.opencode/skills/polleras-proyecto/SKILL.md`.
+- La gobernanza del repositorio está en `.opencode/skills/polleras-gobernanza/SKILL.md`.
 - Antes de cerrar una tarea, ejecutar los quality gates: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 - Registrar cada cambio con su resumen en `docs/ai-development-log.md` y reflejar lo relevante en `CHANGELOG.md`.
+- Los pendientes que dependen de la clienta se rastrean en `docs/pendientes-cliente.md`; las decisiones, en `docs/decisions.md`.
+
+## 6. Gobernanza del Repositorio (estándar Microsoft)
+
+- Fuente: `microsoft/repo-templates`. Skill formal: `.opencode/skills/polleras-gobernanza/SKILL.md`.
+- Archivos obligatorios: `LICENSE` (MIT), `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, plantillas de Issues/Pull Requests y CI en `.github/workflows/`.
+- Seguridad: nunca abrir un Issue público para una vulnerabilidad; seguir `SECURITY.md` y GitHub Security Advisories.
+- Licencia: MIT. Enviar un Pull Request implica aceptar la licencia (CLA implícita).
+- Datos de la clienta: no inventarlos. Registrar cada faltante en `docs/pendientes-cliente.md` con prioridad y marcador provisional.
+- Decisiones de gobernanza: documentarlas en `docs/decisions.md` y reflejarlas en `CHANGELOG.md` y `docs/ai-development-log.md`.
+- El correo `seguridad@pollerasdemitierra.com` es **provisional** hasta que la clienta lo confirme.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

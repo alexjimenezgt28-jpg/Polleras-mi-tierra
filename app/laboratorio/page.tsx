@@ -1,6 +1,10 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import BotonEnvio from "@/components/BotonEnvio";
+import BotonVolver from "@/components/BotonVolver";
+import CheckboxConsentimiento from "@/components/CheckboxConsentimiento";
 import {
   agendarMantenimientoForm,
   marcarRecordatorioForm,
@@ -8,6 +12,7 @@ import {
   solicitarCitaPruebaForm,
 } from "@/app/acciones-laboratorio";
 import type { Pollera } from "@/lib/catalogo";
+import { accesoValido } from "@/lib/acceso";
 import { obtenerPolleras } from "@/lib/catalogo-db";
 import { hoyPanama, sumarDias } from "@/lib/fechas";
 import type { Reserva } from "@/lib/memoria";
@@ -125,6 +130,12 @@ export default async function Laboratorio({
 }: {
   searchParams: Promise<{ fecha?: string; mensaje?: string | string[] }>;
 }) {
+  // El laboratorio muestra datos personales y financieros reales: exige sesión del equipo.
+  const almacen = await cookies();
+  if (!accesoValido(almacen.get("equipo_acceso")?.value)) {
+    redirect("/equipo");
+  }
+
   const { fecha: fechaParam, mensaje } = await searchParams;
   const hoy = hoyPanama();
   const fecha =
@@ -163,12 +174,12 @@ export default async function Laboratorio({
               Los datos viven en memoria y se reinician al detener el servidor.
             </p>
           </div>
-          <Link
-            href="/"
-            className="rounded-full border border-crema/40 px-4 py-2 text-sm font-semibold text-crema hover:bg-crema/10"
-          >
-            Volver al sitio
-          </Link>
+          <BotonVolver
+            href="/equipo"
+            destino="el área del equipo"
+            variante="claro"
+            className="rounded-full border border-crema/40 px-4 py-2 text-crema hover:bg-crema/10"
+          />
         </div>
         <nav className="mt-6 flex flex-wrap gap-2 text-xs font-semibold">
           {[
@@ -304,6 +315,9 @@ export default async function Laboratorio({
               <Campo etiqueta="Notas (opcional)">
                 <textarea name="notas" rows={2} className={claseCampo} />
               </Campo>
+            </div>
+            <div className="sm:col-span-2">
+              <CheckboxConsentimiento idPrefijo="consent-cita" variante="equipo" />
             </div>
             <div className="sm:col-span-2">
               <BotonEnvio

@@ -29,6 +29,9 @@ export type DatosReserva = {
   clienteCorreo?: string | null;
   fecha: string;
   modalidad: Modalidad;
+  // Resumen del Look Builder u otra nota inicial. Se guarda para que el equipo
+  // sepa exactamente qué accesorios eligió la clienta.
+  notas?: string | null;
 };
 
 export type Resultado = {
@@ -143,7 +146,7 @@ export async function crearReserva(datos: DatosReserva): Promise<Reserva> {
     horaPrueba: null,
     fechaEntrega: null,
     fechaDevolucion: null,
-    notas: null,
+    notas: datos.notas?.trim() ? datos.notas.trim() : null,
     avisoEnviadoEn: null,
     correoEnviadoEn: null,
   };
@@ -172,6 +175,7 @@ export async function crearReserva(datos: DatosReserva): Promise<Reserva> {
       modalidad: reserva.modalidad,
       polleraId: reserva.polleraId,
       usuarioId: usuario.id,
+      notas: reserva.notas,
     });
 
     return reserva;
@@ -259,6 +263,18 @@ export async function obtenerReserva(id: string): Promise<Reserva | null> {
   }
 }
 
+// Tope de cobro: el depósito nunca puede superar el precio vigente del catálogo.
+// Devuelve null si no se encuentra la pollera (p. ej. fue desactivada).
+async function topeDeposito(
+  polleraId: string,
+  modalidad: Modalidad,
+): Promise<number | null> {
+  const { polleras } = await obtenerPolleras();
+  const pollera = polleras.find((item) => item.id === polleraId);
+  if (!pollera) return null;
+  return modalidad === "POLLERA_CON_PRENDAS" ? pollera.precioCombo : pollera.precioSola;
+}
+
 export async function confirmarDeposito(
   id: string,
   metodo: MetodoPago,
@@ -266,6 +282,18 @@ export async function confirmarDeposito(
 ): Promise<Resultado> {
   if (!Number.isFinite(monto) || monto <= 0) {
     return { ok: false, mensaje: "Revisa el monto del depósito." };
+  }
+
+  // Se revisa antes de abrir la transacción para no retener bloqueos de fila.
+  const previa = await obtenerReserva(id);
+  if (previa !== null) {
+    const tope = await topeDeposito(previa.polleraId, previa.modalidad);
+    if (tope !== null && monto > tope) {
+      return {
+        ok: false,
+        mensaje: `El depósito no puede superar el precio de la pollera (${tope.toFixed(2)}).`,
+      };
+    }
   }
 
   if (!hayConexionConfigurada()) {
@@ -344,7 +372,9 @@ export async function confirmarDeposito(
 
       return { ok: true, mensaje: mensajeConfirmada };
     });
-  } catch {
+  } catch (error) {
+    // Se registra el detalle técnico para diagnóstico; a la clienta se le da un mensaje claro.
+    console.error("No se pudo confirmar el depósito.", error);
     return { ok: false, mensaje: "No se pudo confirmar. Revisa el depósito e intenta de nuevo." };
   }
 }
@@ -404,6 +434,12 @@ export async function actualizarAgenda(datos: DatosAgenda): Promise<Resultado> {
   const dias = [cambios.fechaPrueba, cambios.fechaEntrega, cambios.fechaDevolucion];
   if (dias.some((fecha) => fecha !== null && !/^\d{4}-\d{2}-\d{2}$/.test(fecha))) {
     return { ok: false, mensaje: "Revisa las fechas de la agenda." };
+  }
+  if (
+    cambios.horaPrueba !== null &&
+    !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(cambios.horaPrueba)
+  ) {
+    return { ok: false, mensaje: "Revisa la hora de la prueba." };
   }
 
   if (!hayConexionConfigurada()) {

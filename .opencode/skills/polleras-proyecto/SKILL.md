@@ -80,6 +80,8 @@ npm run build
 - Diagramas en `docs/arquitectura.md` (original y final, Mermaid).
 - Bitácora en `docs/ai-development-log.md`, cambios en `CHANGELOG.md`.
 - Guion de presentación en `docs/presentacion.md`, checklist en `docs/checklist-entrega.md`.
+- Gobernanza del repositorio: `.opencode/skills/polleras-gobernanza/SKILL.md` (LICENSE, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, SUPPORT, plantillas y CI).
+- Datos pendientes de la clienta: `docs/pendientes-cliente.md`. Decisiones de gobernanza: `docs/decisions.md`.
 
 ## Paso final de presentación (recordatorio obligatorio)
 

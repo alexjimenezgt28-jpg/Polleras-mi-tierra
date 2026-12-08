@@ -13,17 +13,17 @@ import {
   tokenConfirmacionValido,
 } from "@/lib/correos";
 
-const original = process.env["CODIGO_EQUIPO"];
+const original = process.env["SECRETO_CONFIRMACION"];
 
 beforeEach(() => {
-  process.env["CODIGO_EQUIPO"] = "secreto-de-prueba";
+  process.env["SECRETO_CONFIRMACION"] = "secreto-de-prueba";
 });
 
 afterEach(() => {
   if (original === undefined) {
-    delete process.env["CODIGO_EQUIPO"];
+    delete process.env["SECRETO_CONFIRMACION"];
   } else {
-    process.env["CODIGO_EQUIPO"] = original;
+    process.env["SECRETO_CONFIRMACION"] = original;
   }
 });
 
@@ -48,8 +48,15 @@ describe("tokenConfirmacionCorreo", () => {
 
   it("cambia si cambia el secreto configurado", () => {
     const original = tokenConfirmacionCorreo("reserva-1", "RESERVA");
-    process.env["CODIGO_EQUIPO"] = "otro-secreto";
+    process.env["SECRETO_CONFIRMACION"] = "otro-secreto";
     expect(tokenConfirmacionCorreo("reserva-1", "RESERVA")).not.toBe(original);
+  });
+
+  it("no emite token si falta el secreto dedicado", () => {
+    delete process.env["SECRETO_CONFIRMACION"];
+    const token = tokenConfirmacionCorreo("reserva-1", "RESERVA");
+    expect(token).toBe("");
+    expect(tokenConfirmacionValido("reserva-1", "RESERVA", token)).toBe(false);
   });
 });
 
@@ -81,7 +88,7 @@ describe("tokenConfirmacionValido", () => {
 
   it("deja de aceptar el token si cambia el secreto", () => {
     const token = tokenConfirmacionCorreo("reserva-1", "RESERVA");
-    process.env["CODIGO_EQUIPO"] = "otro-secreto";
+    process.env["SECRETO_CONFIRMACION"] = "otro-secreto";
     expect(tokenConfirmacionValido("reserva-1", "RESERVA", token)).toBe(false);
   });
 });

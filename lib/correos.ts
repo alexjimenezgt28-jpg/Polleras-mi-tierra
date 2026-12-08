@@ -22,13 +22,17 @@ function valorEnv(nombre: string): string {
   return valor;
 }
 
+// Secreto dedicado para firmar los enlaces de confirmación. Sin él no se emiten
+// enlaces verificables (mejor desactivarlos que firmar con una clave por defecto).
 function secretoConfirmacion(): string {
-  return valorEnv("CODIGO_EQUIPO") || valorEnv("DATABASE_URL") || "polleras-de-mi-tierra";
+  return valorEnv("SECRETO_CONFIRMACION");
 }
 
 export function tokenConfirmacionCorreo(reservaId: string, tipo: TipoCorreo): string {
+  const secreto = secretoConfirmacion();
+  if (secreto === "") return "";
   const valor = `${reservaId}:${tipo}`;
-  return createHmac("sha256", secretoConfirmacion()).update(valor).digest("hex").slice(0, 32);
+  return createHmac("sha256", secreto).update(valor).digest("hex").slice(0, 32);
 }
 
 export function tokenConfirmacionValido(
@@ -38,15 +42,18 @@ export function tokenConfirmacionValido(
 ): boolean {
   if (!/^[0-9a-f]{32}$/.test(token)) return false;
   const esperado = tokenConfirmacionCorreo(reservaId, tipo);
+  if (esperado === "" || token.length !== esperado.length) return false;
   return timingSafeEqual(Buffer.from(token), Buffer.from(esperado));
 }
 
 function urlConfirmacion(reservaId: string, tipo: TipoCorreo): string {
+  const token = tokenConfirmacionCorreo(reservaId, tipo);
+  if (token === "") return "";
   const base = valorEnv("SITE_URL").replace(/\/+$/, "") || "http://localhost:3000";
   const parametros = new URLSearchParams({
     reserva: reservaId,
     tipo,
-    token: tokenConfirmacionCorreo(reservaId, tipo),
+    token,
   });
   return `${base}/api/confirmar-correo?${parametros.toString()}`;
 }
@@ -208,13 +215,25 @@ function contenido(tipo: TipoCorreo, reserva: Reserva, paraEquipo: boolean): { h
 
   const enlaceConfirmacion = urlConfirmacion(reserva.id, tipo);
 
+  // Si no hay SECRETO_CONFIRMACION configurado, se omite el botón de confirmación.
+  const bloqueConfirmacion =
+    enlaceConfirmacion === ""
+      ? ""
+      : `<p><a href="${escapar(enlaceConfirmacion)}" style="display:inline-block;padding:10px 16px;border:1px solid #7f1d3a;border-radius:999px;color:#7f1d3a;text-decoration:none;font-weight:bold">Confirmar que vi el correo de reserva</a></p>
+       <p>Al tocar este botón se envía un mensaje al equipo de trabajo de Polleras de Mi Tierra para que sepan que ya viste el correo de reserva.</p>
+       <p>El equipo de trabajo de Polleras de Mi Tierra confirma que su reserva fue hecha de forma exitosa. Agradecemos su confianza.</p>`;
+
+  const bloqueConfirmacionTexto =
+    enlaceConfirmacion === ""
+      ? ""
+      : `Confirma que viste el correo de reserva aquí: ${enlaceConfirmacion}\nAl tocar el botón se envía un mensaje al equipo de trabajo de Polleras de Mi Tierra para que sepan que ya viste el correo de reserva.\nEl equipo de trabajo de Polleras de Mi Tierra confirma que su reserva fue hecha de forma exitosa. Agradecemos su confianza.`;
+
   const notaEquipo = paraEquipo
     ? `<p><strong>Para el equipo:</strong> ${telefono} · ${correo || "sin correo"} · Solicitud ${identificador}.</p>`
     : `<p>Si el correo fue enviado a la sección de Spam, márcalo como <strong>"No es spam"</strong> para que sigamos en contacto.</p>
-       <p><a href="${escapar(enlaceConfirmacion)}" style="display:inline-block;padding:10px 16px;border:1px solid #7f1d3a;border-radius:999px;color:#7f1d3a;text-decoration:none;font-weight:bold">Confirmar que vi el correo de reserva</a></p>
-       <p>Al tocar este botón se envía un mensaje al equipo de trabajo de Polleras de Mi Tierra para que sepan que ya viste el correo de reserva.</p>
-       <p>El equipo de trabajo de Polleras de Mi Tierra confirma que su reserva fue hecha de forma exitosa. Agradecemos su confianza.</p>
+       ${bloqueConfirmacion}
        <p>Si necesitas cambiar algo, responde a este correo o escríbenos por WhatsApp.</p>`;
+
 
   const html = `<div style="font-family:Arial,sans-serif;color:#4c1d24;line-height:1.6">
     <h1 style="color:#7f1d3a">Polleras de Mi Tierra</h1>
@@ -232,7 +251,7 @@ function contenido(tipo: TipoCorreo, reserva: Reserva, paraEquipo: boolean): { h
       : `Fecha: ${fecha}\nModalidad: ${modalidad}`,
     paraEquipo
       ? `Teléfono: ${reserva.clienteTelefono}\nCorreo: ${reserva.clienteCorreo ?? "sin correo"}\nSolicitud: ${reserva.id}`
-      : `Si el correo fue enviado a la sección de Spam, márcalo como "No es spam".\nConfirma que viste el correo de reserva aquí: ${enlaceConfirmacion}\nAl tocar el botón se envía un mensaje al equipo de trabajo de Polleras de Mi Tierra para que sepan que ya viste el correo de reserva.\nEl equipo de trabajo de Polleras de Mi Tierra confirma que su reserva fue hecha de forma exitosa. Agradecemos su confianza.`,
+      : `Si el correo fue enviado a la sección de Spam, márcalo como "No es spam".\n${bloqueConfirmacionTexto}`,
     "Gracias, Equipo Polleras de Mi Tierra",
   ]
     .filter((parte) => parte !== "")

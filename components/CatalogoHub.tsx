@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import Catalogo from "@/components/Catalogo";
 import CatalogoVentas from "@/components/CatalogoVentas";
@@ -94,7 +95,27 @@ export default function CatalogoHub({
       </div>
 
       {modulo === "alquiler" ? (
-        <Catalogo polleras={polleras} origen={origen} fechaMinima={fechaMinima} />
+        <>
+          <div className="mb-6 flex flex-col gap-4 border border-oro/45 bg-white/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-rosa">
+                Experiencia de conjunto
+              </p>
+              <p className="mt-1 font-display text-lg font-semibold text-vino">Arma tu look</p>
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-humo">
+                Combina la pollera con prendas, tembleques y accesorios, y mira el total en
+                tiempo real antes de solicitar la reserva.
+              </p>
+            </div>
+            <Link
+              href="/look"
+              className="boton-lleno boton-foto boton-foto-gala shrink-0 !px-5 !py-3 !text-xs"
+            >
+              Abrir Look Builder
+            </Link>
+          </div>
+          <Catalogo polleras={polleras} origen={origen} fechaMinima={fechaMinima} />
+        </>
       ) : (
         <CatalogoVentas prendas={prendas} telefono={telefono} />
       )}

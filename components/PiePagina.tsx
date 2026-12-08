@@ -82,8 +82,27 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
         </div>
       </div>
 
-      <div className="border-t border-crema/10 py-4 text-center text-[11px] text-crema/45">
-        © Polleras de Mi Tierra · Panamá
+      <div className="border-t border-crema/10 py-5">
+        <nav
+          aria-label="Documentos legales"
+          className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-5 gap-y-2 px-4 text-[11px] font-semibold text-crema/70 sm:px-6"
+        >
+          <Link href="/terminos" className="transition hover:text-crema">
+            Términos y Condiciones
+          </Link>
+          <Link href="/privacidad" className="transition hover:text-crema">
+            Política de Privacidad
+          </Link>
+          <Link href="/cookies" className="transition hover:text-crema">
+            Política de Cookies
+          </Link>
+          <Link href="/reembolso" className="transition hover:text-crema">
+            Reembolso y Cancelación
+          </Link>
+        </nav>
+        <p className="mt-3 text-center text-[11px] text-crema/45">
+          © Polleras de Mi Tierra · Panamá
+        </p>
       </div>
     </footer>
   );

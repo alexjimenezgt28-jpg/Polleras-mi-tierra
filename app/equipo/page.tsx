@@ -2,6 +2,8 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import BotonAccion from "@/components/BotonAccion";
 import BotonEnvio from "@/components/BotonEnvio";
+import BotonVolver from "@/components/BotonVolver";
+import CheckboxConsentimiento from "@/components/CheckboxConsentimiento";
 import {
   cancelarReservaForm,
   confirmarDepositoForm,
@@ -88,6 +90,7 @@ export default async function Equipo({
     <div className="equipo lienzo min-h-screen text-tinta">
       <header className="border-b border-vino/10 bg-white/85 backdrop-blur-md">
         <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+          <BotonVolver href="/" destino="la página de inicio" className="mb-4" />
           <p className="text-sm font-semibold uppercase tracking-widest text-vino">
             Uso interno
           </p>
@@ -107,8 +110,8 @@ export default async function Equipo({
             <Link href="/calendario" className="hover:underline">
               Calendario
             </Link>
-            <Link href="/" className="hover:underline">
-              Volver al catálogo
+            <Link href="/catalogo" className="hover:underline">
+              Catálogo
             </Link>
           </nav>
         </div>
@@ -335,6 +338,9 @@ async function PanelReservas({
             <input name="confirmada" type="checkbox" className="size-4 accent-rose-700" />
             Ya recibí el depósito
           </label>
+          <div className="sm:col-span-2">
+            <CheckboxConsentimiento idPrefijo="consent-nueva" variante="equipo" />
+          </div>
           <BotonEnvio
             pendiente="Guardando..."
             className="rounded-full bg-rose-700 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-800 sm:col-span-2 sm:justify-self-start"
@@ -459,6 +465,7 @@ async function PanelReservas({
                       name="monto"
                       type="number"
                       min="0.01"
+                      max={esperado.toFixed(2)}
                       step="0.01"
                       defaultValue={esperado.toFixed(2)}
                       required
@@ -579,6 +586,12 @@ async function PanelReservas({
                       <input type="hidden" name="modalidad" value={reserva.modalidad} />
                     </>
                   )}
+                  <div className="sm:col-span-2">
+                    <CheckboxConsentimiento
+                      idPrefijo={`consent-editar-${reserva.id}`}
+                      variante="equipo"
+                    />
+                  </div>
                   <BotonEnvio
                     pendiente="Guardando..."
                     className="rounded-full bg-rose-700 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-800 sm:col-span-2 sm:justify-self-start"

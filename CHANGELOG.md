@@ -6,6 +6,41 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 
 ### Agregado
 
+- Paginas legales `/terminos`, `/privacidad`, `/cookies` y `/reembolso` con el diseno del sitio y enlaces en el footer.
+- Contenido legal centralizado y versionado en `lib/legal-contenido.ts` (Panama: Ley 81/2019 y Ley 45/2007).
+- Doble checkbox obligatorio (Terminos y Privacidad por separado) en la solicitud de reserva, con enlaces que abren el documento en pestana nueva.
+- Registro trazable de consentimiento (fecha, IP, navegador, version y hash del documento aceptado).
+- Documentacion de derechos de imagen y plantilla de autorizacion en `docs/seguridad-legal/`.
+- Plan maestro de seguridad y legal en `docs/seguridad-legal/README.md`.
+- Modelo `Consentimiento` en la base de datos (una fila por documento aceptado) ademas del archivo JSONL de respaldo.
+- Doble checkbox de consentimiento en los formularios internos de `/equipo` (nueva reserva y correccion) y en la cita de prueba del laboratorio.
+- Look Builder interactivo en `/look`: elige pollera, modalidad sola o con prendas y tembleques, y accesorios; muestra el desglose y el total en tiempo real antes de solicitar la reserva.
+- El resumen del look (modalidad, accesorios y total) se guarda en las notas de la reserva para que el equipo vea el detalle.
+- Guia de contribucion `CONTRIBUTING.md` y diagrama ER del modelo Prisma en `docs/arquitectura.md`.
+- Boton "Volver" con destino explicito en el Look Builder, los modulos del sitio, las paginas legales y los paneles del equipo (hoy, calendario y laboratorio).
+- Gobernanza estilo Microsoft: `LICENSE` MIT, `CONTRIBUTING.md` ampliado (Issues, mejoras, PR, CLA), `SECURITY.md` y skill formal `.opencode/skills/polleras-gobernanza/SKILL.md`.
+- Registro de datos pendientes de la clienta en `docs/pendientes-cliente.md` y decisiones de gobernanza en `docs/decisions.md`.
+- Analisis de estado frente al Proyecto Final en `docs/estado-entrega.md`, mapeo de temas aplicados en `docs/temas-aplicados.md` y checklist de entrega actualizado al estado real.
+- Guion de presentacion actualizado a 123 pruebas, Look Builder y legal/seguridad; pendiente regenerar PPTX y PDF.
+- Codigo de Conducta (Contributor Covenant 2.1), guia de soporte y plantillas de Issue/Pull Request en `.github/`.
+- Enlaces de gobernanza (conducta, soporte, seguridad y licencia) en el README y en la guia de contribucion.
+
+### Seguridad
+
+- `/laboratorio` ahora exige sesion de equipo (antes exponia datos personales y financieros sin autenticacion).
+- Las cuatro acciones de `app/acciones-laboratorio.ts` validan `accesoValido` antes de ejecutarse.
+- Se ignora `/data/` en git porque guarda consentimientos con datos personales.
+- Sesion del equipo firmada con vencimiento validado en servidor (8 h); el codigo se compara en tiempo constante.
+- Limite de intentos de acceso: 5 fallos bloquean 15 minutos por IP.
+- El deposito se reconcilia contra el precio vigente del catalogo y no puede superarlo.
+- Enlaces de confirmacion por correo firmados con `SECRETO_CONFIRMACION` dedicado; si falta, se desactivan (se quito el secreto por defecto).
+- Cabeceras de seguridad (CSP, HSTS, nosniff, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) y `poweredByHeader: false`.
+- Validacion de longitudes, hora de prueba y tope de monto en formularios publicos e internos.
+- Utilidades de WhatsApp separadas en `lib/whatsapp.ts` para que el cliente no importe el modulo que lee variables de entorno.
+- Se rotaron en local el codigo de equipo y el secreto de confirmacion; las claves de correo y la base quedan pendientes en sus proveedores.
+
+### Funcionalidad previa (prototipos)
+
 - Reglas de Desarrollo Profesional en `AGENTS.md` y skill del proyecto alineada con ellas.
 - Plantilla `docs/plantilla-resumen-cambio.md` para registrar cada modificación.
 - Prototipo `/laboratorio` con calendario público, citas de prueba, mantenimiento, recordatorios, historial de clientas y reportes.
@@ -31,7 +66,8 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 
 ### Documentación
 
-- Conteo de pruebas actualizado a 110.
+- Conteo de pruebas actualizado a 123 (11 grupos), incluyendo las pruebas del Look Builder y de las notas de reserva.
+- README con el módulo Look Builder, la sección de pruebas y los enlaces a `CONTRIBUTING.md` y al diagrama ER.
 - Checklist de entrega actualizado con los controles de calidad y los Issues creados.
 
 ## [2026-12-02]

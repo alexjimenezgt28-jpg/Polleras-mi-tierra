@@ -1,8 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { accesoValido } from "@/lib/acceso";
 import { obtenerPolleras } from "@/lib/catalogo-db";
+import { documentosAceptados, registrarConsentimiento } from "@/lib/consentimiento";
 import { hoyPanama } from "@/lib/fechas";
 import {
   agregarCitaPrueba,
@@ -33,12 +36,34 @@ function correoValido(correo: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
 }
 
+// Límites de longitud para no almacenar entradas desmedidas.
+function longitudValida(valor: string, maximo: number): boolean {
+  return valor.length <= maximo;
+}
+
+// El equipo deja constancia de que la clienta aceptó Términos y Privacidad.
+function consentimientoEquipo(formData: FormData): boolean {
+  return (
+    formData.get("aceptaTerminos") === "on" && formData.get("aceptaPrivacidad") === "on"
+  );
+}
+
 function volver(mensaje: string): never {
   revalidatePath("/laboratorio");
   redirect(`/laboratorio?mensaje=${encodeURIComponent(mensaje)}`);
 }
 
+// Toda acción del laboratorio exige sesión de equipo: son operaciones internas
+// que pueden tocar datos reales, así que no deben quedar invocables por el público.
+async function exigirAcceso(): Promise<void> {
+  const almacen = await cookies();
+  if (!accesoValido(almacen.get("equipo_acceso")?.value)) {
+    redirect("/equipo");
+  }
+}
+
 export async function agendarMantenimientoForm(formData: FormData) {
+  await exigirAcceso();
   const polleraId = texto(formData, "polleraId");
   const desde = texto(formData, "desde");
   const hasta = texto(formData, "hasta");
@@ -46,6 +71,9 @@ export async function agendarMantenimientoForm(formData: FormData) {
 
   if (polleraId === "" || !esFecha(desde) || !esFecha(hasta) || desde > hasta) {
     volver("Revisa la pollera y el rango de fechas (desde no puede ser mayor que hasta).");
+  }
+  if (!longitudValida(motivo, 200)) {
+    volver("El motivo es demasiado largo (máximo 200 caracteres).");
   }
 
   const { polleras } = await obtenerPolleras();
@@ -66,6 +94,7 @@ export async function agendarMantenimientoForm(formData: FormData) {
 }
 
 export async function quitarMantenimientoForm(formData: FormData) {
+  await exigirAcceso();
   const id = texto(formData, "id");
   if (id === "" || !quitarMantenimiento(id)) {
     volver("No encontramos ese mantenimiento.");
@@ -74,6 +103,7 @@ export async function quitarMantenimientoForm(formData: FormData) {
 }
 
 export async function solicitarCitaPruebaForm(formData: FormData) {
+  await exigirAcceso();
   const polleraId = texto(formData, "polleraId");
   const clienteNombre = texto(formData, "clienteNombre");
   const clienteTelefono = texto(formData, "clienteTelefono");
@@ -89,9 +119,20 @@ export async function solicitarCitaPruebaForm(formData: FormData) {
     !correoValido(clienteCorreo) ||
     !esFecha(fecha) ||
     fecha < hoyPanama() ||
-    !/^\d{2}:\d{2}$/.test(hora)
+    !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)
   ) {
     volver("Revisa los datos de la cita: nombre, teléfono, correo, fecha y hora.");
+  }
+  if (
+    !longitudValida(clienteNombre, 80) ||
+    !longitudValida(clienteTelefono, 25) ||
+    !longitudValida(clienteCorreo, 160) ||
+    !longitudValida(notas, 1000)
+  ) {
+    volver("Hay un campo con demasiados caracteres.");
+  }
+  if (!consentimientoEquipo(formData)) {
+    volver("Confirma que la clienta aceptó los Términos y la Política de Privacidad.");
   }
 
   const { polleras } = await obtenerPolleras();
@@ -111,10 +152,19 @@ export async function solicitarCitaPruebaForm(formData: FormData) {
     notas,
   });
 
+  // Constancia de consentimiento para la cita de prueba (sin reserva asociada).
+  await registrarConsentimiento({
+    origen: "cita_prueba",
+    correo: clienteCorreo,
+    reservaId: null,
+    documentos: documentosAceptados(["terminos", "privacidad"]),
+  });
+
   volver(`Cita de prueba anotada para ${clienteNombre} el ${fecha} a las ${hora}.`);
 }
 
 export async function marcarRecordatorioForm(formData: FormData) {
+  await exigirAcceso();
   const id = texto(formData, "id");
   if (id === "") {
     volver("No encontramos esa reserva.");

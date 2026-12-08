@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# consentimientos (contiene datos personales: no versionar)
+/data/
+
 # vercel
 .vercel
 

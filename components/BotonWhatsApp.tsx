@@ -1,4 +1,4 @@
-import { numeroWhatsApp } from "@/lib/contacto";
+import { numeroWhatsApp } from "@/lib/whatsapp";
 
 export default function BotonWhatsApp({
   telefono,

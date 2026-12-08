@@ -1,0 +1,9 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Vulnerabilidad de seguridad
+    url: https://github.com/alexjimenezgt28-jpg/Polleras-mi-tierra/security/advisories/new
+    about: No abras un Issue público para vulnerabilidades. Sigue SECURITY.md.
+  - name: Soporte y documentación
+    url: https://github.com/alexjimenezgt28-jpg/Polleras-mi-tierra/blob/main/SUPPORT.md
+    about: Revisa las guías y la documentación antes de abrir un Issue.

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { solicitarReserva } from "@/app/actions";
+import CheckboxConsentimiento from "@/components/CheckboxConsentimiento";
 import type { Pollera } from "@/lib/catalogo";
 import type { Resultado } from "@/lib/reservas";
 
@@ -148,6 +149,8 @@ export default function FormularioReserva({
           </select>
         </div>
       </div>
+
+      <CheckboxConsentimiento idPrefijo={`consent-${pollera.id}`} />
 
       <div className="flex flex-wrap gap-2 pt-1">
         <button

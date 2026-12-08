@@ -76,6 +76,14 @@ describe("crearReserva", () => {
     expect(reserva.clienteCorreo).toBe("ana@correo.com");
   });
 
+  it("guarda el resumen del look en las notas", async () => {
+    const reserva = await crearReserva(
+      datos({ notas: "Look: Pollera de gala roja (sola) · Joyero completo (+30.00)" }),
+    );
+
+    expect((await obtenerReserva(reserva.id))?.notas).toContain("Look:");
+  });
+
   it("rechaza una pollera inexistente", async () => {
     await expect(
       crearReserva(datos({ polleraId: "no-existe" })),
@@ -115,23 +123,32 @@ describe("confirmarDeposito", () => {
     expect((await obtenerReserva(reserva.id))?.estado).toBe("PENDIENTE");
   });
 
+  it("rechaza un depósito mayor que el precio del catálogo", async () => {
+    const reserva = await crearReserva(datos());
+
+    const resultado = await confirmarDeposito(reserva.id, "YAPPY", pollera.precioSola + 1);
+
+    expect(resultado.ok).toBe(false);
+    expect((await obtenerReserva(reserva.id))?.estado).toBe("PENDIENTE");
+  });
+
   it("confirma la reserva y aparta la fecha", async () => {
     const reserva = await crearReserva(datos());
-    const resultado = await confirmarDeposito(reserva.id, "TRANSFERENCIA", 50);
+    const resultado = await confirmarDeposito(reserva.id, "TRANSFERENCIA", 40);
 
     const guardada = await obtenerReserva(reserva.id);
     expect(resultado.ok).toBe(true);
     expect(guardada?.estado).toBe("CONFIRMADA");
     expect(guardada?.metodoPago).toBe("TRANSFERENCIA");
-    expect(guardada?.monto).toBe(50);
+    expect(guardada?.monto).toBe(40);
     expect(guardada?.confirmadaEn).not.toBeNull();
   });
 
   it("no permite confirmar dos veces la misma solicitud", async () => {
     const reserva = await crearReserva(datos());
-    await confirmarDeposito(reserva.id, "YAPPY", 50);
+    await confirmarDeposito(reserva.id, "YAPPY", 40);
 
-    expect((await confirmarDeposito(reserva.id, "YAPPY", 50)).ok).toBe(false);
+    expect((await confirmarDeposito(reserva.id, "YAPPY", 40)).ok).toBe(false);
   });
 
   it("cierra la segunda solicitud cuando otra persona confirma primero", async () => {
@@ -139,15 +156,15 @@ describe("confirmarDeposito", () => {
     const primera = await crearReserva(datos({ fecha }));
     const segunda = await crearReserva(datos({ fecha, clienteNombre: "Bea" }));
 
-    await confirmarDeposito(primera.id, "YAPPY", 50);
-    const resultado = await confirmarDeposito(segunda.id, "YAPPY", 50);
+    await confirmarDeposito(primera.id, "YAPPY", 40);
+    const resultado = await confirmarDeposito(segunda.id, "YAPPY", 40);
 
     expect(resultado.ok).toBe(false);
     expect((await obtenerReserva(segunda.id))?.estado).toBe("CANCELADA");
   });
 
   it("rechaza una solicitud inexistente", async () => {
-    expect((await confirmarDeposito("no-existe", "YAPPY", 50)).ok).toBe(false);
+    expect((await confirmarDeposito("no-existe", "YAPPY", 40)).ok).toBe(false);
   });
 });
 
@@ -347,7 +364,7 @@ describe("crearReservaManual", () => {
       ...datos(),
       confirmada: true,
       metodo: "TRANSFERENCIA",
-      monto: 60,
+      monto: 40,
     });
 
     expect(resultado.ok).toBe(true);
