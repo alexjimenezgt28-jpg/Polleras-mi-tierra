@@ -73,3 +73,4 @@ npm run build
 - [ ] La rama está subida a GitHub.
 - [ ] El PR está revisado y mergeado a `main`.
 - [ ] La demo está ensayada y el respaldo en capturas está listo.
+- [ ] checklist verificado y revisado por Alex Jimenez.
