@@ -21,8 +21,7 @@ export default function ComoFunciona() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
           <div>
-            <p className="etiqueta-seccion">El proceso</p>
-            <h2 className="titulo-editorial mt-4 text-vino">Tres pasos, sin sorpresas.</h2>
+            <h2 className="titulo-editorial text-vino">Tres pasos, sin sorpresas.</h2>
           </div>
           <p className="max-w-xl border-l border-oro/60 pl-5 text-sm leading-relaxed text-humo">
             Eliges la pollera y la fecha, envías tu solicitud y esperas la confirmación. Cuando el

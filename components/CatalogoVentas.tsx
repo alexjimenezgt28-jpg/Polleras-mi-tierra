@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Badge from "@/components/Badge";
 import BotonWhatsApp from "@/components/BotonWhatsApp";
 import FichaArticulo from "@/components/FichaArticulo";
-import FiltrosCatalogo, { filtrosVacios, type Filtros } from "@/components/FiltrosCatalogo";
+import FiltrosCatalogo from "@/components/FiltrosCatalogo";
 import FotoPollera from "@/components/FotoPollera";
-import { coloresDe } from "@/lib/catalogo";
+import type { FacetasCatalogo } from "@/lib/catalogo-filtros";
+import { tieneFiltros, type Filtros } from "@/lib/filtros";
 import type { PrendaVenta } from "@/lib/ventas";
 
 const formatoPrecio = new Intl.NumberFormat("es-PA", {
@@ -17,21 +19,21 @@ const formatoPrecio = new Intl.NumberFormat("es-PA", {
 export default function CatalogoVentas({
   prendas,
   telefono,
+  filtros,
+  facetas,
 }: {
   prendas: PrendaVenta[];
   telefono: string;
+  filtros: Filtros;
+  facetas: FacetasCatalogo;
 }) {
-  const [catalogoAbierto, setCatalogoAbierto] = useState(false);
-  const [filtros, setFiltros] = useState<Filtros>(filtrosVacios);
+  const [catalogoAbierto, setCatalogoAbierto] = useState(
+    () => tieneFiltros(filtros, "venta") || filtros.orden !== "destacados",
+  );
   const [fichaAbierta, setFichaAbierta] = useState<string | null>(null);
 
-  const visibles = prendas.filter((prenda) => {
-    const porColor = filtros.color === "" || coloresDe(prenda.color).includes(filtros.color);
-    const porTalla = filtros.talla === "" || prenda.talla === filtros.talla;
-    const porEstilo = filtros.estilo === "" || prenda.estilo === filtros.estilo;
-    const porCategoria = filtros.categoria === "" || prenda.categoria === filtros.categoria;
-    return porColor && porTalla && porEstilo && porCategoria;
-  });
+  // El servidor ya entrega las prendas filtradas y ordenadas según la URL.
+  const visibles = prendas;
 
   return (
     <section aria-labelledby="titulo-ventas">
@@ -45,10 +47,9 @@ export default function CatalogoVentas({
             className="pointer-events-none absolute -bottom-16 -right-10 size-52 rounded-full border border-vino/10"
             aria-hidden="true"
           />
-          <p className="etiqueta-seccion justify-center">Colección de venta</p>
           <h2
             id="titulo-ventas"
-            className="mx-auto mt-4 max-w-xl font-display text-3xl font-semibold tracking-tight text-vino sm:text-4xl"
+            className="mx-auto max-w-xl font-display text-3xl font-semibold tracking-tight text-vino sm:text-4xl"
           >
             Una pieza para llevar a casa.
           </h2>
@@ -70,7 +71,12 @@ export default function CatalogoVentas({
         </div>
       ) : (
         <>
-          <FiltrosCatalogo articulos={prendas} onBuscar={setFiltros} modo="venta" />
+          <FiltrosCatalogo
+            filtros={filtros}
+            facetas={facetas}
+            modo="venta"
+            total={visibles.length}
+          />
 
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <p className="text-sm text-humo" aria-live="polite">
@@ -80,9 +86,7 @@ export default function CatalogoVentas({
               {visibles.length === 1 ? "prenda disponible" : "prendas en la selección"}
             </p>
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-humo">
-              {Object.values(filtros).every((valor) => valor === "")
-                ? "Colección completa"
-                : "Filtros activos"}
+              {tieneFiltros(filtros, "venta") ? "Filtros activos" : "Colección completa"}
             </p>
           </div>
 
@@ -106,12 +110,13 @@ export default function CatalogoVentas({
                       src={prenda.imagenUrl}
                       alt={`Foto de ${prenda.nombre}`}
                       sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
-                      className="object-cover transition duration-700 group-hover:scale-[1.05]"
+                      className="object-cover transition duration-700 group-hover:scale-110 motion-reduce:transition-none"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-vino/75 via-vino/5 to-transparent" />
-                    <span className="absolute right-3 top-3 z-10 bg-crema px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-vino shadow-sm">
+                    <div className="absolute inset-0 z-[1] bg-gradient-to-t from-vino/75 via-vino/5 to-transparent" />
+                    <div className="absolute inset-0 z-[5] bg-black/30 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none" />
+                    <Badge tono="neutro" className="absolute left-3 top-3 z-20">
                       En venta
-                    </span>
+                    </Badge>
                     <div className="absolute inset-x-0 bottom-0 z-10 p-5 text-crema">
                       <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-oro">
                         {prenda.categoria} · Talla {prenda.talla}

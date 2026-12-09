@@ -191,8 +191,7 @@ export default function RedesSociales() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="etiqueta-seccion">En Instagram</p>
-              <h2 className="titulo-editorial mt-4 text-vino">La tradición, publicada.</h2>
+              <h2 className="titulo-editorial text-vino">La tradición, publicada.</h2>
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-humo">
                 Una muestra de las publicaciones reales del perfil. Toca una imagen para abrirla
                 en Instagram y ver el resto.
@@ -251,8 +250,7 @@ export default function RedesSociales() {
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
         <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-14">
           <div>
-            <p className="etiqueta-seccion">Ideas para redes</p>
-            <h2 className="titulo-editorial mt-4 text-vino">Contenido que vende confianza.</h2>
+            <h2 className="titulo-editorial text-vino">Contenido que vende confianza.</h2>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-humo">
               No se trata de publicar por publicar. Cada pieza debe mostrar el trabajo, resolver
               una duda o acercar a la próxima clienta a su fecha.

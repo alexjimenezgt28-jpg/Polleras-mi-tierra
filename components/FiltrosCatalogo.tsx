@@ -1,212 +1,288 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ESTILOS, TECNICAS, coloresDe, type ArticuloCatalogo } from "@/lib/catalogo";
+import { Suspense, useCallback, useMemo, useRef, useState, useTransition } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import FilterDrawer from "@/components/FilterDrawer";
+import type { FacetasCatalogo } from "@/lib/catalogo-filtros";
+import {
+  CLAVES_FILTRO,
+  ETIQUETAS_FILTRO,
+  alternarValor,
+  clavesActivas,
+  contarFiltros,
+  tieneFiltros,
+  type ClaveFiltro,
+  type Filtros,
+  type ModoCatalogo,
+  type OrdenCatalogo,
+} from "@/lib/filtros";
 
-export type ModoCatalogo = "alquiler" | "venta";
+const formatoPrecio = new Intl.NumberFormat("es-PA", {
+  style: "currency",
+  currency: "PAB",
+  maximumFractionDigits: 0,
+});
 
-export type Filtros = {
-  color: string;
-  tecnica: string;
-  talla: string;
-  estilo: string;
-  categoria: string;
+type Props = {
+  filtros: Filtros;
+  facetas: FacetasCatalogo;
+  modo: ModoCatalogo;
+  total: number;
 };
 
-export const filtrosVacios: Filtros = {
-  color: "",
-  tecnica: "",
-  talla: "",
-  estilo: "",
-  categoria: "",
-};
-
-function GrupoFiltro({
-  etiqueta,
-  opciones,
-  valor,
-  onCambiar,
-}: {
-  etiqueta: string;
-  opciones: string[];
+type ResumenFiltro = {
+  clave: ClaveFiltro | "precio";
   valor: string;
-  onCambiar: (valor: string) => void;
-}) {
-  if (opciones.length === 0) {
-    return null;
+  etiqueta: string;
+};
+
+function EscribiendoResultados() {
+  return (
+    <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-humo">
+      Actualizando…
+    </span>
+  );
+}
+
+/**
+ * El estado de los filtros vive en la URL. Cada cambio se escribe con
+ * router.replace y scroll:false para que el servidor vuelva a renderizar el
+ * catálogo sin saltar al inicio de la página ni llenar el historial con una
+ * entrada por cada checkbox.
+ */
+function FiltrosCatalogoContenido({ filtros, facetas, modo, total }: Props) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [abierto, setAbierto] = useState(false);
+  const [pendiente, iniciarTransicion] = useTransition();
+  const botonAbrir = useRef<HTMLButtonElement>(null);
+
+  const cerrar = useCallback(() => {
+    setAbierto(false);
+    // Devuelve el foco al disparador para no perder la navegación por teclado.
+    botonAbrir.current?.focus();
+  }, []);
+
+  const actualizarUrl = useCallback(
+    (cambiar: (params: URLSearchParams) => void) => {
+      const params = new URLSearchParams(searchParams.toString());
+      cambiar(params);
+      const consulta = params.toString();
+
+      iniciarTransicion(() => {
+        router.replace(consulta === "" ? pathname : `${pathname}?${consulta}`, {
+          scroll: false,
+        });
+      });
+    },
+    [iniciarTransicion, pathname, router, searchParams],
+  );
+
+  function sincronizarClave(
+    params: URLSearchParams,
+    clave: ClaveFiltro,
+    valores: string[],
+  ) {
+    params.delete(clave);
+    valores.forEach((valor) => params.append(clave, valor));
   }
 
+  function alternar(clave: ClaveFiltro, valor: string) {
+    const siguientes = alternarValor(filtros, clave, valor);
+    actualizarUrl((params) => sincronizarClave(params, clave, siguientes[clave]));
+  }
+
+  function cambiarOrden(orden: OrdenCatalogo) {
+    actualizarUrl((params) => {
+      if (orden === "destacados") {
+        params.delete("orden");
+      } else {
+        params.set("orden", orden);
+      }
+    });
+  }
+
+  function cambiarPrecio(minimo: number, maximo: number) {
+    actualizarUrl((params) => {
+      if (minimo <= facetas.precio.minimo) {
+        params.delete("precioMin");
+      } else {
+        params.set("precioMin", String(minimo));
+      }
+
+      if (maximo >= facetas.precio.maximo) {
+        params.delete("precioMax");
+      } else {
+        params.set("precioMax", String(maximo));
+      }
+    });
+  }
+
+  function limpiar() {
+    actualizarUrl((params) => {
+      CLAVES_FILTRO.forEach((clave) => params.delete(clave));
+      params.delete("precioMin");
+      params.delete("precioMax");
+      params.delete("orden");
+    });
+  }
+
+  function quitarResumen(item: ResumenFiltro) {
+    if (item.clave === "precio") {
+      actualizarUrl((params) => {
+        params.delete("precioMin");
+        params.delete("precioMax");
+      });
+      return;
+    }
+
+    alternar(item.clave, item.valor);
+  }
+
+  const resumen = useMemo(() => {
+    const items: ResumenFiltro[] = [];
+
+    for (const clave of clavesActivas(modo)) {
+      for (const valor of filtros[clave]) {
+        items.push({
+          clave,
+          valor,
+          etiqueta: `${ETIQUETAS_FILTRO[clave]}: ${valor}`,
+        });
+      }
+    }
+
+    const precioActivo =
+      filtros.precioMin !== null || filtros.precioMax !== null;
+    if (precioActivo) {
+      const minimo = filtros.precioMin ?? facetas.precio.minimo;
+      const maximo = filtros.precioMax ?? facetas.precio.maximo;
+      items.push({
+        clave: "precio",
+        valor: "precio",
+        etiqueta: `Precio: ${formatoPrecio.format(minimo)} – ${formatoPrecio.format(maximo)}`,
+      });
+    }
+
+    return items;
+  }, [facetas.precio.maximo, facetas.precio.minimo, filtros, modo]);
+
+  const activos = contarFiltros(filtros, modo);
+  const hayFiltros = tieneFiltros(filtros, modo);
+  const unidad = modo === "alquiler" ? "pollera" : "prenda";
+
   return (
-    <div className="flex flex-col gap-2 border-t border-vino/10 pt-4 first:border-t-0 first:pt-0 sm:flex-row sm:items-start">
-      <span className="w-24 shrink-0 pt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-humo">
-        {etiqueta}
-      </span>
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <button
-          type="button"
-          onClick={() => onCambiar("")}
-          className="chip-filtro chip-filtro-todos"
-          aria-pressed={valor === ""}
-        >
-          Todos
-        </button>
-        {opciones.map((opcion) => (
+    <>
+      <div className="mb-5 border-b border-vino/10 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
-            key={opcion}
+            ref={botonAbrir}
             type="button"
-            onClick={() => onCambiar(valor === opcion ? "" : opcion)}
-            className="chip-filtro"
-            aria-pressed={valor === opcion}
+            onClick={() => setAbierto(true)}
+            aria-haspopup="dialog"
+            aria-expanded={abierto}
+            className="group inline-flex items-center gap-2 border border-vino/20 bg-white px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-vino transition hover:border-vino hover:bg-vino hover:text-crema"
           >
-            {opcion}
+            <svg
+              viewBox="0 0 24 24"
+              className="size-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M7 12h10M10 17h4" strokeLinecap="round" />
+            </svg>
+            {hayFiltros ? "Filtros" : "Filtrar"}
+            {hayFiltros ? (
+              <span
+                className={`grid size-5 place-items-center rounded-full text-[10px] ${
+                  pendiente ? "bg-oro text-vino" : "bg-crema text-vino"
+                }`}
+              >
+                {activos}
+              </span>
+            ) : null}
           </button>
-        ))}
+
+          <div className="flex items-center gap-3">
+            {pendiente ? <EscribiendoResultados /> : null}
+            <p
+              className="text-[10px] font-bold uppercase tracking-[0.18em] text-humo"
+              aria-live="polite"
+            >
+              {total} {total === 1 ? unidad : `${unidad}s`}
+            </p>
+          </div>
+        </div>
+
+        {resumen.length > 0 ? (
+          <ul className="mt-3 flex flex-wrap gap-2" aria-label="Filtros activos">
+            {resumen.map((item) => (
+              <li key={`${item.clave}-${item.valor}`}>
+                <button
+                  type="button"
+                  onClick={() => quitarResumen(item)}
+                  className="inline-flex items-center gap-1.5 border border-vino/15 bg-crema px-2.5 py-1.5 text-[10px] font-semibold text-vino transition hover:border-vino/40 hover:bg-white"
+                  aria-label={`Quitar ${item.etiqueta}`}
+                >
+                  {item.etiqueta}
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="size-3"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+                  </svg>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-[10px] uppercase tracking-[0.16em] text-humo">
+            Color · talla · estilo · precio
+          </p>
+        )}
       </div>
+
+      <FilterDrawer
+        abierto={abierto}
+        onCerrar={cerrar}
+        filtros={filtros}
+        facetas={facetas}
+        modo={modo}
+        total={total}
+        onAlternar={alternar}
+        onCambiarOrden={cambiarOrden}
+        onCambiarPrecio={cambiarPrecio}
+        onLimpiar={limpiar}
+      />
+    </>
+  );
+}
+
+function FiltrosCargando() {
+  return (
+    <div
+      className="mb-5 h-[62px] animate-pulse border-b border-vino/10 pb-4"
+      aria-hidden="true"
+    >
+      <div className="h-9 w-32 bg-vino/10" />
+      <div className="mt-3 h-3 w-52 bg-vino/5" />
     </div>
   );
 }
 
-export default function FiltrosCatalogo({
-  articulos,
-  onBuscar,
-  modo,
-}: {
-  articulos: ArticuloCatalogo[];
-  onBuscar: (filtros: Filtros) => void;
-  modo: ModoCatalogo;
-}) {
-  const [filtros, setFiltros] = useState<Filtros>(filtrosVacios);
-
-  const colores = useMemo(
-    () =>
-      Array.from(new Set(articulos.flatMap((articulo) => coloresDe(articulo.color)))).sort((a, b) =>
-        a.localeCompare(b, "es"),
-      ),
-    [articulos],
-  );
-
-  const tallas = useMemo(
-    () =>
-      Array.from(new Set(articulos.map((articulo) => articulo.talla))).sort((a, b) =>
-        a.localeCompare(b, "es", { numeric: true }),
-      ),
-    [articulos],
-  );
-
-  const estilos = useMemo(
-    () => ESTILOS.filter((opcion) => articulos.some((articulo) => articulo.estilo === opcion)),
-    [articulos],
-  );
-
-  const tecnicas = useMemo(
-    () =>
-      modo === "alquiler"
-        ? TECNICAS.filter((opcion) => articulos.some((articulo) => articulo.tecnica === opcion))
-        : [],
-    [articulos, modo],
-  );
-
-  const categorias = useMemo(
-    () =>
-      modo === "venta"
-        ? Array.from(
-            new Set(
-              articulos
-                .map((articulo) => articulo.categoria)
-                .filter((categoria): categoria is string => Boolean(categoria)),
-            ),
-          ).sort((a, b) => a.localeCompare(b, "es"))
-        : [],
-    [articulos, modo],
-  );
-
-  const hayFiltros = Object.values(filtros).some((valor) => valor !== "");
-  const activos = Object.values(filtros).filter((valor) => valor !== "").length;
-
-  function actualizar(clave: keyof Filtros, valor: string) {
-    const siguientes = { ...filtros, [clave]: valor };
-    setFiltros(siguientes);
-    onBuscar(siguientes);
-  }
-
-  function limpiar() {
-    setFiltros(filtrosVacios);
-    onBuscar(filtrosVacios);
-  }
-
+export default function FiltrosCatalogo(props: Props) {
+  // useSearchParams exige un límite de Suspense para que el resto del catálogo
+  // pueda prerenderizarse aunque los filtros dependan de la URL en el cliente.
   return (
-    <details className="group mb-8 border-y border-vino/15 py-5">
-      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
-        <span>
-          <span className="etiqueta-seccion block">Filtrar la colección</span>
-          <span className="mt-2 block max-w-xl text-sm leading-relaxed text-humo">
-            Toca el botón para abrir color, talla, estilo regional y{" "}
-            {modo === "alquiler" ? "técnica" : "categoría"}. Los cambios se aplican al instante.
-          </span>
-        </span>
-        <span className="flex items-center gap-3">
-          {hayFiltros ? (
-            <span className="bg-vino px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-crema">
-              {activos} {activos === 1 ? "activo" : "activos"}
-            </span>
-          ) : null}
-          <span className="inline-flex items-center gap-2 border border-vino/30 bg-white/35 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-vino transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-vino group-hover:bg-vino group-hover:text-crema group-hover:shadow-[0_16px_30px_-20px_oklch(0.31_0.115_15_/_0.8)] group-open:border-vino group-open:bg-vino group-open:text-crema">
-            <span className="group-open:hidden">Mostrar filtros</span>
-            <span className="hidden group-open:inline">Ocultar filtros</span>
-            <span className="text-base leading-none transition group-hover:rotate-90 group-open:rotate-45">+</span>
-          </span>
-        </span>
-      </summary>
-
-      <div className="mt-6 grid gap-4">
-        <GrupoFiltro
-          etiqueta="Color"
-          opciones={colores}
-          valor={filtros.color}
-          onCambiar={(valor) => actualizar("color", valor)}
-        />
-        <GrupoFiltro
-          etiqueta="Talla"
-          opciones={tallas}
-          valor={filtros.talla}
-          onCambiar={(valor) => actualizar("talla", valor)}
-        />
-        <GrupoFiltro
-          etiqueta="Estilo"
-          opciones={estilos}
-          valor={filtros.estilo}
-          onCambiar={(valor) => actualizar("estilo", valor)}
-        />
-        {modo === "alquiler" ? (
-          <GrupoFiltro
-            etiqueta="Técnica"
-            opciones={tecnicas}
-            valor={filtros.tecnica}
-            onCambiar={(valor) => actualizar("tecnica", valor)}
-          />
-        ) : (
-          <GrupoFiltro
-            etiqueta="Categoría"
-            opciones={categorias}
-            valor={filtros.categoria}
-            onCambiar={(valor) => actualizar("categoria", valor)}
-          />
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-vino/10 pt-4">
-          <p className="text-[11px] leading-relaxed text-humo">
-            Los filtros se combinan entre sí. Vuelve a tocar las opciones para quitarlas.
-          </p>
-          {hayFiltros ? (
-            <button
-              type="button"
-              onClick={limpiar}
-              className="border-b border-vino/40 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-vino transition hover:border-rosa hover:text-rosa"
-            >
-              Limpiar filtros
-            </button>
-          ) : null}
-        </div>
-      </div>
-    </details>
+    <Suspense fallback={<FiltrosCargando />}>
+      <FiltrosCatalogoContenido {...props} />
+    </Suspense>
   );
 }

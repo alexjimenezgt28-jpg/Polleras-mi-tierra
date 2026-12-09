@@ -22,8 +22,7 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
         </div>
 
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-oro">Explorar</p>
-          <div className="mt-4 grid gap-3 text-sm font-medium text-crema/80">
+          <div className="grid gap-3 text-sm font-medium text-crema/80">
             <Link href="/catalogo?modulo=alquiler" className="transition hover:text-crema">
               Alquiler de polleras
             </Link>
@@ -43,10 +42,7 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
         </div>
 
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-oro">
-            Estado del catálogo
-          </p>
-          <p className="mt-4 text-sm leading-relaxed text-crema/65">
+          <p className="text-sm leading-relaxed text-crema/65">
             {origen === "real"
               ? "Conectado a la base de datos. Las fotos se muestran cuando se cargan en el catálogo."
               : "Datos de ejemplo. Configura la conexión en .env para ver tus propias polleras."}
@@ -59,8 +55,7 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
           </Link>
 
           <div className="mt-6 border-t border-crema/10 pt-4">
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-oro">Síguenos</p>
-            <div className="mt-3 grid gap-2 text-sm font-semibold text-crema/80">
+            <div className="grid gap-2 text-sm font-semibold text-crema/80">
               <a
                 href={INSTAGRAM_URL}
                 target="_blank"
@@ -101,7 +96,7 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
           </Link>
         </nav>
         <p className="mt-3 text-center text-[11px] text-crema/45">
-          © Polleras de Mi Tierra · Panamá
+          © Polleras de Mi Tierra
         </p>
       </div>
     </footer>

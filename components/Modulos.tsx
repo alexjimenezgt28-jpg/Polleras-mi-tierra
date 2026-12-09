@@ -29,8 +29,7 @@ export default function Modulos() {
     <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:pb-20">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="etiqueta-seccion">Explora</p>
-          <h2 className="titulo-editorial mt-4 text-vino">Todo en su lugar.</h2>
+          <h2 className="titulo-editorial text-vino">Todo en su lugar.</h2>
         </div>
         <p className="max-w-sm text-sm leading-relaxed text-humo">
           El catálogo reúne alquiler y venta. Redes sociales y Preguntas te acompañan para elegir

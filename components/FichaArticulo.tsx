@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { resenaDe } from "@/lib/resenas";
 
 type ArticuloFicha = {
@@ -16,9 +16,11 @@ type ArticuloFicha = {
 export default function FichaArticulo({
   articulo,
   tipo,
+  extras,
 }: {
   articulo: ArticuloFicha;
   tipo: "alquiler" | "venta";
+  extras?: ReactNode;
 }) {
   const [pestana, setPestana] = useState<"ficha" | "resena">("ficha");
   const id = useId();
@@ -152,6 +154,10 @@ export default function FichaArticulo({
           </div>
         </div>
       )}
+
+      {extras ? (
+        <div className="border-t border-vino/10 p-4">{extras}</div>
+      ) : null}
     </div>
   );
 }
