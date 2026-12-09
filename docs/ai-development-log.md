@@ -67,8 +67,8 @@ Evidencia: `specs/`, `docs/`, `CHANGELOG.md`.
 
 | Indicador | Valor |
 | --- | --- |
-| Grupos de pruebas | 11 |
-| Pruebas automatizadas | 123 |
+| Grupos de pruebas | 14 |
+| Pruebas automatizadas | 145 |
 | Cobertura de líneas de `lib/` | 65% |
 | Módulos con cobertura total | `acceso`, `catalogo`, `fechas`, `look`, `memoria`, `resenas`, `ventas` |
 | Comandos de verificación | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
@@ -94,6 +94,23 @@ Evidencia: `specs/`, `docs/`, `CHANGELOG.md`.
 - La integración de correo se probó con la lógica de tokens; el envío real depende de credenciales externas.
 
 ## Registro de cambios (nuevas modificaciones)
+
+### [2026-12-09] Catálogo facetado por URL y limpieza de títulos pequeños
+
+- **Archivo(s) modificado(s):** `app/catalogo/page.tsx`, `lib/catalogo-filtros.ts` (nuevo), `lib/filtros.ts`, `lib/__tests__/catalogo-filtros.test.ts` (nuevo), `lib/__tests__/filtros.test.ts`, `components/CatalogoHub.tsx`, `components/Catalogo.tsx`, `components/CatalogoVentas.tsx`, `components/FiltrosCatalogo.tsx`, `components/FilterDrawer.tsx` (nuevo), `components/BotonVolver.tsx`, `components/CabeceraModulo.tsx`, `components/Portada.tsx`, `components/Lookbook.tsx`, `components/Modulos.tsx`, `components/ComoFunciona.tsx`, `components/PreguntasFrecuentes.tsx`, `components/RedesSociales.tsx`, `components/SeccionCarrusel.tsx`, `components/PiePagina.tsx`, `components/PaginaLegal.tsx`, `app/look/page.tsx`, `app/preguntas/page.tsx`, `app/redes-sociales/page.tsx`, `docs/ai-development-log.md`, `CHANGELOG.md`.
+- **Qué se hizo:** El catálogo ahora guarda los filtros en la URL, filtra y ordena en servidor, y entrega facetas calculadas para que el drawer solo muestre opciones válidas (incluido el rango de precio). Se rediseñó el drawer con checkboxes, tallas, swatches, orden y sliders con debounce. Además se eliminaron los títulos pequeños tipo “Catálogo”, “Colección 2026 · Panamá”, “La colección”, “Explora”, “Módulo social” y “Módulo de ayuda”; el catálogo conserva solo un botón “Volver” rediseñado y el resto de páginas mantienen sus títulos principales sin la etiqueta superior.
+- **Por qué (decisión técnica):** Mantener el estado en `searchParams` permite compartir enlaces, usar atrás/adelante y evitar cargar todo el catálogo en cliente. Las facetas se calculan en el servidor ignorando la selección de su propia dimensión, así una opción no se oculta a sí misma. El botón de volver usa solo React, Next `Link` y Tailwind para no sumar dependencias; la píldora con acento vino y flecha animada da presencia sin competir con el contenido.
+- **Decisiones relevantes:** Los parámetros son singulares y repetidos (`?color=Rojo&color=Azul&talla=M&precioMin=...&precioMax=...&orden=...`). `router.replace(..., { scroll: false })` evita saltos y ruido en el historial. Se quitó el auto-cierre del drawer por `onMouseLeave`; ahora cierra con overlay, X o Escape. El catálogo abre la colección automáticamente si llega con filtros u orden activo.
+- **Verificación:** `npm run lint`, `npm run typecheck`, `npm test` (14 grupos, 145 pruebas), `npm run build` (20 rutas). Pendiente validación visual final del drawer y de los enlaces de filtros en navegador.
+- **Referencias:** Trabajo local sobre `feat/actual-diseno-2026`.
+
+### [2026-12-08] Drawer de filtros premium y orden por precio
+
+- **Archivo(s) modificado(s):** `lib/filtros.ts` (nuevo), `components/FilterDrawer.tsx` (nuevo), `components/FiltrosCatalogo.tsx`, `components/Catalogo.tsx`, `components/CatalogoVentas.tsx`, `lib/__tests__/filtros.test.ts` (nuevo), `docs/ai-development-log.md`, `CHANGELOG.md`.
+- **Qué se hizo:** Se reemplazó el filtro por un drawer lateral de 350 px con overlay, header fijo, acordeones animados y radios personalizados; se agregó orden por destacados, precio ascendente y descendente en alquiler y venta; el cierre por `onMouseLeave` se suspende mientras un radio o input conserva el foco.
+- **Por qué (decisión técnica):** Se usó React + Tailwind nativo (sin Radix/Headless) para no sumar dependencias; los acordeones usan `grid-rows` e `inert` para animar sin dejar opciones ocultas en el recorrido de teclado. El orden se aisló en `lib/filtros.ts` como función pura para probarlo y compartirlo entre ambos catálogos.
+- **Decisiones relevantes:** `orden` vive dentro de `Filtros` pero no cuenta como filtro activo. El auto-cierre no ocurre si el foco está en un `input`, `select` o `textarea` del panel; después de elegir un radio, la persona debe cerrar con X, overlay, Escape o "Ver resultados". El drawer se enfoca a sí mismo al abrir y devuelve el foco al disparador al cerrar.
+- **Verificación:** `npm run lint`, `npm run typecheck`, `npm test` (134 pruebas, 13 grupos), `npm run build` (20 rutas). Servidor de desarrollo verificado con HTTP 200 en `/catalogo`.
 
 ### [2026-12-06] Reglas profesionales y skill actualizada
 

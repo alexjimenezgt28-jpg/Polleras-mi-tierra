@@ -89,6 +89,89 @@ export function medidasDe(articulo: { talla: string; medidas?: string }): string
   );
 }
 
+/**
+ * La colección de gala agrupa las piezas de línea Lujo y las que llevan "gala"
+ * en el nombre. Así la vitrina principal no depende de una categoría nueva en
+ * la base de datos y sigue funcionando con los datos actuales.
+ */
+export function esPolleraDeGala(
+  pollera: Pick<Pollera, "nombre" | "estilo" | "linea">,
+): boolean {
+  return (
+    lineaDe(pollera) === "Lujo" ||
+    pollera.nombre.toLocaleLowerCase("es").includes("gala")
+  );
+}
+
+/**
+ * Ordena las candidatas por afinidad real: primero el estilo regional, luego la
+ * técnica, después la línea y la talla. Excluye la pieza actual para que el
+ * carrusel de similares nunca se repita a sí mismo.
+ */
+export function similaresDe(
+  actual: Pollera,
+  candidatas: Pollera[],
+  limite = 8,
+): Pollera[] {
+  if (limite <= 0) {
+    return [];
+  }
+
+  return candidatas
+    .filter((candidata) => candidata.id !== actual.id)
+    .map((candidata) => {
+      let puntos = 0;
+
+      if (candidata.estilo === actual.estilo) {
+        puntos += 4;
+      }
+
+      if (candidata.tecnica === actual.tecnica) {
+        puntos += 2;
+      }
+
+      if (lineaDe(candidata) === lineaDe(actual)) {
+        puntos += 1;
+      }
+
+      if (candidata.talla === actual.talla) {
+        puntos += 1;
+      }
+
+      return { candidata, puntos };
+    })
+    .filter(({ puntos }) => puntos > 0)
+    .sort(
+      (a, b) =>
+        b.puntos - a.puntos ||
+        a.candidata.nombre.localeCompare(b.candidata.nombre, "es"),
+    )
+    .slice(0, limite)
+    .map(({ candidata }) => candidata);
+}
+
+/**
+ * Mantiene el orden curado del catálogo y solo descarta las piezas ocupadas
+ * para la fecha elegida. Se usa para la vitrina de recomendadas.
+ */
+export function recomendadasDe(
+  pollerasDisponibles: Pollera[],
+  fecha: string,
+  excluirIds: string[] = [],
+  limite = 8,
+): Pollera[] {
+  if (limite <= 0) {
+    return [];
+  }
+
+  const excluidas = new Set(excluirIds);
+
+  return pollerasDisponibles
+    .filter((pollera) => !excluidas.has(pollera.id))
+    .filter((pollera) => fecha === "" || !pollera.fechasOcupadas.includes(fecha))
+    .slice(0, limite);
+}
+
 export const polleras: Pollera[] = [
   {
     id: "gala-roja",

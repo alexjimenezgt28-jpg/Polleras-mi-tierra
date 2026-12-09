@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   coloresDe,
+  esPolleraDeGala,
   ESTILOS,
   lineaDe,
   medidasDe,
   polleras,
+  recomendadasDe,
+  similaresDe,
   TECNICAS,
 } from "@/lib/catalogo";
 
@@ -63,6 +66,53 @@ describe("medidasDe", () => {
 
   it("genera un mensaje de respaldo para tallas desconocidas", () => {
     expect(medidasDe({ talla: "XL" })).toContain("Talla XL");
+  });
+});
+
+describe("colecciones del catálogo", () => {
+  it("detecta polleras de gala por línea o por nombre", () => {
+    expect(
+      esPolleraDeGala({ nombre: "Pollera de gala roja", estilo: "Lujo" }),
+    ).toBe(true);
+    expect(
+      esPolleraDeGala({ nombre: "Gala blanca de perlas", estilo: "Blanca" }),
+    ).toBe(true);
+    expect(
+      esPolleraDeGala({ nombre: "Pollera de diario verde", estilo: "Montuna" }),
+    ).toBe(false);
+  });
+
+  it("excluye la pieza actual y prioriza el mismo estilo en similares", () => {
+    const actual = polleras.find((pollera) => pollera.id === "gala-roja");
+
+    expect(actual).toBeDefined();
+
+    if (!actual) {
+      return;
+    }
+
+    const similares = similaresDe(actual, polleras);
+
+    expect(similares.length).toBeGreaterThan(0);
+    expect(similares.some((pollera) => pollera.id === actual.id)).toBe(false);
+    expect(similares[0]?.estilo).toBe(actual.estilo);
+  });
+
+  it("respeta el límite y descarta piezas ocupadas en recomendadas", () => {
+    const recomendadas = recomendadasDe(
+      polleras,
+      "2026-11-28",
+      ["gala-roja"],
+      3,
+    );
+
+    expect(recomendadas).toHaveLength(3);
+    expect(recomendadas.some((pollera) => pollera.id === "gala-roja")).toBe(false);
+    expect(
+      recomendadas.every(
+        (pollera) => !pollera.fechasOcupadas.includes("2026-11-28"),
+      ),
+    ).toBe(true);
   });
 });
 

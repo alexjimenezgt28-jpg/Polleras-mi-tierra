@@ -13,7 +13,6 @@ export default function PreguntasPage() {
   return (
     <PaginaModulo>
       <CabeceraModulo
-        etiqueta="Módulo de ayuda"
         titulo="Preguntas y proceso"
         descripcion="Primero te contamos cómo se aparta una pollera. Después respondemos las dudas que más nos escriben."
         volver={{ href: "/", destino: "la página de inicio" }}

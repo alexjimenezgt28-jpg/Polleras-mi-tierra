@@ -8,7 +8,6 @@ export default function PaginaLegal({ documento }: { documento: DocumentoLegal }
   return (
     <PaginaModulo>
       <CabeceraModulo
-        etiqueta="Documento legal"
         titulo={documento.titulo}
         descripcion={documento.resumen}
         volver={{ href: "/", destino: "la página de inicio" }}

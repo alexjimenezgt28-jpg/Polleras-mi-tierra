@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import Catalogo from "@/components/Catalogo";
 import CatalogoVentas from "@/components/CatalogoVentas";
+import type { FacetasCatalogo } from "@/lib/catalogo-filtros";
 import type { Pollera } from "@/lib/catalogo";
+import type { Filtros } from "@/lib/filtros";
 import type { PrendaVenta } from "@/lib/ventas";
 
 type Modulo = "alquiler" | "ventas";
@@ -14,6 +16,11 @@ export default function CatalogoHub({
   origen,
   fechaMinima,
   prendas,
+  totalPolleras,
+  totalPrendas,
+  filtros,
+  facetasAlquiler,
+  facetasVenta,
   telefono,
   moduloInicial = "alquiler",
 }: {
@@ -21,6 +28,11 @@ export default function CatalogoHub({
   origen: "real" | "ejemplo";
   fechaMinima: string;
   prendas: PrendaVenta[];
+  totalPolleras: number;
+  totalPrendas: number;
+  filtros: Filtros;
+  facetasAlquiler: FacetasCatalogo;
+  facetasVenta: FacetasCatalogo;
   telefono: string;
   moduloInicial?: Modulo;
 }) {
@@ -37,14 +49,14 @@ export default function CatalogoHub({
       id: "alquiler",
       titulo: "Alquiler",
       detalle: "Elige tu fecha, revisa disponibilidad y solicita con depósito.",
-      cantidad: polleras.length,
+      cantidad: totalPolleras,
       unidad: "polleras",
     },
     {
       id: "ventas",
       titulo: "Ventas",
       detalle: "Camisas, faldas, enaguas, rebozos, vestidos y polleras para comprar.",
-      cantidad: prendas.length,
+      cantidad: totalPrendas,
       unidad: "prendas",
     },
   ];
@@ -114,10 +126,21 @@ export default function CatalogoHub({
               Abrir Look Builder
             </Link>
           </div>
-          <Catalogo polleras={polleras} origen={origen} fechaMinima={fechaMinima} />
+          <Catalogo
+            polleras={polleras}
+            origen={origen}
+            fechaMinima={fechaMinima}
+            filtros={filtros}
+            facetas={facetasAlquiler}
+          />
         </>
       ) : (
-        <CatalogoVentas prendas={prendas} telefono={telefono} />
+        <CatalogoVentas
+          prendas={prendas}
+          telefono={telefono}
+          filtros={filtros}
+          facetas={facetasVenta}
+        />
       )}
     </section>
   );

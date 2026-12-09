@@ -52,8 +52,7 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
     <section className="lienzo relative overflow-hidden border-b border-vino/10">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:pb-24 lg:pt-20">
         <div className="relative z-10">
-          <p className="etiqueta-seccion entrada">Colección 2026 · Panamá</p>
-          <h1 className="titulo-grande entrada entrada-retraso-1 mt-5 text-vino">
+          <h1 className="titulo-grande entrada entrada-retraso-1 text-vino">
             La pollera que hace tu día{" "}
             <span className="relative inline-block text-rosa">
               inolvidable

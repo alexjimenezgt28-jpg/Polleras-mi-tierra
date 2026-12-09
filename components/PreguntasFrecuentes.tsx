@@ -38,8 +38,7 @@ export default function PreguntasFrecuentes() {
     <section id="preguntas" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
       <div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <p className="etiqueta-seccion">Preguntas frecuentes</p>
-          <h2 className="titulo-editorial mt-4 text-vino">Lo que quizás te preguntas.</h2>
+          <h2 className="titulo-editorial text-vino">Lo que quizás te preguntas.</h2>
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-humo">
             Reunimos las dudas que más aparecen antes de reservar. Si la tuya no está aquí,
             escríbenos y la revisamos contigo.

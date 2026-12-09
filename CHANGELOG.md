@@ -6,6 +6,12 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 
 ### Agregado
 
+- Catalogo facetado con filtros en la URL (`color`, `talla`, `estilo`, `tecnica`, `categoria`, `precioMin`, `precioMax`, `orden`) y filtrado/ordenamiento en servidor.
+- Facetas calculadas por el servidor: el drawer solo muestra colores, tallas, estilos, tecnicas, categorias y precios que siguen disponibles al combinar filtros.
+- Drawer de filtros lateral estilo Suitsupply con acordeones, checkboxes con contador, swatches, chips de talla, orden y sliders de precio con debounce.
+- Ordenamiento por precio en los catalogos de alquiler y venta, compartido desde `lib/filtros.ts`.
+- Carruseles de polleras de gala y recomendadas, mas similares dentro de la ficha.
+- Badges de estado y alertas "En uso"/"Agotada" sobre las fotos del catalogo.
 - Paginas legales `/terminos`, `/privacidad`, `/cookies` y `/reembolso` con el diseno del sitio y enlaces en el footer.
 - Contenido legal centralizado y versionado en `lib/legal-contenido.ts` (Panama: Ley 81/2019 y Ley 45/2007).
 - Doble checkbox obligatorio (Terminos y Privacidad por separado) en la solicitud de reserva, con enlaces que abren el documento en pestana nueva.
@@ -18,12 +24,19 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 - El resumen del look (modalidad, accesorios y total) se guarda en las notas de la reserva para que el equipo vea el detalle.
 - Guia de contribucion `CONTRIBUTING.md` y diagrama ER del modelo Prisma en `docs/arquitectura.md`.
 - Boton "Volver" con destino explicito en el Look Builder, los modulos del sitio, las paginas legales y los paneles del equipo (hoy, calendario y laboratorio).
+- Boton "Volver" rediseñado como pildora con acento vino, brillo y flecha animada; el catalogo lo usa como unico encabezado de pagina.
 - Gobernanza estilo Microsoft: `LICENSE` MIT, `CONTRIBUTING.md` ampliado (Issues, mejoras, PR, CLA), `SECURITY.md` y skill formal `.opencode/skills/polleras-gobernanza/SKILL.md`.
 - Registro de datos pendientes de la clienta en `docs/pendientes-cliente.md` y decisiones de gobernanza en `docs/decisions.md`.
 - Analisis de estado frente al Proyecto Final en `docs/estado-entrega.md`, mapeo de temas aplicados en `docs/temas-aplicados.md` y checklist de entrega actualizado al estado real.
 - Guion de presentacion actualizado a 123 pruebas, Look Builder y legal/seguridad; pendiente regenerar PPTX y PDF.
 - Codigo de Conducta (Contributor Covenant 2.1), guia de soporte y plantillas de Issue/Pull Request en `.github/`.
 - Enlaces de gobernanza (conducta, soporte, seguridad y licencia) en el README y en la guia de contribucion.
+
+### Cambiado
+
+- Se eliminaron los titulos pequenos que saturaban las paginas: "Catalogo", "Coleccion 2026 · Panama", "La coleccion", "Explora", "Modulo social" y "Modulo de ayuda".
+- La cabecera del catalogo quedo reducida a un unico boton "Volver"; las demas paginas conservan su titulo principal sin la etiqueta superior.
+- El footer ya no repite los encabezados "Explorar", "Estado del catalogo" ni "Siguenos".
 
 ### Seguridad
 

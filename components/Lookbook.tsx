@@ -13,8 +13,7 @@ export default function Lookbook({ polleras }: { polleras: Pollera[] }) {
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="etiqueta-seccion">La colección</p>
-          <h2 className="titulo-editorial mt-4 max-w-2xl text-vino">
+          <h2 className="titulo-editorial max-w-2xl text-vino">
             Prendas con historia, listas para tu fiesta.
           </h2>
         </div>
