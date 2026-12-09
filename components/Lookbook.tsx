@@ -18,7 +18,7 @@ export default function Lookbook({ polleras }: { polleras: Pollera[] }) {
           </h2>
         </div>
         <Link
-          href="/catalogo?modulo=alquiler"
+          href="/alquiler"
           className="border-b border-vino pb-1 text-xs font-bold uppercase tracking-[0.18em] text-vino transition hover:border-rosa hover:text-rosa"
         >
           Ver todas las polleras
@@ -37,7 +37,7 @@ export default function Lookbook({ polleras }: { polleras: Pollera[] }) {
           return (
             <Link
               key={pollera.id}
-              href="/catalogo?modulo=alquiler"
+              href="/alquiler"
               className={`group revelar relative overflow-hidden bg-arena ${clases}`}
               aria-label={`Ver ${pollera.nombre} en el catálogo de alquiler`}
             >

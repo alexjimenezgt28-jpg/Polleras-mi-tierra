@@ -95,6 +95,15 @@ Evidencia: `specs/`, `docs/`, `CHANGELOG.md`.
 
 ## Registro de cambios (nuevas modificaciones)
 
+### [2026-12-09] Módulos separados, volver con historial y Look Builder destacado
+
+- **Archivo(s) modificado(s):** `components/BotonVolver.tsx`, `components/CatalogoHub.tsx`, `app/catalogo/page.tsx`, `app/alquiler/page.tsx`, `app/ventas/page.tsx`, `app/look/page.tsx`, `components/PiePagina.tsx`, `components/Portada.tsx`, `components/Lookbook.tsx`, `components/LlamadoAccion.tsx`, `components/ComoFunciona.tsx`, `docs/ai-development-log.md`, `CHANGELOG.md`.
+- **Qué se hizo:** `/catalogo` quedó como hub de módulos; Alquiler y Ventas ahora son páginas propias (`/alquiler`, `/ventas`) con su back button, filtros y facetas. El Look Builder se sumó como tercera tarjeta del hub con un tratamiento vino/oro distinto a las tarjetas de foto. `BotonVolver` ahora usa el historial del navegador y cae al destino explícito solo si no hay página anterior. Los enlaces internos apuntan directo a `/alquiler` y `/ventas`; los enlaces viejos con `?modulo=` redirigen conservando filtros.
+- **Por qué (decisión técnica):** Navegar a rutas propias evita que el catálogo se expanda dentro del mismo scroll del hub y permite compartir enlaces de módulo. El back con `router.back()` respeta el recorrido real de la persona; el `href` sigue funcionando como red de seguridad cuando se abre una URL directa o en una pestaña nueva. Look Builder usa gradiente, borde oro y brillo animado solo con Tailwind, sin sumar dependencias.
+- **Decisiones relevantes:** El histórico `?modulo=alquiler` y `?modulo=ventas` se mantiene como redirección compatible. Los filtros siguen viviendo en la URL de cada módulo. Las tarjetas de Alquiler y Ventas conservan el patrón visual existente; Look Builder rompe ese patrón a propósito para resaltar como experiencia.
+- **Verificación:** `npm run lint`, `npm run typecheck`, `npm test` (14 grupos, 145 pruebas), `npm run build` (20 rutas). Pendiente validación visual en navegador de la nueva navegación.
+- **Referencias:** Cambio local sobre `main`.
+
 ### [2026-12-09] Catálogo facetado por URL y limpieza de títulos pequeños
 
 - **Archivo(s) modificado(s):** `app/catalogo/page.tsx`, `lib/catalogo-filtros.ts` (nuevo), `lib/filtros.ts`, `lib/__tests__/catalogo-filtros.test.ts` (nuevo), `lib/__tests__/filtros.test.ts`, `components/CatalogoHub.tsx`, `components/Catalogo.tsx`, `components/CatalogoVentas.tsx`, `components/FiltrosCatalogo.tsx`, `components/FilterDrawer.tsx` (nuevo), `components/BotonVolver.tsx`, `components/CabeceraModulo.tsx`, `components/Portada.tsx`, `components/Lookbook.tsx`, `components/Modulos.tsx`, `components/ComoFunciona.tsx`, `components/PreguntasFrecuentes.tsx`, `components/RedesSociales.tsx`, `components/SeccionCarrusel.tsx`, `components/PiePagina.tsx`, `components/PaginaLegal.tsx`, `app/look/page.tsx`, `app/preguntas/page.tsx`, `app/redes-sociales/page.tsx`, `docs/ai-development-log.md`, `CHANGELOG.md`.

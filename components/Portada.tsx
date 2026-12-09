@@ -60,7 +60,7 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
             </span>
           </h1>
           <div className="entrada entrada-retraso-2 mt-8 flex flex-wrap gap-3">
-            <Link href="/catalogo?modulo=alquiler" className="boton-lleno boton-pollera">
+            <Link href="/alquiler" className="boton-lleno boton-pollera">
               Ver polleras disponibles
             </Link>
             <Link href="/preguntas#como-funciona" className="boton-contorno">

@@ -25,6 +25,9 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 - Guia de contribucion `CONTRIBUTING.md` y diagrama ER del modelo Prisma en `docs/arquitectura.md`.
 - Boton "Volver" con destino explicito en el Look Builder, los modulos del sitio, las paginas legales y los paneles del equipo (hoy, calendario y laboratorio).
 - Boton "Volver" rediseñado como pildora con acento vino, brillo y flecha animada; el catalogo lo usa como unico encabezado de pagina.
+- El boton "Volver" usa el historial del navegador para regresar a la pagina anterior real y cae al destino explicito si no hay historial.
+- Alquiler y Ventas ahora son paginas propias (`/alquiler`, `/ventas`); `/catalogo` funciona como hub y los enlaces viejos con `?modulo=` redirigen conservando filtros.
+- Look Builder aparece como tercera tarjeta del hub, con un estilo vino/oro distinto para resaltar la experiencia de armar un conjunto.
 - Gobernanza estilo Microsoft: `LICENSE` MIT, `CONTRIBUTING.md` ampliado (Issues, mejoras, PR, CLA), `SECURITY.md` y skill formal `.opencode/skills/polleras-gobernanza/SKILL.md`.
 - Registro de datos pendientes de la clienta en `docs/pendientes-cliente.md` y decisiones de gobernanza en `docs/decisions.md`.
 - Analisis de estado frente al Proyecto Final en `docs/estado-entrega.md`, mapeo de temas aplicados en `docs/temas-aplicados.md` y checklist de entrega actualizado al estado real.

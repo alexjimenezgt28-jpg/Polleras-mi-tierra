@@ -1,147 +1,124 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
-import Catalogo from "@/components/Catalogo";
-import CatalogoVentas from "@/components/CatalogoVentas";
-import type { FacetasCatalogo } from "@/lib/catalogo-filtros";
-import type { Pollera } from "@/lib/catalogo";
-import type { Filtros } from "@/lib/filtros";
-import type { PrendaVenta } from "@/lib/ventas";
 
-type Modulo = "alquiler" | "ventas";
-
+/**
+ * Hub del catálogo: cada módulo navega a su propia página para que alquiler y
+ * venta no compartan el mismo scroll. Look Builder se presenta como una
+ * experiencia aparte, con un tratamiento visual distinto al resto de tarjetas.
+ */
 export default function CatalogoHub({
-  polleras,
-  origen,
-  fechaMinima,
-  prendas,
   totalPolleras,
   totalPrendas,
-  filtros,
-  facetasAlquiler,
-  facetasVenta,
-  telefono,
-  moduloInicial = "alquiler",
 }: {
-  polleras: Pollera[];
-  origen: "real" | "ejemplo";
-  fechaMinima: string;
-  prendas: PrendaVenta[];
   totalPolleras: number;
   totalPrendas: number;
-  filtros: Filtros;
-  facetasAlquiler: FacetasCatalogo;
-  facetasVenta: FacetasCatalogo;
-  telefono: string;
-  moduloInicial?: Modulo;
 }) {
-  const [modulo, setModulo] = useState<Modulo>(moduloInicial);
-
-  const opciones: Array<{
-    id: Modulo;
-    titulo: string;
-    detalle: string;
-    cantidad: number;
-    unidad: string;
-  }> = [
-    {
-      id: "alquiler",
-      titulo: "Alquiler",
-      detalle: "Elige tu fecha, revisa disponibilidad y solicita con depósito.",
-      cantidad: totalPolleras,
-      unidad: "polleras",
-    },
-    {
-      id: "ventas",
-      titulo: "Ventas",
-      detalle: "Camisas, faldas, enaguas, rebozos, vestidos y polleras para comprar.",
-      cantidad: totalPrendas,
-      unidad: "prendas",
-    },
-  ];
-
   return (
-    <section aria-label="Catálogo de alquiler y ventas">
-      <div className="mb-8 grid gap-3 border-y border-vino/15 py-4 sm:grid-cols-2">
-        {opciones.map((opcion) => {
-          const activo = modulo === opcion.id;
-
-          return (
-            <button
-              key={opcion.id}
-              type="button"
-              onClick={() => setModulo(opcion.id)}
-              aria-pressed={activo}
-              className={`boton-foto group flex items-center justify-between gap-4 border px-5 py-4 text-left transition duration-300 ${
-                opcion.id === "alquiler" ? "boton-foto-gala" : "boton-foto-azul"
-              } ${
-                activo
-                  ? "border-oro ring-1 ring-oro/60 shadow-[0_20px_38px_-28px_oklch(0.31_0.115_15_/_0.8)]"
-                  : "border-vino/25 hover:-translate-y-0.5 hover:border-oro/70"
-              }`}
+    <section aria-label="Módulos del catálogo">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Link
+          href="/alquiler"
+          className="boton-foto boton-foto-gala group relative flex min-h-[17rem] flex-col justify-between overflow-hidden border border-vino/20 p-6 transition duration-300 hover:-translate-y-1 hover:border-oro/70 hover:shadow-[0_24px_50px_-30px_oklch(0.31_0.115_15_/_0.9)] sm:p-7"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <span className="rounded-full border border-crema/25 bg-vino/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-crema/85 backdrop-blur-sm">
+              {totalPolleras} polleras
+            </span>
+            <span
+              aria-hidden="true"
+              className="grid size-9 place-items-center rounded-full border border-crema/30 text-sm transition group-hover:rotate-45"
             >
-              <span>
-                <span className="block font-display text-2xl font-semibold tracking-tight">
-                  {opcion.titulo}
-                </span>
-                <span
-                  className={`mt-1 block max-w-sm text-xs leading-relaxed ${
-                    activo ? "text-crema/85" : "text-crema/70"
-                  }`}
-                >
-                  {opcion.detalle}
-                </span>
-              </span>
-              <span
-                className="shrink-0 text-right text-[9px] font-bold uppercase tracking-[0.16em] text-oro opacity-0 transition duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
-              >
-                {opcion.cantidad}
-                <span className="mt-1 block font-normal tracking-[0.1em] opacity-70">
-                  {opcion.unidad}
-                </span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {modulo === "alquiler" ? (
-        <>
-          <div className="mb-6 flex flex-col gap-4 border border-oro/45 bg-white/60 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-rosa">
-                Experiencia de conjunto
-              </p>
-              <p className="mt-1 font-display text-lg font-semibold text-vino">Arma tu look</p>
-              <p className="mt-1 max-w-xl text-xs leading-relaxed text-humo">
-                Combina la pollera con prendas, tembleques y accesorios, y mira el total en
-                tiempo real antes de solicitar la reserva.
-              </p>
-            </div>
-            <Link
-              href="/look"
-              className="boton-lleno boton-foto boton-foto-gala shrink-0 !px-5 !py-3 !text-xs"
-            >
-              Abrir Look Builder
-            </Link>
+              ↗
+            </span>
           </div>
-          <Catalogo
-            polleras={polleras}
-            origen={origen}
-            fechaMinima={fechaMinima}
-            filtros={filtros}
-            facetas={facetasAlquiler}
+          <div className="relative mt-10">
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-crema">
+              Alquiler
+            </h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-crema/75">
+              Elige tu fecha, revisa disponibilidad y solicita con depósito.
+            </p>
+            <span className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-oro">
+              Entrar al módulo
+              <span aria-hidden="true" className="transition group-hover:translate-x-1">
+                →
+              </span>
+            </span>
+          </div>
+        </Link>
+
+        <Link
+          href="/ventas"
+          className="boton-foto boton-foto-azul group relative flex min-h-[17rem] flex-col justify-between overflow-hidden border border-vino/20 p-6 transition duration-300 hover:-translate-y-1 hover:border-oro/70 hover:shadow-[0_24px_50px_-30px_oklch(0.31_0.115_15_/_0.9)] sm:p-7"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <span className="rounded-full border border-crema/25 bg-vino/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-crema/85 backdrop-blur-sm">
+              {totalPrendas} prendas
+            </span>
+            <span
+              aria-hidden="true"
+              className="grid size-9 place-items-center rounded-full border border-crema/30 text-sm transition group-hover:rotate-45"
+            >
+              ↗
+            </span>
+          </div>
+          <div className="relative mt-10">
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-crema">
+              Ventas
+            </h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-crema/75">
+              Camisas, faldas, enaguas, rebozos, vestidos y polleras para comprar.
+            </p>
+            <span className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-oro">
+              Entrar al módulo
+              <span aria-hidden="true" className="transition group-hover:translate-x-1">
+                →
+              </span>
+            </span>
+          </div>
+        </Link>
+
+        <Link
+          href="/look"
+          className="group relative flex min-h-[17rem] flex-col justify-between overflow-hidden rounded-[1.6rem] border border-oro/60 bg-[linear-gradient(135deg,#2b0f16_0%,#4d1826_55%,#7a2c3c_100%)] p-6 text-crema shadow-[0_26px_70px_-38px_oklch(0.31_0.115_15_/_0.95)] transition duration-500 hover:-translate-y-1 hover:border-oro hover:shadow-[0_34px_80px_-30px_oklch(0.73_0.12_82_/_0.55)] sm:col-span-2 sm:p-7 lg:col-span-1"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-oro/25 blur-3xl transition duration-700 group-hover:scale-125"
           />
-        </>
-      ) : (
-        <CatalogoVentas
-          prendas={prendas}
-          telefono={telefono}
-          filtros={filtros}
-          facetas={facetasVenta}
-        />
-      )}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -translate-x-[120%] bg-[linear-gradient(115deg,transparent_30%,rgba(255,255,255,0.2)_50%,transparent_70%)] transition duration-700 group-hover:translate-x-[120%]"
+          />
+
+          <div className="relative flex items-start justify-between gap-4">
+            <span className="rounded-full border border-oro/50 bg-oro/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-oro">
+              Nuevo
+            </span>
+            <span
+              aria-hidden="true"
+              className="grid size-11 place-items-center rounded-full border border-oro/50 bg-vino/40 text-lg text-oro transition duration-500 group-hover:rotate-12 group-hover:scale-110"
+            >
+              ✦
+            </span>
+          </div>
+
+          <div className="relative mt-10 max-w-lg">
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-crema">
+              Look Builder
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-crema/75">
+              Combina pollera, prendas, tembleques y accesorios. Mira el total en tiempo real y
+              envía tu look completo en una sola solicitud.
+            </p>
+            <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-oro/45 bg-oro/10 px-4 py-2 text-xs font-bold text-oro transition group-hover:bg-oro group-hover:text-vino">
+              Armar mi look
+              <span aria-hidden="true" className="transition group-hover:translate-x-1">
+                →
+              </span>
+            </span>
+          </div>
+        </Link>
+      </div>
     </section>
   );
 }

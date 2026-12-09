@@ -30,7 +30,7 @@ export default function LlamadoAccion() {
             reserva cuando se confirma el depósito.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/catalogo?modulo=alquiler" className="boton-lleno boton-pollera">
+            <Link href="/alquiler" className="boton-lleno boton-pollera">
               Ver polleras disponibles
             </Link>
             <Link

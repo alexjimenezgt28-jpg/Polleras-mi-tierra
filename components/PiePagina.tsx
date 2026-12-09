@@ -23,10 +23,10 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
 
         <div>
           <div className="grid gap-3 text-sm font-medium text-crema/80">
-            <Link href="/catalogo?modulo=alquiler" className="transition hover:text-crema">
+            <Link href="/alquiler" className="transition hover:text-crema">
               Alquiler de polleras
             </Link>
-            <Link href="/catalogo?modulo=ventas" className="transition hover:text-crema">
+            <Link href="/ventas" className="transition hover:text-crema">
               Prendas en venta
             </Link>
             <Link href="/catalogo" className="transition hover:text-crema">

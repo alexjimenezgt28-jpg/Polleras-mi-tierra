@@ -48,7 +48,7 @@ export default function ComoFunciona() {
             La fecha se aparta únicamente cuando confirmamos el depósito. Si cancelas, vuelve a
             quedar disponible para otra persona.
           </p>
-          <Link href="/catalogo?modulo=alquiler" className="boton-lleno">
+          <Link href="/alquiler" className="boton-lleno">
             Buscar por fecha
           </Link>
         </div>

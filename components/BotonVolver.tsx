@@ -1,9 +1,14 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { MouseEvent } from "react";
 
 /**
  * Botón de retorno con presencia propia: píldora de vidrio, acento vino y
- * flecha que se desplaza. Mantiene el destino explícito en el aria-label para
- * que la navegación siga siendo clara sin añadir títulos pequeños al layout.
+ * flecha que se desplaza. Si el navegador tiene historial vuelve a la página
+ * anterior real; si se abrió directamente, usa el destino explícito como red
+ * de seguridad.
  */
 export default function BotonVolver({
   href,
@@ -16,6 +21,7 @@ export default function BotonVolver({
   variante?: "oscuro" | "claro";
   className?: string;
 }) {
+  const router = useRouter();
   const esClaro = variante === "claro";
   const base = esClaro
     ? "border-crema/25 bg-crema/10 text-crema hover:border-crema/50 hover:bg-crema hover:text-vino"
@@ -25,10 +31,31 @@ export default function BotonVolver({
     : "bg-vino text-crema group-hover:bg-crema group-hover:text-vino";
   const brillo = esClaro ? "bg-oro/30" : "bg-rosa/25";
 
+  const volver = (evento: MouseEvent<HTMLAnchorElement>) => {
+    // Respetamos Ctrl/Cmd/Shift y el clic central: el usuario quiere abrir el
+    // destino explícito en otra pestaña, no navegar dentro de la actual.
+    if (
+      evento.defaultPrevented ||
+      evento.button !== 0 ||
+      evento.metaKey ||
+      evento.ctrlKey ||
+      evento.shiftKey ||
+      evento.altKey
+    ) {
+      return;
+    }
+
+    if (window.history.length > 1) {
+      evento.preventDefault();
+      router.back();
+    }
+  };
+
   return (
     <Link
       href={href}
-      aria-label={`Volver a ${destino}`}
+      onClick={volver}
+      aria-label="Volver a la página anterior"
       className={`group relative inline-flex items-center gap-3 overflow-hidden rounded-full border py-2 pl-2 pr-5 text-sm font-semibold shadow-[0_18px_45px_-28px_oklch(0.31_0.115_15_/_0.75)] backdrop-blur transition duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rosa/50 focus-visible:ring-offset-2 focus-visible:ring-offset-crema ${base} ${className}`}
     >
       <span
@@ -44,6 +71,7 @@ export default function BotonVolver({
         </span>
       </span>
       <span className="relative tracking-[0.02em]">Volver</span>
+      <span className="sr-only">a {destino}</span>
     </Link>
   );
 }

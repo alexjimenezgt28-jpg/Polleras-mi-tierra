@@ -23,7 +23,7 @@ export default async function LookPage() {
       <CabeceraModulo
         titulo="Arma tu look completo."
         descripcion="Elige la pollera, decide si va sola o con prendas y tembleques, y suma los accesorios que necesites. El total se actualiza al instante y la solicitud se envía al equipo con el detalle."
-        volver={{ href: "/catalogo?modulo=alquiler", destino: "Alquiler" }}
+        volver={{ href: "/alquiler", destino: "Alquiler" }}
       />
       <section className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6">
         <LookBuilder polleras={polleras} fechaMinima={fechaMinimaReserva()} />
