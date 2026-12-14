@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "check:secrets": "node scripts/scan-secrets.mjs"
   },
   "dependencies": {
     "@prisma/orm-postgres": "^8.0.0-rc.25",

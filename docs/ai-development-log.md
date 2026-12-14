@@ -67,11 +67,11 @@ Evidencia: `specs/`, `docs/`, `CHANGELOG.md`.
 
 | Indicador | Valor |
 | --- | --- |
-| Grupos de pruebas | 14 |
-| Pruebas automatizadas | 145 |
+| Grupos de pruebas | 15 |
+| Pruebas automatizadas | 155 |
 | Cobertura de líneas de `lib/` | 65% |
 | Módulos con cobertura total | `acceso`, `catalogo`, `fechas`, `look`, `memoria`, `resenas`, `ventas` |
-| Comandos de verificación | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
+| Comandos de verificación | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run check:secrets` |
 
 ## Decisiones apoyadas por IA
 
@@ -234,3 +234,12 @@ Evidencia: `specs/`, `docs/`, `CHANGELOG.md`.
 - **Decisiones relevantes:** Se mantiene el resto del pipeline (lint, typecheck, test y build) sin cambios. Es una solucion documentada al bug de npm con dependencias opcionales multiplataforma; si se estandariza el entorno de desarrollo, se puede volver a `npm ci`.
 - **Verificacion:** el workflow vuelve a ejecutarse en el PR y debe quedar en verde. Localmente los cuatro quality gates ya pasaron.
 - **Referencias:** PR #16.
+
+### [2026-12-13] Cierre de specs y controles automáticos (Issues #13, #14, #15)
+
+- **Archivo(s) modificado(s):** `specs/business-rules.md`, `specs/acceptance-criteria.md`, `eslint.config.mjs`, `scripts/scan-secrets.mjs` (nuevo), `package.json`, `.github/workflows/ci.yml`, `.env.example`, `README.md`, `AGENTS.md`, `lib/catalogo-db.ts`, `CHANGELOG.md`, `docs/ai-development-log.md`.
+- **Que se hizo:** Se reescribieron las reglas de negocio y los criterios de aceptación para cubrir Look Builder, Mis polleras, notificaciones, confirmación por enlace y consentimiento (RN-50..82, CA-21..52). Se documento `SECRETO_CONFIRMACION` en `.env.example` y README. Se agrego `@typescript-eslint/no-explicit-any` como error y un escaneo de secretos (`npm run check:secrets`) que corre en CI sobre los archivos versionados y bloquea un `.env` filtrado. Se explicaron con comentarios del "porqué" los puntos no obvios de `lib/catalogo-db.ts`.
+- **Por que (decision tecnica):** Las specs eran la evidencia documental de los módulos nuevos y estaban desfasadas respecto al codigo. Bloquear `any` en CI protege el tipado estricto que ya exige `AGENTS.md`. El escaneo de secretos es un script sin dependencias que usa `git ls-files`, para no sumar otra herramienta al pipeline; detecta llaves de alta señal (privadas, AWS, GitHub, Slack, Google, Stripe, Resend) y un `.env` versionado.
+- **Decisiones relevantes:** Se ignora `scripts/**` en ESLint porque es un script de Node fuera del bundle. La plantilla `docs/plantilla-resumen-cambio.md` ya estaba creada y referenciada, por lo que el Issue #14 queda cerrado como completado. Los Issues #13 y #15 se cierran con la evidencia de este cambio.
+- **Verificacion:** `npm run lint` (0 errores; 2 avisos previos en `lib/favoritos.ts`), `npm run typecheck`, `npm test` (155 pruebas, 15 archivos), `npm run build` (22 rutas) y `npm run check:secrets` (sin hallazgos).
+- **Referencias:** PR #16; Issues #13, #14 y #15.
