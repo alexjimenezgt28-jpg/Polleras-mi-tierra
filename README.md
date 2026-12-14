@@ -19,6 +19,7 @@ En `.env` define:
 
 - `DATABASE_URL`: cadena de conexión a PostgreSQL 15 o superior.
 - `CODIGO_EQUIPO`: clave para entrar a `/equipo`. Sin ella, el área del equipo permanece cerrada.
+- `SECRETO_CONFIRMACION`: secreto HMAC que firma los enlaces del correo. Si falta, el correo se envía sin el botón de confirmación.
 - `CONTACTO_WHATSAPP`: número opcional para las consultas del módulo de ventas. Déjalo con el valor `507XXXXXXXX` para ocultar los botones de contacto.
 - `CORREO_PROVEEDOR`: `resend` o `mailjet`. Por defecto usa Resend.
 - `RESEND_API_KEY`: clave de [Resend](https://resend.com). Se usa cuando `CORREO_PROVEEDOR=resend`.
@@ -68,6 +69,7 @@ El inicio funciona como selector: cada apartado se abre solo al tocar su propio 
 | `npm run build` | Build de producción (antes emite el contrato de Prisma) |
 | `npm start` | Servidor de producción |
 | `npm run contract:emit` | Regenera `contract.json` y `contract.d.ts` tras editar `src/prisma/contract.prisma` |
+| `npm run check:secrets` | Escanea los archivos versionados en busca de secretos y bloquea un `.env` filtrado |
 
 El contrato de datos vive en `src/prisma/contract.prisma`; los archivos generados deben commitearse junto con él. Si ya tenías una base de datos creada, agrega las columnas `tecnica` y `estilo` a `polleras`, las columnas `clienteCorreo` y `correoEnviadoEn` a `reservas`, y crea la tabla `correos_enviados` antes de usar las notificaciones.
 

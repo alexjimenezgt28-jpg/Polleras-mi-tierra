@@ -31,7 +31,8 @@ Antes de escribir o modificar cualquier línea de código, debes:
 
 - Estas reglas también viven en la skill del proyecto: `.opencode/skills/polleras-proyecto/SKILL.md`.
 - La gobernanza del repositorio está en `.opencode/skills/polleras-gobernanza/SKILL.md`.
-- Antes de cerrar una tarea, ejecutar los quality gates: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+- Antes de cerrar una tarea, ejecutar los quality gates: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y `npm run check:secrets`.
+- El CI bloquea `any` explícito (`@typescript-eslint/no-explicit-any` como error) y falla si `check:secrets` detecta una llave o un `.env` versionado.
 - Registrar cada cambio con su resumen en `docs/ai-development-log.md` y reflejar lo relevante en `CHANGELOG.md`.
 - Los pendientes que dependen de la clienta se rastrean en `docs/pendientes-cliente.md`; las decisiones, en `docs/decisions.md`.
 

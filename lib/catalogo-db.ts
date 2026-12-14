@@ -10,6 +10,9 @@ export type ResultadoCatalogo = {
   origen: Origen;
 };
 
+// Trata los valores de ejemplo como "sin conexión": una instalación recién
+// clonada no debe intentar conectarse a una base inexistente y la demo siempre
+// arranca en modo ejemplo.
 export function hayConexionConfigurada() {
   const url = process.env["DATABASE_URL"] ?? "";
   return url !== "" && !url.includes("user:password@localhost") && !url.includes("mydb");
@@ -37,6 +40,8 @@ export function fechaHoraIso(valor: unknown): string | null {
   return Number.isNaN(fecha.getTime()) ? null : fecha.toISOString();
 }
 
+// Une las fechas ocupadas del catálogo con las reservas confirmadas en memoria:
+// una confirmación reciente debe verse ocupada aunque la base no esté disponible.
 function conBloqueosEnMemoria(polleras: Pollera[]): Pollera[] {
   return polleras.map((pollera) => ({
     ...pollera,
@@ -59,6 +64,8 @@ export async function obtenerPolleras(): Promise<ResultadoCatalogo> {
     return { polleras: conBloqueosEnMemoria(pollerasEjemplo), origen: "ejemplo" };
   }
 
+  // Desactiva la caché de esta petición: la disponibilidad cambia al confirmar
+  // reservas y no debe mostrarse una fecha ya ocupada desde una respuesta vieja.
   await io();
 
   try {
@@ -97,6 +104,8 @@ export async function obtenerPolleras(): Promise<ResultadoCatalogo> {
       origen: "real",
     };
   } catch {
+    // Si la consulta falla (credenciales, red o tabla ausente), el catálogo cae
+    // al modo ejemplo en lugar de mostrar una página rota durante la demo.
     return { polleras: conBloqueosEnMemoria(pollerasEjemplo), origen: "ejemplo" };
   }
 }

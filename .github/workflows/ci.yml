@@ -19,6 +19,7 @@ jobs:
       # omite dependencias opcionales de otra plataforma (wasm32) y "npm ci" falla
       # al validarlo en Linux. "npm install" resuelve esas dependencias en el runner.
       - run: npm install --no-audit --no-fund
+      - run: npm run check:secrets
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

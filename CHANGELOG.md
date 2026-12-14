@@ -83,6 +83,7 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 - Validacion de longitudes, hora de prueba y tope de monto en formularios publicos e internos.
 - Utilidades de WhatsApp separadas en `lib/whatsapp.ts` para que el cliente no importe el modulo que lee variables de entorno.
 - Se rotaron en local el codigo de equipo y el secreto de confirmacion; las claves de correo y la base quedan pendientes en sus proveedores.
+- CI bloquea `any` explícito con `@typescript-eslint/no-explicit-any` y ejecuta `npm run check:secrets` (escaneo de llaves y de `.env` versionado) en cada push y PR.
 
 ### Funcionalidad previa (prototipos)
 
@@ -112,7 +113,9 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 
 ### Documentación
 
-- Conteo de pruebas actualizado a 123 (11 grupos), incluyendo las pruebas del Look Builder y de las notas de reserva.
+- Conteo de pruebas actualizado a 155 (15 archivos), incluyendo Look Builder, favoritos, notificaciones y reservas.
+- Specs actualizados con Look Builder, Mis polleras, notificaciones, confirmación por enlace y nuevo endpoint `/api/confirmar-reserva/[id]`.
+- `SECRETO_CONFIRMACION` documentado en `.env.example` y en el README, separado de `CODIGO_EQUIPO`.
 - README con el módulo Look Builder, la sección de pruebas y los enlaces a `CONTRIBUTING.md` y al diagrama ER.
 - Checklist de entrega actualizado con los controles de calidad y los Issues creados.
 
