@@ -225,3 +225,12 @@ Evidencia: `specs/`, `docs/`, `CHANGELOG.md`.
 - **Decisiones relevantes:** El PNG se guarda con nombre descriptivo (`arquitectura-alto-nivel-original.png`) para no depender de espacios ni mayusculas. El trabajo se publica en la rama `feat/entrega-final-2026`; el merge a `main` queda como paso de revision humana del PR, lo que deja evidencia de code review.
 - **Verificacion:** `npm run lint` (0 errores; 2 avisos previos), `npm run typecheck`, `npm test` (155 pruebas, 15 archivos) y `npm run build` (22 rutas).
 - **Referencias:** PR de entrega final; Issue #7.
+
+### [2026-12-13] Corregir instalacion de CI (npm install)
+
+- **Archivo(s) modificado(s):** `.github/workflows/ci.yml`, `CHANGELOG.md`, `docs/ai-development-log.md`.
+- **Que se hizo:** Se cambio el paso de instalacion del workflow de `npm ci` a `npm install --no-audit --no-fund`.
+- **Por que (decision tecnica):** El `package-lock.json` se genera en Windows y omite dependencias opcionales de otra plataforma (paquetes `wasm32` como `@emnapi/core` y `@emnapi/wasi-threads`); en Linux `npm ci` valida el lockfile de forma estricta y falla de inmediato. `npm install` resuelve esas dependencias en el runner sin romper el resto de los quality gates.
+- **Decisiones relevantes:** Se mantiene el resto del pipeline (lint, typecheck, test y build) sin cambios. Es una solucion documentada al bug de npm con dependencias opcionales multiplataforma; si se estandariza el entorno de desarrollo, se puede volver a `npm ci`.
+- **Verificacion:** el workflow vuelve a ejecutarse en el PR y debe quedar en verde. Localmente los cuatro quality gates ya pasaron.
+- **Referencias:** PR #16.

@@ -106,6 +106,7 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 
 ### Corregido
 
+- CI instala con `npm install` en lugar de `npm ci` para resolver dependencias opcionales de otra plataforma que el lockfile generado en Windows omite.
 - Vitest excluye `.opencode` para no ejecutar pruebas de dependencias internas.
 - `.gitignore` ignora `.opencode/node_modules`.
 
