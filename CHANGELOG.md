@@ -6,6 +6,7 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 
 ### Agregado
 
+- Diagrama de arquitectura de alto nivel original (`docs/arquitectura-alto-nivel-original.png`) incorporado al repositorio y enlazado en `docs/arquitectura.md` junto al diagrama final y el ER.
 - Catalogo facetado con filtros en la URL (`color`, `talla`, `estilo`, `tecnica`, `categoria`, `precioMin`, `precioMax`, `orden`) y filtrado/ordenamiento en servidor.
 - Facetas calculadas por el servidor: el drawer solo muestra colores, tallas, estilos, tecnicas, categorias y precios que siguen disponibles al combinar filtros.
 - Drawer de filtros lateral estilo Suitsupply con acordeones, checkboxes con contador, swatches, chips de talla, orden y sliders de precio con debounce.
@@ -40,6 +41,34 @@ Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue 
 - Se eliminaron los titulos pequenos que saturaban las paginas: "Catalogo", "Coleccion 2026 · Panama", "La coleccion", "Explora", "Modulo social" y "Modulo de ayuda".
 - La cabecera del catalogo quedo reducida a un unico boton "Volver"; las demas paginas conservan su titulo principal sin la etiqueta superior.
 - El footer ya no repite los encabezados "Explorar", "Estado del catalogo" ni "Siguenos".
+
+### Interfaz y experiencia
+
+- Animaciones de aparicion al hacer scroll y cascadas con `framer-motion`, respetando `prefers-reduced-motion`.
+- Tarjetas de catalogo, ventas, alquiler y modulos con hover de elevacion, zoom suave de imagen, sombra profunda y titulo desplazado.
+- Parallax en el hero, fundido entre paginas y nombre de marca que se desvanece al scrollear.
+- Barra de navegacion que se oculta al bajar y reaparece al subir, con barra de progreso de lectura.
+- Menu lateral animado con los modulos principales, navegacion activa, bloqueo de scroll y cierre con Escape.
+- Las fotos del catalogo, ventas, carruseles y Mis polleras abren la ficha o el detalle al hacer clic, con area de toque amplia.
+- Ficha de la pieza rediseñada con pestañas Detalles/Historia, secciones separadas, vinetas y tipografia mas grande para lectura comoda.
+- Banner del Look Builder con imagen, resumen y tres pasos para armar el conjunto.
+- Fondos con gradiente calido y patron geometrico tenue en Look Builder y Mis polleras.
+- Feedback con check verde al guardar una prenda en una coleccion de "Mi seleccion".
+- El icono del carrito rebota y muestra un check verde temporal al guardar una prenda en Mis polleras, ademas del check dentro del modal.
+- "Ver ficha" abre un modal enfocado en una sola pieza, con cierre por Escape, fondo y boton, y bloqueo de scroll.
+- Vitrina interactiva en "Prendas con historia": auto-avance, pausa al pasar el cursor y selector de miniaturas.
+- Nueva seccion "El oficio" en el inicio, con cinta animada de tecnicas, imagen con parallax y pasos.
+- Notificaciones de piezas nuevas en Mis polleras: contador en el header, contador por lista y marca "Nueva" en cada pieza; el aviso se apaga al volver de la lista revisada.
+- Se agregaron 5 pruebas de la logica de piezas nuevas (`lib/__tests__/favoritos.test.ts`).
+
+### Mis polleras
+
+- "Mi seleccion" paso a llamarse "Mis polleras" en el header, el menu, el modal de guardado, la pagina y los mensajes.
+- Se quitaron "Copiar resumen" y el acceso a Mis polleras del menu lateral; queda en el header.
+- Se quitaron Alquiler y Ventas del menu lateral: el Catalogo concentra ambas modalidades.
+- Se quito Look Builder del menu lateral; sigue accesible desde el hub del Catalogo.
+- Se quito la etiqueta "Abrir modulo" de las tarjetas del inicio.
+- Los CTA "Ver polleras disponibles" ahora llevan al catalogo.
 
 ### Seguridad
 
