@@ -243,3 +243,11 @@ Evidencia: `specs/`, `docs/`, `CHANGELOG.md`.
 - **Decisiones relevantes:** Se ignora `scripts/**` en ESLint porque es un script de Node fuera del bundle. La plantilla `docs/plantilla-resumen-cambio.md` ya estaba creada y referenciada, por lo que el Issue #14 queda cerrado como completado. Los Issues #13 y #15 se cierran con la evidencia de este cambio.
 - **Verificacion:** `npm run lint` (0 errores; 2 avisos previos en `lib/favoritos.ts`), `npm run typecheck`, `npm test` (155 pruebas, 15 archivos), `npm run build` (22 rutas) y `npm run check:secrets` (sin hallazgos).
 - **Referencias:** PR #16; Issues #13, #14 y #15.
+
+### [2026-12-13] Limpieza de avisos de lint en favoritos
+
+- **Archivo(s) modificado(s):** `lib/favoritos.ts`, `eslint.config.mjs`, `CHANGELOG.md`, `docs/ai-development-log.md`.
+- **Que se hizo:** Se elimino la constante `CLAVE_LEGADA`, que no se usaba en ninguna parte, y se configuro `@typescript-eslint/no-unused-vars` para ignorar variables y argumentos con prefijo `_` (por ejemplo `_omit` al quitar `listaId` con destructuring). `npm run lint` queda en 0 problemas.
+- **Por que (decision tecnica):** La clave v1 no se lee en ningun modulo (la migracion es por forma de datos, no por clave), asi que la constante era codigo muerto. El prefijo `_` es la convencion estandar para valores descartados a proposito; declararlo en ESLint evita reescribir el destructuring y deja la intencion clara.
+- **Verificacion:** `npm run lint` (0 problemas), `npm run typecheck`, `npm test` (155 pruebas, 15 archivos), `npm run build` (22 rutas), `npm run check:secrets` (sin hallazgos) y smoke test HTTP 200 en `/`, `/catalogo`, `/alquiler`, `/ventas`, `/look`, `/mi-closet`, `/terminos` y `/privacidad`.
+- **Referencias:** Continuacion de PR #17 (ya fusionado); Issue #7 sigue abierto.

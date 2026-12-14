@@ -37,7 +37,6 @@ export type Favorito = ItemColeccion & { listaId: string | null };
 export type ListaCloset = { id: string; nombre: string; fecha: string };
 
 export const CLAVE_CLOSET = "polleras:closet:v2";
-const CLAVE_LEGADA = "polleras:closet:v1";
 export const CLOSET_VACIO: Closet = {
   colecciones: [],
   eventoNombre: "",

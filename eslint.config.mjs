@@ -6,9 +6,19 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   // `any` explícito se bloquea para no perder el tipado estricto del proyecto.
+  // El prefijo `_` marca variables o argumentos omitidos a propósito (por ejemplo,
+  // al quitar un campo con destructuring) y no debe generar aviso.
   {
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
     },
   },
   // Override default ignores of eslint-config-next.
