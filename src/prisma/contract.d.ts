@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4402acfc32dde88455a1b7067fc55dfd09815fccf419ba6fe4ad398c5152781c'>;
+  StorageHashBase<'5f21a0dcec3e8679a3b03800626e2ee100c48d6b6cf843b0cc3005cb691b23d2'>;
 export type ExecutionHash =
-  ExecutionHashBase<'1ae3399324c30a5c4ae82b4c0d941441da25d1ecd0705fd2542562d02df99110'>;
+  ExecutionHashBase<'577ee2d4ac99b6d352e7f7f378a5ec94bc1fadcd455f293452aef79888e5957e'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -407,6 +407,20 @@ export namespace Models {
     reserva: public_Reserva | null;
     readonly [RelationKeys]?: 'reserva';
   };
+  export type public_Notificacion = {
+    clienteNombre: FieldOutputTypes['public']['Notificacion']['clienteNombre'];
+    correo: FieldOutputTypes['public']['Notificacion']['correo'];
+    creadaEn: FieldOutputTypes['public']['Notificacion']['creadaEn'];
+    fechaReserva: FieldOutputTypes['public']['Notificacion']['fechaReserva'];
+    id: FieldOutputTypes['public']['Notificacion']['id'];
+    leida: FieldOutputTypes['public']['Notificacion']['leida'];
+    mensaje: FieldOutputTypes['public']['Notificacion']['mensaje'];
+    origen: FieldOutputTypes['public']['Notificacion']['origen'];
+    polleraNombre: FieldOutputTypes['public']['Notificacion']['polleraNombre'];
+    reservaId: FieldOutputTypes['public']['Notificacion']['reservaId'];
+    tipo: FieldOutputTypes['public']['Notificacion']['tipo'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Pollera = {
     activa: FieldOutputTypes['public']['Pollera']['activa'];
     color: FieldOutputTypes['public']['Pollera']['color'];
@@ -439,6 +453,7 @@ export namespace Models {
     clienteCorreo: FieldOutputTypes['public']['Reserva']['clienteCorreo'];
     clienteNombre: FieldOutputTypes['public']['Reserva']['clienteNombre'];
     clienteTelefono: FieldOutputTypes['public']['Reserva']['clienteTelefono'];
+    confirmacionCorreoEn: FieldOutputTypes['public']['Reserva']['confirmacionCorreoEn'];
     correoEnviadoEn: FieldOutputTypes['public']['Reserva']['correoEnviadoEn'];
     creadoEn: FieldOutputTypes['public']['Reserva']['creadoEn'];
     depositoConfirmado: FieldOutputTypes['public']['Reserva']['depositoConfirmado'];
@@ -480,6 +495,7 @@ export declare const models: {
     BloqueoPollera: Models.public_BloqueoPollera;
     Consentimiento: Models.public_Consentimiento;
     CorreoEnvio: Models.public_CorreoEnvio;
+    Notificacion: Models.public_Notificacion;
     Pollera: Models.public_Pollera;
     PolleraAccesorio: Models.public_PolleraAccesorio;
     Reserva: Models.public_Reserva;
@@ -800,6 +816,106 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly notificaciones: {
+              columns: {
+                readonly clienteNombre: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly correo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly creadaEn: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly fechaReserva: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly leida: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly mensaje: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly origen: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'correo'>;
+                  };
+                  readonly many: false;
+                };
+                readonly polleraNombre: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reservaId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly tipo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'CONFIRMACION'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'notificaciones_creadaEn_idx_34344b7f';
+                  readonly prefix: 'notificaciones_creadaEn_idx';
+                  readonly columns: readonly ['creadaEn'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'notificaciones_reservaId_idx_178ec2fd';
+                  readonly prefix: 'notificaciones_reservaId_idx';
+                  readonly columns: readonly ['reservaId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly pollera_accesorios: {
               columns: {
                 readonly accesorioId: {
@@ -991,6 +1107,13 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly confirmacionCorreoEn: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
                 readonly correoEnviadoEn: {
@@ -1261,6 +1384,10 @@ type ContractBase = Omit<
     readonly correos_enviados: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'CorreoEnvio';
+    };
+    readonly notificaciones: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Notificacion';
     };
     readonly pollera_accesorios: {
       readonly namespace: 'public' & NamespaceId;
@@ -1538,6 +1665,76 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Notificacion: {
+            readonly fields: {
+              readonly clienteNombre: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly correo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly creadaEn: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly fechaReserva: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly leida: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly mensaje: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly origen: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly polleraNombre: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reservaId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tipo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'notificaciones';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly clienteNombre: { readonly column: 'clienteNombre' };
+                readonly correo: { readonly column: 'correo' };
+                readonly creadaEn: { readonly column: 'creadaEn' };
+                readonly fechaReserva: { readonly column: 'fechaReserva' };
+                readonly id: { readonly column: 'id' };
+                readonly leida: { readonly column: 'leida' };
+                readonly mensaje: { readonly column: 'mensaje' };
+                readonly origen: { readonly column: 'origen' };
+                readonly polleraNombre: { readonly column: 'polleraNombre' };
+                readonly reservaId: { readonly column: 'reservaId' };
+                readonly tipo: { readonly column: 'tipo' };
+              };
+            };
+          };
           readonly Pollera: {
             readonly fields: {
               readonly activa: {
@@ -1736,6 +1933,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly confirmacionCorreoEn: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly correoEnviadoEn: {
                 readonly nullable: true;
                 readonly type: {
@@ -1875,6 +2080,7 @@ type ContractBase = Omit<
                 readonly clienteCorreo: { readonly column: 'clienteCorreo' };
                 readonly clienteNombre: { readonly column: 'clienteNombre' };
                 readonly clienteTelefono: { readonly column: 'clienteTelefono' };
+                readonly confirmacionCorreoEn: { readonly column: 'confirmacionCorreoEn' };
                 readonly correoEnviadoEn: { readonly column: 'correoEnviadoEn' };
                 readonly creadoEn: { readonly column: 'creadoEn' };
                 readonly depositoConfirmado: { readonly column: 'depositoConfirmado' };
@@ -2125,6 +2331,26 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'correos_enviados';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'notificaciones';
+            readonly field: 'creadaEn';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'notificaciones';
             readonly field: 'id';
             readonly namespace: 'public';
           };

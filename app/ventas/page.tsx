@@ -43,7 +43,7 @@ export default async function VentasPage({
   return (
     <PaginaModulo origen="ejemplo">
       <section className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 lg:pt-10">
-        <BotonVolver href="/catalogo" destino="el catálogo" className="mb-7" />
+        <BotonVolver href="/catalogo" destino="Catálogo" className="mb-7" />
 
         <div className="mb-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
           <h1 className="titulo-editorial text-vino">Prendas en venta</h1>

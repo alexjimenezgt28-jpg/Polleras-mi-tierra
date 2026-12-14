@@ -15,7 +15,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # Usamos "npm install" en lugar de "npm ci": el lockfile generado en Windows
+      # omite dependencias opcionales de otra plataforma (wasm32) y "npm ci" falla
+      # al validarlo en Linux. "npm install" resuelve esas dependencias en el runner.
+      - run: npm install --no-audit --no-fund
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

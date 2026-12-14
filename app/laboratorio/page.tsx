@@ -176,7 +176,7 @@ export default async function Laboratorio({
           </div>
           <BotonVolver
             href="/equipo"
-            destino="el área del equipo"
+            destino="Área del equipo"
             variante="claro"
             className="rounded-full border border-crema/40 px-4 py-2 text-crema hover:bg-crema/10"
           />

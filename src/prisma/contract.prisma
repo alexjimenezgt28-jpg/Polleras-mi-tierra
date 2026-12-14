@@ -103,6 +103,9 @@ model Reserva {
   metodoPago         MetodoPago?
   depositoMonto      Decimal(precision: 10, scale: 2)?
   depositoConfirmado DateTime?
+  // Momento en que la clienta confirmó su reserva desde el botón del correo.
+  // Es independiente del depósito: permite avisar al equipo sin falsear el cobro.
+  confirmacionCorreoEn DateTime?
   avisoEnviadoEn     DateTime?
   correoEnviadoEn    DateTime?
   notas              String?
@@ -145,6 +148,26 @@ model CorreoEnvio {
 
   @@index([reservaId])
   @@map("correos_enviados")
+}
+
+// Avisos operativos para el equipo. La confirmación desde el correo crea una
+// fila para que el panel muestre quién confirmó, qué pollera y para qué fecha.
+model Notificacion {
+  id            String   @id @onCreate(uuid())
+  tipo          String   @default("CONFIRMACION")
+  mensaje       String
+  correo        String?
+  clienteNombre String
+  polleraNombre String
+  fechaReserva  Date
+  reservaId     String?
+  origen        String   @default("correo")
+  leida         Boolean  @default(false)
+  creadaEn      temporal.CreatedAt
+
+  @@index([creadaEn])
+  @@index([reservaId])
+  @@map("notificaciones")
 }
 
 // Evidencia de consentimiento: una fila por documento aceptado. Permite probar

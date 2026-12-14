@@ -1,0 +1,1495 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.accesorios",
+    "label": "Create table \"accesorios\"",
+    "summary": "Creates table \"accesorios\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "accesorios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"accesorios\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"accesorios\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"accesorios\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"accesorios\"",
+        "sql": "CREATE TABLE \"public\".\"accesorios\" (\n  \"activo\" bool DEFAULT true NOT NULL,\n  \"id\" text NOT NULL,\n  \"nombre\" text NOT NULL,\n  \"precio\" numeric(10,2) NOT NULL,\n  \"tipo\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"accesorios\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"accesorios\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"accesorios\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.bloqueos_pollera",
+    "label": "Create table \"bloqueos_pollera\"",
+    "summary": "Creates table \"bloqueos_pollera\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "bloqueos_pollera"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"bloqueos_pollera\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bloqueos_pollera\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"bloqueos_pollera\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"bloqueos_pollera\"",
+        "sql": "CREATE TABLE \"public\".\"bloqueos_pollera\" (\n  \"creadoEn\" timestamptz(3) NOT NULL,\n  \"fecha\" date NOT NULL,\n  \"id\" text NOT NULL,\n  \"polleraId\" text NOT NULL,\n  \"reservaId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"bloqueos_pollera\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"bloqueos_pollera\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"bloqueos_pollera\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.consentimientos",
+    "label": "Create table \"consentimientos\"",
+    "summary": "Creates table \"consentimientos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "consentimientos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"consentimientos\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"consentimientos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"consentimientos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"consentimientos\"",
+        "sql": "CREATE TABLE \"public\".\"consentimientos\" (\n  \"aceptadoEn\" timestamptz(3) NOT NULL,\n  \"correo\" text,\n  \"creadoEn\" timestamptz(3) NOT NULL,\n  \"documento\" text NOT NULL,\n  \"grupoId\" text NOT NULL,\n  \"hash\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"ip\" text,\n  \"origen\" text NOT NULL,\n  \"reservaId\" text,\n  \"userAgent\" text,\n  \"version\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"consentimientos\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"consentimientos\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"consentimientos\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.correos_enviados",
+    "label": "Create table \"correos_enviados\"",
+    "summary": "Creates table \"correos_enviados\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "correos_enviados"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"correos_enviados\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"correos_enviados\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"correos_enviados\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"correos_enviados\"",
+        "sql": "CREATE TABLE \"public\".\"correos_enviados\" (\n  \"asunto\" text NOT NULL,\n  \"creadoEn\" timestamptz(3) NOT NULL,\n  \"destinatario\" text NOT NULL,\n  \"error\" text,\n  \"estado\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"reservaId\" text,\n  \"tipo\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"correos_enviados_tipo_check_a6d9ee46\" CHECK (\"tipo\" IN ('RESERVA', 'CITA', 'DEVOLUCION'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"correos_enviados\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"correos_enviados\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"correos_enviados\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.pollera_accesorios",
+    "label": "Create table \"pollera_accesorios\"",
+    "summary": "Creates table \"pollera_accesorios\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "pollera_accesorios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"pollera_accesorios\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pollera_accesorios\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"pollera_accesorios\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"pollera_accesorios\"",
+        "sql": "CREATE TABLE \"public\".\"pollera_accesorios\" (\n  \"accesorioId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"polleraId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"pollera_accesorios\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"pollera_accesorios\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"pollera_accesorios\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.polleras",
+    "label": "Create table \"polleras\"",
+    "summary": "Creates table \"polleras\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "polleras"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"polleras\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"polleras\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"polleras\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"polleras\"",
+        "sql": "CREATE TABLE \"public\".\"polleras\" (\n  \"activa\" bool DEFAULT true NOT NULL,\n  \"color\" text NOT NULL,\n  \"creadoEn\" timestamptz(3) NOT NULL,\n  \"descripcion\" text NOT NULL,\n  \"estilo\" text DEFAULT 'Lujo' NOT NULL,\n  \"id\" text NOT NULL,\n  \"imagenUrl\" text,\n  \"nombre\" text NOT NULL,\n  \"precio\" numeric(10,2) NOT NULL,\n  \"precioCombo\" numeric(10,2) NOT NULL,\n  \"talla\" text NOT NULL,\n  \"tecnica\" text DEFAULT 'Bordado a mano' NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"polleras\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"polleras\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"polleras\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.reservas",
+    "label": "Create table \"reservas\"",
+    "summary": "Creates table \"reservas\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "reservas"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"reservas\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"reservas\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"reservas\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"reservas\"",
+        "sql": "CREATE TABLE \"public\".\"reservas\" (\n  \"actualizadoEn\" timestamptz(3) NOT NULL,\n  \"avisoEnviadoEn\" timestamptz(3),\n  \"clienteCorreo\" text,\n  \"clienteNombre\" text NOT NULL,\n  \"clienteTelefono\" text NOT NULL,\n  \"correoEnviadoEn\" timestamptz(3),\n  \"creadoEn\" timestamptz(3) NOT NULL,\n  \"depositoConfirmado\" timestamptz(3),\n  \"depositoMonto\" numeric(10,2),\n  \"estado\" text DEFAULT 'PENDIENTE' NOT NULL,\n  \"fechaDevolucion\" date,\n  \"fechaEntrega\" date,\n  \"fechaPrueba\" date,\n  \"fechaReserva\" date NOT NULL,\n  \"horaPrueba\" time,\n  \"id\" text NOT NULL,\n  \"metodoPago\" text,\n  \"modalidad\" text DEFAULT 'POLLERA_SOLA' NOT NULL,\n  \"notas\" text,\n  \"polleraId\" text NOT NULL,\n  \"usuarioId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"reservas_estado_check_2051dd15\" CHECK (\"estado\" IN ('PENDIENTE', 'CONFIRMADA', 'CANCELADA', 'DEVUELTA')),\n  CONSTRAINT \"reservas_metodoPago_check_74d118f4\" CHECK (\"metodoPago\" IN ('YAPPY', 'TRANSFERENCIA')),\n  CONSTRAINT \"reservas_modalidad_check_724834f5\" CHECK (\"modalidad\" IN ('POLLERA_SOLA', 'POLLERA_CON_PRENDAS'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"reservas\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"reservas\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"reservas\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.usuarios",
+    "label": "Create table \"usuarios\"",
+    "summary": "Creates table \"usuarios\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "usuarios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"usuarios\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"usuarios\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"usuarios\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"usuarios\"",
+        "sql": "CREATE TABLE \"public\".\"usuarios\" (\n  \"activo\" bool DEFAULT true NOT NULL,\n  \"correo\" text,\n  \"creadoEn\" timestamptz(3) NOT NULL,\n  \"id\" text NOT NULL,\n  \"nombre\" text NOT NULL,\n  \"rol\" text DEFAULT 'EMPLEADO' NOT NULL,\n  \"telefono\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"usuarios_rol_check_66d29ec5\" CHECK (\"rol\" IN ('DUENA', 'EMPLEADO'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"usuarios\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"usuarios\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"usuarios\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.bloqueos_pollera.bloqueos_pollera_reservaId_key",
+    "label": "Add unique constraint on \"bloqueos_pollera\" (reservaId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "bloqueos_pollera_reservaId_key",
+        "table": "bloqueos_pollera"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"bloqueos_pollera_reservaId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bloqueos_pollera_reservaId_key",
+          "public",
+          "\"public\".\"bloqueos_pollera\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"bloqueos_pollera_reservaId_key\" on \"bloqueos_pollera\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"bloqueos_pollera_reservaId_key\"",
+        "sql": "ALTER TABLE \"public\".\"bloqueos_pollera\" ADD CONSTRAINT \"bloqueos_pollera_reservaId_key\" UNIQUE (\"reservaId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"bloqueos_pollera_reservaId_key\" exists on (reservaId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "bloqueos_pollera_reservaId_key",
+          "public",
+          "\"public\".\"bloqueos_pollera\"",
+          "u",
+          "[\"reservaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.bloqueos_pollera.bloqueos_pollera_polleraId_fecha_key",
+    "label": "Add unique constraint on \"bloqueos_pollera\" (polleraId, fecha)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "bloqueos_pollera_polleraId_fecha_key",
+        "table": "bloqueos_pollera"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"bloqueos_pollera_polleraId_fecha_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bloqueos_pollera_polleraId_fecha_key",
+          "public",
+          "\"public\".\"bloqueos_pollera\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"bloqueos_pollera_polleraId_fecha_key\" on \"bloqueos_pollera\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"bloqueos_pollera_polleraId_fecha_key\"",
+        "sql": "ALTER TABLE \"public\".\"bloqueos_pollera\" ADD CONSTRAINT \"bloqueos_pollera_polleraId_fecha_key\" UNIQUE (\"polleraId\", \"fecha\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"bloqueos_pollera_polleraId_fecha_key\" exists on (polleraId, fecha)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "bloqueos_pollera_polleraId_fecha_key",
+          "public",
+          "\"public\".\"bloqueos_pollera\"",
+          "u",
+          "[\"polleraId\",\"fecha\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.pollera_accesorios.pollera_accesorios_polleraId_accesorioId_key",
+    "label": "Add unique constraint on \"pollera_accesorios\" (polleraId, accesorioId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "pollera_accesorios_polleraId_accesorioId_key",
+        "table": "pollera_accesorios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"pollera_accesorios_polleraId_accesorioId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pollera_accesorios_polleraId_accesorioId_key",
+          "public",
+          "\"public\".\"pollera_accesorios\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"pollera_accesorios_polleraId_accesorioId_key\" on \"pollera_accesorios\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"pollera_accesorios_polleraId_accesorioId_key\"",
+        "sql": "ALTER TABLE \"public\".\"pollera_accesorios\" ADD CONSTRAINT \"pollera_accesorios_polleraId_accesorioId_key\" UNIQUE (\"polleraId\", \"accesorioId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"pollera_accesorios_polleraId_accesorioId_key\" exists on (polleraId, accesorioId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "pollera_accesorios_polleraId_accesorioId_key",
+          "public",
+          "\"public\".\"pollera_accesorios\"",
+          "u",
+          "[\"polleraId\",\"accesorioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.usuarios.usuarios_telefono_key",
+    "label": "Add unique constraint on \"usuarios\" (telefono)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "usuarios_telefono_key",
+        "table": "usuarios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"usuarios_telefono_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "usuarios_telefono_key",
+          "public",
+          "\"public\".\"usuarios\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"usuarios_telefono_key\" on \"usuarios\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"usuarios_telefono_key\"",
+        "sql": "ALTER TABLE \"public\".\"usuarios\" ADD CONSTRAINT \"usuarios_telefono_key\" UNIQUE (\"telefono\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"usuarios_telefono_key\" exists on (telefono)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "usuarios_telefono_key",
+          "public",
+          "\"public\".\"usuarios\"",
+          "u",
+          "[\"telefono\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.usuarios.usuarios_correo_key",
+    "label": "Add unique constraint on \"usuarios\" (correo)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "usuarios_correo_key",
+        "table": "usuarios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"usuarios_correo_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "usuarios_correo_key",
+          "public",
+          "\"public\".\"usuarios\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"usuarios_correo_key\" on \"usuarios\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"usuarios_correo_key\"",
+        "sql": "ALTER TABLE \"public\".\"usuarios\" ADD CONSTRAINT \"usuarios_correo_key\" UNIQUE (\"correo\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"usuarios_correo_key\" exists on (correo)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "usuarios_correo_key",
+          "public",
+          "\"public\".\"usuarios\"",
+          "u",
+          "[\"correo\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.bloqueos_pollera.bloqueos_pollera_polleraId_idx_5c7b9159",
+    "label": "Create index \"bloqueos_pollera_polleraId_idx_5c7b9159\" on \"bloqueos_pollera\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "bloqueos_pollera_polleraId_idx_5c7b9159",
+        "table": "bloqueos_pollera"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"bloqueos_pollera_polleraId_idx_5c7b9159\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bloqueos_pollera_polleraId_idx_5c7b9159\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"bloqueos_pollera_polleraId_idx_5c7b9159\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"bloqueos_pollera_polleraId_idx_5c7b9159\"",
+        "sql": "CREATE INDEX \"bloqueos_pollera_polleraId_idx_5c7b9159\" ON \"public\".\"bloqueos_pollera\" (\"polleraId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"bloqueos_pollera_polleraId_idx_5c7b9159\" exists on \"bloqueos_pollera\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"bloqueos_pollera_polleraId_idx_5c7b9159\"",
+          "i",
+          "I",
+          "\"public\".\"bloqueos_pollera\"",
+          "btree",
+          "[\"polleraId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.consentimientos.consentimientos_correo_idx_cc59cb41",
+    "label": "Create index \"consentimientos_correo_idx_cc59cb41\" on \"consentimientos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "consentimientos_correo_idx_cc59cb41",
+        "table": "consentimientos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"consentimientos_correo_idx_cc59cb41\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"consentimientos_correo_idx_cc59cb41\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"consentimientos_correo_idx_cc59cb41\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"consentimientos_correo_idx_cc59cb41\"",
+        "sql": "CREATE INDEX \"consentimientos_correo_idx_cc59cb41\" ON \"public\".\"consentimientos\" (\"correo\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"consentimientos_correo_idx_cc59cb41\" exists on \"consentimientos\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"consentimientos_correo_idx_cc59cb41\"",
+          "i",
+          "I",
+          "\"public\".\"consentimientos\"",
+          "btree",
+          "[\"correo\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.consentimientos.consentimientos_grupoId_idx_49e0b9e4",
+    "label": "Create index \"consentimientos_grupoId_idx_49e0b9e4\" on \"consentimientos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "consentimientos_grupoId_idx_49e0b9e4",
+        "table": "consentimientos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"consentimientos_grupoId_idx_49e0b9e4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"consentimientos_grupoId_idx_49e0b9e4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"consentimientos_grupoId_idx_49e0b9e4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"consentimientos_grupoId_idx_49e0b9e4\"",
+        "sql": "CREATE INDEX \"consentimientos_grupoId_idx_49e0b9e4\" ON \"public\".\"consentimientos\" (\"grupoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"consentimientos_grupoId_idx_49e0b9e4\" exists on \"consentimientos\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"consentimientos_grupoId_idx_49e0b9e4\"",
+          "i",
+          "I",
+          "\"public\".\"consentimientos\"",
+          "btree",
+          "[\"grupoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.consentimientos.consentimientos_reservaId_idx_178ec2fd",
+    "label": "Create index \"consentimientos_reservaId_idx_178ec2fd\" on \"consentimientos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "consentimientos_reservaId_idx_178ec2fd",
+        "table": "consentimientos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"consentimientos_reservaId_idx_178ec2fd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"consentimientos_reservaId_idx_178ec2fd\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"consentimientos_reservaId_idx_178ec2fd\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"consentimientos_reservaId_idx_178ec2fd\"",
+        "sql": "CREATE INDEX \"consentimientos_reservaId_idx_178ec2fd\" ON \"public\".\"consentimientos\" (\"reservaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"consentimientos_reservaId_idx_178ec2fd\" exists on \"consentimientos\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"consentimientos_reservaId_idx_178ec2fd\"",
+          "i",
+          "I",
+          "\"public\".\"consentimientos\"",
+          "btree",
+          "[\"reservaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.correos_enviados.correos_enviados_reservaId_idx_178ec2fd",
+    "label": "Create index \"correos_enviados_reservaId_idx_178ec2fd\" on \"correos_enviados\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "correos_enviados_reservaId_idx_178ec2fd",
+        "table": "correos_enviados"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"correos_enviados_reservaId_idx_178ec2fd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"correos_enviados_reservaId_idx_178ec2fd\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"correos_enviados_reservaId_idx_178ec2fd\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"correos_enviados_reservaId_idx_178ec2fd\"",
+        "sql": "CREATE INDEX \"correos_enviados_reservaId_idx_178ec2fd\" ON \"public\".\"correos_enviados\" (\"reservaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"correos_enviados_reservaId_idx_178ec2fd\" exists on \"correos_enviados\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"correos_enviados_reservaId_idx_178ec2fd\"",
+          "i",
+          "I",
+          "\"public\".\"correos_enviados\"",
+          "btree",
+          "[\"reservaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.pollera_accesorios.pollera_accesorios_accesorioId_idx_4336517b",
+    "label": "Create index \"pollera_accesorios_accesorioId_idx_4336517b\" on \"pollera_accesorios\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "pollera_accesorios_accesorioId_idx_4336517b",
+        "table": "pollera_accesorios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"pollera_accesorios_accesorioId_idx_4336517b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pollera_accesorios_accesorioId_idx_4336517b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"pollera_accesorios_accesorioId_idx_4336517b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"pollera_accesorios_accesorioId_idx_4336517b\"",
+        "sql": "CREATE INDEX \"pollera_accesorios_accesorioId_idx_4336517b\" ON \"public\".\"pollera_accesorios\" (\"accesorioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"pollera_accesorios_accesorioId_idx_4336517b\" exists on \"pollera_accesorios\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"pollera_accesorios_accesorioId_idx_4336517b\"",
+          "i",
+          "I",
+          "\"public\".\"pollera_accesorios\"",
+          "btree",
+          "[\"accesorioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.pollera_accesorios.pollera_accesorios_polleraId_idx_5c7b9159",
+    "label": "Create index \"pollera_accesorios_polleraId_idx_5c7b9159\" on \"pollera_accesorios\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "pollera_accesorios_polleraId_idx_5c7b9159",
+        "table": "pollera_accesorios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"pollera_accesorios_polleraId_idx_5c7b9159\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"pollera_accesorios_polleraId_idx_5c7b9159\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"pollera_accesorios_polleraId_idx_5c7b9159\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"pollera_accesorios_polleraId_idx_5c7b9159\"",
+        "sql": "CREATE INDEX \"pollera_accesorios_polleraId_idx_5c7b9159\" ON \"public\".\"pollera_accesorios\" (\"polleraId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"pollera_accesorios_polleraId_idx_5c7b9159\" exists on \"pollera_accesorios\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"pollera_accesorios_polleraId_idx_5c7b9159\"",
+          "i",
+          "I",
+          "\"public\".\"pollera_accesorios\"",
+          "btree",
+          "[\"polleraId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.reservas.reservas_polleraId_fechaReserva_idx_99e0956d",
+    "label": "Create index \"reservas_polleraId_fechaReserva_idx_99e0956d\" on \"reservas\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "reservas_polleraId_fechaReserva_idx_99e0956d",
+        "table": "reservas"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"reservas_polleraId_fechaReserva_idx_99e0956d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"reservas_polleraId_fechaReserva_idx_99e0956d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"reservas_polleraId_fechaReserva_idx_99e0956d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"reservas_polleraId_fechaReserva_idx_99e0956d\"",
+        "sql": "CREATE INDEX \"reservas_polleraId_fechaReserva_idx_99e0956d\" ON \"public\".\"reservas\" (\"polleraId\", \"fechaReserva\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"reservas_polleraId_fechaReserva_idx_99e0956d\" exists on \"reservas\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"reservas_polleraId_fechaReserva_idx_99e0956d\"",
+          "i",
+          "I",
+          "\"public\".\"reservas\"",
+          "btree",
+          "[\"polleraId\",\"fechaReserva\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.reservas.reservas_polleraId_idx_5c7b9159",
+    "label": "Create index \"reservas_polleraId_idx_5c7b9159\" on \"reservas\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "reservas_polleraId_idx_5c7b9159",
+        "table": "reservas"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"reservas_polleraId_idx_5c7b9159\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"reservas_polleraId_idx_5c7b9159\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"reservas_polleraId_idx_5c7b9159\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"reservas_polleraId_idx_5c7b9159\"",
+        "sql": "CREATE INDEX \"reservas_polleraId_idx_5c7b9159\" ON \"public\".\"reservas\" (\"polleraId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"reservas_polleraId_idx_5c7b9159\" exists on \"reservas\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"reservas_polleraId_idx_5c7b9159\"",
+          "i",
+          "I",
+          "\"public\".\"reservas\"",
+          "btree",
+          "[\"polleraId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.reservas.reservas_usuarioId_idx_5f01c7d6",
+    "label": "Create index \"reservas_usuarioId_idx_5f01c7d6\" on \"reservas\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "reservas_usuarioId_idx_5f01c7d6",
+        "table": "reservas"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"reservas_usuarioId_idx_5f01c7d6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"reservas_usuarioId_idx_5f01c7d6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"reservas_usuarioId_idx_5f01c7d6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"reservas_usuarioId_idx_5f01c7d6\"",
+        "sql": "CREATE INDEX \"reservas_usuarioId_idx_5f01c7d6\" ON \"public\".\"reservas\" (\"usuarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"reservas_usuarioId_idx_5f01c7d6\" exists on \"reservas\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"reservas_usuarioId_idx_5f01c7d6\"",
+          "i",
+          "I",
+          "\"public\".\"reservas\"",
+          "btree",
+          "[\"usuarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.bloqueos_pollera.bloqueos_pollera_polleraId_fkey",
+    "label": "Add foreign key \"bloqueos_pollera_polleraId_fkey\" on \"bloqueos_pollera\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "bloqueos_pollera_polleraId_fkey",
+        "table": "bloqueos_pollera"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"bloqueos_pollera_polleraId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bloqueos_pollera_polleraId_fkey",
+          "public",
+          "\"public\".\"bloqueos_pollera\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"bloqueos_pollera_polleraId_fkey\" on \"bloqueos_pollera\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"bloqueos_pollera_polleraId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"bloqueos_pollera\"\nADD CONSTRAINT \"bloqueos_pollera_polleraId_fkey\"\nFOREIGN KEY (\"polleraId\")\nREFERENCES \"public\".\"polleras\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"bloqueos_pollera_polleraId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "bloqueos_pollera_polleraId_fkey",
+          "public",
+          "\"public\".\"bloqueos_pollera\"",
+          "f",
+          "[\"polleraId\"]",
+          "\"public\".\"polleras\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.bloqueos_pollera.bloqueos_pollera_reservaId_fkey",
+    "label": "Add foreign key \"bloqueos_pollera_reservaId_fkey\" on \"bloqueos_pollera\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "bloqueos_pollera_reservaId_fkey",
+        "table": "bloqueos_pollera"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"bloqueos_pollera_reservaId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bloqueos_pollera_reservaId_fkey",
+          "public",
+          "\"public\".\"bloqueos_pollera\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"bloqueos_pollera_reservaId_fkey\" on \"bloqueos_pollera\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"bloqueos_pollera_reservaId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"bloqueos_pollera\"\nADD CONSTRAINT \"bloqueos_pollera_reservaId_fkey\"\nFOREIGN KEY (\"reservaId\")\nREFERENCES \"public\".\"reservas\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"bloqueos_pollera_reservaId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "bloqueos_pollera_reservaId_fkey",
+          "public",
+          "\"public\".\"bloqueos_pollera\"",
+          "f",
+          "[\"reservaId\"]",
+          "\"public\".\"reservas\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.correos_enviados.correos_enviados_reservaId_fkey",
+    "label": "Add foreign key \"correos_enviados_reservaId_fkey\" on \"correos_enviados\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "correos_enviados_reservaId_fkey",
+        "table": "correos_enviados"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"correos_enviados_reservaId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "correos_enviados_reservaId_fkey",
+          "public",
+          "\"public\".\"correos_enviados\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"correos_enviados_reservaId_fkey\" on \"correos_enviados\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"correos_enviados_reservaId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"correos_enviados\"\nADD CONSTRAINT \"correos_enviados_reservaId_fkey\"\nFOREIGN KEY (\"reservaId\")\nREFERENCES \"public\".\"reservas\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"correos_enviados_reservaId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "correos_enviados_reservaId_fkey",
+          "public",
+          "\"public\".\"correos_enviados\"",
+          "f",
+          "[\"reservaId\"]",
+          "\"public\".\"reservas\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.pollera_accesorios.pollera_accesorios_polleraId_fkey",
+    "label": "Add foreign key \"pollera_accesorios_polleraId_fkey\" on \"pollera_accesorios\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "pollera_accesorios_polleraId_fkey",
+        "table": "pollera_accesorios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"pollera_accesorios_polleraId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pollera_accesorios_polleraId_fkey",
+          "public",
+          "\"public\".\"pollera_accesorios\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"pollera_accesorios_polleraId_fkey\" on \"pollera_accesorios\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"pollera_accesorios_polleraId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"pollera_accesorios\"\nADD CONSTRAINT \"pollera_accesorios_polleraId_fkey\"\nFOREIGN KEY (\"polleraId\")\nREFERENCES \"public\".\"polleras\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"pollera_accesorios_polleraId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "pollera_accesorios_polleraId_fkey",
+          "public",
+          "\"public\".\"pollera_accesorios\"",
+          "f",
+          "[\"polleraId\"]",
+          "\"public\".\"polleras\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.pollera_accesorios.pollera_accesorios_accesorioId_fkey",
+    "label": "Add foreign key \"pollera_accesorios_accesorioId_fkey\" on \"pollera_accesorios\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "pollera_accesorios_accesorioId_fkey",
+        "table": "pollera_accesorios"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"pollera_accesorios_accesorioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "pollera_accesorios_accesorioId_fkey",
+          "public",
+          "\"public\".\"pollera_accesorios\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"pollera_accesorios_accesorioId_fkey\" on \"pollera_accesorios\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"pollera_accesorios_accesorioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"pollera_accesorios\"\nADD CONSTRAINT \"pollera_accesorios_accesorioId_fkey\"\nFOREIGN KEY (\"accesorioId\")\nREFERENCES \"public\".\"accesorios\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"pollera_accesorios_accesorioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "pollera_accesorios_accesorioId_fkey",
+          "public",
+          "\"public\".\"pollera_accesorios\"",
+          "f",
+          "[\"accesorioId\"]",
+          "\"public\".\"accesorios\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.reservas.reservas_polleraId_fkey",
+    "label": "Add foreign key \"reservas_polleraId_fkey\" on \"reservas\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "reservas_polleraId_fkey",
+        "table": "reservas"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"reservas_polleraId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "reservas_polleraId_fkey",
+          "public",
+          "\"public\".\"reservas\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"reservas_polleraId_fkey\" on \"reservas\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"reservas_polleraId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"reservas\"\nADD CONSTRAINT \"reservas_polleraId_fkey\"\nFOREIGN KEY (\"polleraId\")\nREFERENCES \"public\".\"polleras\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"reservas_polleraId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "reservas_polleraId_fkey",
+          "public",
+          "\"public\".\"reservas\"",
+          "f",
+          "[\"polleraId\"]",
+          "\"public\".\"polleras\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.reservas.reservas_usuarioId_fkey",
+    "label": "Add foreign key \"reservas_usuarioId_fkey\" on \"reservas\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "reservas_usuarioId_fkey",
+        "table": "reservas"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"reservas_usuarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "reservas_usuarioId_fkey",
+          "public",
+          "\"public\".\"reservas\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"reservas_usuarioId_fkey\" on \"reservas\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"reservas_usuarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"reservas\"\nADD CONSTRAINT \"reservas_usuarioId_fkey\"\nFOREIGN KEY (\"usuarioId\")\nREFERENCES \"public\".\"usuarios\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"reservas_usuarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "reservas_usuarioId_fkey",
+          "public",
+          "\"public\".\"reservas\"",
+          "f",
+          "[\"usuarioId\"]",
+          "\"public\".\"usuarios\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

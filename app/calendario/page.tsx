@@ -124,7 +124,7 @@ export default async function CalendarioPage({
 
   return (
     <main className="lienzo mx-auto max-w-6xl px-6 py-12">
-      <BotonVolver href="/equipo" destino="el área del equipo" className="mb-4" />
+      <BotonVolver href="/equipo" destino="Área del equipo" className="mb-4" />
       <nav className="flex flex-wrap gap-3 text-sm font-semibold text-vino">
         <Link href="/equipo" className="hover:underline">
           Panel

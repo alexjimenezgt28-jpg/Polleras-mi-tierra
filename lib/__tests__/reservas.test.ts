@@ -28,6 +28,7 @@ import {
   actualizarSolicitud,
   cancelarReserva,
   confirmarDeposito,
+  confirmarReservaPorCorreo,
   crearReserva,
   crearReservaManual,
   listarReservas,
@@ -39,7 +40,7 @@ import {
 } from "@/lib/reservas";
 import { polleras } from "@/lib/catalogo";
 import { hoyPanama, sumarDias } from "@/lib/fechas";
-import { reservasEnMemoria } from "@/lib/memoria";
+import { notificacionesEnMemoria, reservasEnMemoria } from "@/lib/memoria";
 
 const pollera = polleras[0];
 const fechaValida = () => sumarDias(hoyPanama(), 5);
@@ -57,6 +58,7 @@ function datos(overrides: Partial<DatosReserva> = {}): DatosReserva {
 
 beforeEach(() => {
   reservasEnMemoria.length = 0;
+  notificacionesEnMemoria.length = 0;
 });
 
 describe("crearReserva", () => {
@@ -165,6 +167,66 @@ describe("confirmarDeposito", () => {
 
   it("rechaza una solicitud inexistente", async () => {
     expect((await confirmarDeposito("no-existe", "YAPPY", 40)).ok).toBe(false);
+  });
+});
+
+describe("confirmarReservaPorCorreo", () => {
+  it("confirma la reserva, aparta la fecha y crea la notificación", async () => {
+    const reserva = await crearReserva(datos({ clienteCorreo: "ana@correo.com" }));
+
+    const resultado = await confirmarReservaPorCorreo(reserva.id);
+    const guardada = await obtenerReserva(reserva.id);
+
+    expect(resultado.ok).toBe(true);
+    expect(guardada?.estado).toBe("CONFIRMADA");
+    expect(guardada?.confirmacionCorreoEn).not.toBeNull();
+    expect(guardada?.confirmadaEn).toBeNull();
+    expect(notificacionesEnMemoria).toHaveLength(1);
+    expect(notificacionesEnMemoria[0].correo).toBe("ana@correo.com");
+    expect(notificacionesEnMemoria[0].polleraNombre).toBe(pollera.nombre);
+  });
+
+  it("no duplica la notificación si se toca dos veces el enlace", async () => {
+    const reserva = await crearReserva(datos());
+
+    await confirmarReservaPorCorreo(reserva.id);
+    const segundo = await confirmarReservaPorCorreo(reserva.id);
+
+    expect(segundo.ok).toBe(true);
+    expect(segundo.yaConfirmada).toBe(true);
+    expect(notificacionesEnMemoria).toHaveLength(1);
+  });
+
+  it("permite registrar el depósito después de confirmar por correo", async () => {
+    const reserva = await crearReserva(datos());
+    await confirmarReservaPorCorreo(reserva.id);
+
+    const deposito = await confirmarDeposito(reserva.id, "YAPPY", 40);
+    const guardada = await obtenerReserva(reserva.id);
+
+    expect(deposito.ok).toBe(true);
+    expect(guardada?.estado).toBe("CONFIRMADA");
+    expect(guardada?.monto).toBe(40);
+    expect(guardada?.confirmadaEn).not.toBeNull();
+  });
+
+  it("rechaza la confirmación si otra reserva ya ocupa la fecha", async () => {
+    const fecha = fechaValida();
+    const primera = await crearReserva(datos({ fecha }));
+    const segunda = await crearReserva(datos({ fecha, clienteNombre: "Bea" }));
+
+    await confirmarReservaPorCorreo(primera.id);
+    const resultado = await confirmarReservaPorCorreo(segunda.id);
+
+    expect(resultado.ok).toBe(false);
+    expect((await obtenerReserva(segunda.id))?.estado).toBe("PENDIENTE");
+  });
+
+  it("rechaza una reserva cerrada", async () => {
+    const reserva = await crearReserva(datos());
+    await cancelarReserva(reserva.id);
+
+    expect((await confirmarReservaPorCorreo(reserva.id)).ok).toBe(false);
   });
 });
 

@@ -14,7 +14,7 @@ export default function RedesSocialesPage() {
       <CabeceraModulo
         titulo="Redes sociales"
         descripcion="Las polleras también se cuentan en Instagram. Síguenos o escríbenos por WhatsApp para hablar de tu fecha."
-        volver={{ href: "/", destino: "la página de inicio" }}
+        volver={{ href: "/", destino: "Inicio" }}
       />
       <RedesSociales />
     </PaginaModulo>

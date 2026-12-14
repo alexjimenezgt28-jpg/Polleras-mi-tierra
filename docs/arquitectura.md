@@ -2,7 +2,9 @@
 
 ## Arquitectura de alto nivel (original)
 
-Versión de arranque: una sola aplicación Next.js que mostraba el catálogo y guardaba las solicitudes, con base de datos y correo como pasos posteriores.
+Versión de arranque: una sola aplicación Next.js que mostraba el catálogo y guardaba las solicitudes, con base de datos y correo como pasos posteriores. La imagen siguiente es el diagrama de alto nivel enviado al profesor al inicio del semestre; el diagrama Mermaid que aparece después es su representación editable.
+
+![Diagrama de arquitectura de alto nivel original](./arquitectura-alto-nivel-original.png)
 
 ```mermaid
 flowchart LR
@@ -100,7 +102,7 @@ flowchart LR
 
 ## Nota sobre la versión original
 
-Si la arquitectura enviada al profesor al inicio del semestre tenía otro detalle, reemplaza el primer diagrama por esa versión y deja el segundo como arquitectura final. La diferencia principal es que la versión final agrega acciones de servidor, integración de correo, control de acceso del equipo y modo ejemplo.
+La imagen `arquitectura-alto-nivel-original.png` corresponde al diagrama enviado al profesor al inicio del semestre y se conserva sin retoques como evidencia del punto de partida. El diagrama Mermaid de arriba la representa de forma editable. La diferencia principal con la versión final es que esta agrega acciones de servidor, integración de correo, control de acceso del equipo, notificaciones, consentimiento y modo ejemplo.
 
 ## Modelo de datos (ER)
 

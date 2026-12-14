@@ -1,6 +1,7 @@
 "use client";
 
 import Badge from "@/components/Badge";
+import BotonFavorito from "@/components/BotonFavorito";
 import FotoPollera from "@/components/FotoPollera";
 import { estadoReserva, estaEnUso } from "@/lib/disponibilidad";
 import type { Pollera } from "@/lib/catalogo";
@@ -50,14 +51,18 @@ export default function TarjetaPolleraCarrusel({
 
   return (
     <article
-      className={`group flex h-full flex-col overflow-hidden border border-vino/15 bg-white/55 transition duration-300 hover:-translate-y-1 hover:border-vino/30 hover:bg-white ${className}`}
+      className={`group flex h-full flex-col overflow-hidden border border-vino/15 bg-white/55 transition duration-500 ease-out hover:-translate-y-2 hover:border-vino/30 hover:bg-white hover:shadow-[0_26px_55px_-32px_oklch(0.31_0.115_15_/_0.45)] ${className}`}
     >
-      <div className="relative aspect-[4/5] overflow-hidden bg-arena">
+      <div
+        className={`relative aspect-[4/5] overflow-hidden bg-arena ${onVerFicha ? "cursor-pointer" : ""}`}
+        onClick={() => onVerFicha?.(pollera)}
+        title={onVerFicha ? `Ver ficha de ${pollera.nombre}` : undefined}
+      >
         <FotoPollera
           src={pollera.imagenUrl}
           alt={`Foto de ${pollera.nombre}`}
           sizes="(min-width: 1024px) 18rem, (min-width: 640px) 19rem, 78vw"
-          className="object-cover transition duration-700 group-hover:scale-110 motion-reduce:transition-none"
+          className="object-cover transition duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
         />
         <div className="absolute inset-0 z-[1] bg-gradient-to-t from-vino/80 via-vino/5 to-transparent" />
         <div className="absolute inset-0 z-[5] bg-black/30 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none" />
@@ -68,11 +73,30 @@ export default function TarjetaPolleraCarrusel({
           </Badge>
         ) : null}
 
+        <div
+          className="absolute bottom-3 right-3 z-20"
+          onClick={(evento) => evento.stopPropagation()}
+        >
+          <BotonFavorito
+            flotante
+            favorito={{
+              tipo: "alquiler",
+              id: pollera.id,
+              nombre: pollera.nombre,
+              imagenUrl: pollera.imagenUrl,
+              precio: pollera.precioSola,
+              talla: pollera.talla,
+              color: pollera.color,
+              href: "/alquiler",
+            }}
+          />
+        </div>
+
         <div className="absolute inset-x-0 bottom-0 z-10 p-4 text-crema">
           <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-oro">
             {pollera.estilo} · {pollera.tecnica}
           </p>
-          <h3 className="mt-1 font-display text-xl font-semibold leading-tight">
+          <h3 className="mt-1 font-display text-xl font-semibold leading-tight transition-transform duration-500 ease-out group-hover:translate-x-1">
             {pollera.nombre}
           </h3>
         </div>

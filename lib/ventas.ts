@@ -1,4 +1,4 @@
-import type { ArticuloCatalogo } from "@/lib/catalogo";
+﻿import type { ArticuloCatalogo } from "@/lib/catalogo";
 
 export const CATEGORIAS_VENTA = [
   "Camisa",
@@ -16,6 +16,9 @@ export type PrendaVenta = ArticuloCatalogo & {
   descripcion: string;
   precio: number;
   imagenUrl: string | null;
+  // Estado opcional para marcar piezas ya vendidas (prototipo/local).
+  estado?: "DISPONIBLE" | "VENDIDA";
+  vendida?: boolean;
 };
 
 export const prendasVenta: PrendaVenta[] = [

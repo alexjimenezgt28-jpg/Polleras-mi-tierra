@@ -52,7 +52,7 @@ export default async function CatalogoPage({
   return (
     <PaginaModulo origen={origen}>
       <section className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 lg:pt-10">
-        <BotonVolver href="/" destino="la página de inicio" className="mb-7" />
+        <BotonVolver href="/" destino="Inicio" className="mb-7" />
         <CatalogoHub
           totalPolleras={polleras.length}
           totalPrendas={prendasVenta.length}
