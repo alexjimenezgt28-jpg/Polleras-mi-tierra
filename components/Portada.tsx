@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import FotoPollera from "@/components/FotoPollera";
 import type { Pollera } from "@/lib/catalogo";
 
@@ -22,6 +23,17 @@ const fotoPortada: Slide = {
 export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
   const [indice, setIndice] = useState(0);
   const [pausado, setPausado] = useState(false);
+
+  // Parallax suave del hero: la imagen se desplaza un poco más lento que el
+  // scroll para dar profundidad. Se desactiva si la persona prefiere menos
+  // movimiento, y el desplazamiento es corto para no marear.
+  const seccionRef = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: seccionRef,
+    offset: ["start start", "end start"],
+  });
+  const yParallax = useTransform(scrollYProgress, [0, 1], [0, 70]);
   const slides: Slide[] = [
     fotoPortada,
     ...destacadas.map((pollera) => ({
@@ -49,7 +61,7 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
   const imagen = activa?.imagenUrl ?? "/polleras/gala-roja.png";
 
   return (
-    <section className="lienzo relative overflow-hidden border-b border-vino/10">
+    <section ref={seccionRef} className="lienzo relative overflow-hidden border-b border-vino/10">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:pb-24 lg:pt-20">
         <div className="relative z-10">
           <h1 className="titulo-grande entrada entrada-retraso-1 text-vino">
@@ -60,7 +72,7 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
             </span>
           </h1>
           <div className="entrada entrada-retraso-2 mt-8 flex flex-wrap gap-3">
-            <Link href="/alquiler" className="boton-lleno boton-pollera">
+            <Link href="/catalogo" className="boton-lleno boton-pollera">
               Ver polleras disponibles
             </Link>
             <Link href="/preguntas#como-funciona" className="boton-contorno">
@@ -106,6 +118,10 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
               onFocusCapture={() => setPausado(true)}
               onBlurCapture={() => setPausado(false)}
             >
+              <motion.div
+                className="absolute inset-0 scale-[1.18]"
+                style={reduce ? undefined : { y: yParallax }}
+              >
               {totalSlides > 0 ? (
                 slides.map((slide, posicion) => (
                   <div
@@ -133,6 +149,7 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
                   className="object-cover"
                 />
               )}
+              </motion.div>
 
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-vino/70 via-vino/5 to-transparent" />
 

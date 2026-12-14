@@ -20,6 +20,10 @@
       "model": "CorreoEnvio",
       "namespace": "public"
     },
+    "notificaciones": {
+      "model": "Notificacion",
+      "namespace": "public"
+    },
     "pollera_accesorios": {
       "model": "PolleraAccesorio",
       "namespace": "public"
@@ -552,6 +556,130 @@
               "table": "correos_enviados"
             }
           },
+          "Notificacion": {
+            "fields": {
+              "clienteNombre": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "correo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "creadaEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "fechaReserva": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "leida": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "mensaje": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "origen": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "polleraNombre": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reservaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "clienteNombre": {
+                  "column": "clienteNombre"
+                },
+                "correo": {
+                  "column": "correo"
+                },
+                "creadaEn": {
+                  "column": "creadaEn"
+                },
+                "fechaReserva": {
+                  "column": "fechaReserva"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "leida": {
+                  "column": "leida"
+                },
+                "mensaje": {
+                  "column": "mensaje"
+                },
+                "origen": {
+                  "column": "origen"
+                },
+                "polleraNombre": {
+                  "column": "polleraNombre"
+                },
+                "reservaId": {
+                  "column": "reservaId"
+                },
+                "tipo": {
+                  "column": "tipo"
+                }
+              },
+              "namespaceId": "public",
+              "table": "notificaciones"
+            }
+          },
           "Pollera": {
             "fields": {
               "activa": {
@@ -857,6 +985,16 @@
                   "kind": "scalar"
                 }
               },
+              "confirmacionCorreoEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "correoEnviadoEn": {
                 "nullable": true,
                 "type": {
@@ -1082,6 +1220,9 @@
                 },
                 "clienteTelefono": {
                   "column": "clienteTelefono"
+                },
+                "confirmacionCorreoEn": {
+                  "column": "confirmacionCorreoEn"
                 },
                 "correoEnviadoEn": {
                   "column": "correoEnviadoEn"
@@ -1601,6 +1742,105 @@
               },
               "uniques": []
             },
+            "notificaciones": {
+              "columns": {
+                "clienteNombre": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "correo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "creadaEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "fechaReserva": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "leida": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "mensaje": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "origen": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "correo"
+                  },
+                  "nullable": false
+                },
+                "polleraNombre": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "reservaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "CONFIRMACION"
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "creadaEn"
+                  ],
+                  "name": "notificaciones_creadaEn_idx_34344b7f",
+                  "prefix": "notificaciones_creadaEn_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "reservaId"
+                  ],
+                  "name": "notificaciones_reservaId_idx_178ec2fd",
+                  "prefix": "notificaciones_reservaId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "pollera_accesorios": {
               "columns": {
                 "accesorioId": {
@@ -1837,6 +2077,14 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "confirmacionCorreoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 },
                 "correoEnviadoEn": {
                   "codecId": "pg/timestamptz-date@1",
@@ -2160,10 +2408,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4402acfc32dde88455a1b7067fc55dfd09815fccf419ba6fe4ad398c5152781c"
+    "storageHash": "5f21a0dcec3e8679a3b03800626e2ee100c48d6b6cf843b0cc3005cb691b23d2"
   },
   "execution": {
-    "executionHash": "1ae3399324c30a5c4ae82b4c0d941441da25d1ecd0705fd2542562d02df99110",
+    "executionHash": "577ee2d4ac99b6d352e7f7f378a5ec94bc1fadcd455f293452aef79888e5957e",
     "mutations": {
       "defaults": [
         {
@@ -2248,6 +2496,31 @@
           },
           "ref": {
             "entry": "correos_enviados",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "notificaciones",
+            "field": "creadaEn",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "notificaciones",
             "field": "id",
             "namespace": "public"
           }

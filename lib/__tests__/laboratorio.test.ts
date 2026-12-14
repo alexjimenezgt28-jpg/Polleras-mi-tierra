@@ -48,6 +48,7 @@ function reserva(extra: Partial<Reserva> = {}): Reserva {
     metodoPago: null,
     monto: null,
     confirmadaEn: null,
+    confirmacionCorreoEn: null,
     fechaPrueba: null,
     horaPrueba: null,
     fechaEntrega: null,

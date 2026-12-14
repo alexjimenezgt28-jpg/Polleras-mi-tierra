@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Reveal } from "@/components/Reveal";
 
 export default function LlamadoAccion() {
   return (
@@ -16,7 +17,7 @@ export default function LlamadoAccion() {
           <div className="absolute inset-0 bg-gradient-to-r from-vino via-vino/50 to-transparent" />
         </div>
 
-        <div className="relative z-10 max-w-2xl">
+        <Reveal className="relative z-10 max-w-2xl">
           <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-oro">
             Tu fecha, tu pollera
           </p>
@@ -30,7 +31,7 @@ export default function LlamadoAccion() {
             reserva cuando se confirma el depósito.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/alquiler" className="boton-lleno boton-pollera">
+            <Link href="/catalogo" className="boton-lleno boton-pollera">
               Ver polleras disponibles
             </Link>
             <Link
@@ -40,7 +41,7 @@ export default function LlamadoAccion() {
               Resolver dudas
             </Link>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

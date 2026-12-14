@@ -10,7 +10,7 @@ export default function PaginaLegal({ documento }: { documento: DocumentoLegal }
       <CabeceraModulo
         titulo={documento.titulo}
         descripcion={documento.resumen}
-        volver={{ href: "/", destino: "la página de inicio" }}
+        volver={{ href: "/", destino: "Inicio" }}
       />
 
       <section className="mx-auto max-w-3xl px-4 pb-20 sm:px-6">

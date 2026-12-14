@@ -1,20 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import Badge, { type TonoBadge } from "@/components/Badge";
+import BotonFavorito from "@/components/BotonFavorito";
 import CarruselHorizontal from "@/components/CarruselHorizontal";
-import FichaArticulo from "@/components/FichaArticulo";
 import FiltrosCatalogo from "@/components/FiltrosCatalogo";
 import FotoPollera from "@/components/FotoPollera";
+import ModalFicha from "@/components/ModalFicha";
 import PanelSolicitud from "@/components/PanelSolicitud";
 import SeccionCarrusel from "@/components/SeccionCarrusel";
-import SimilaresPollera from "@/components/SimilaresPollera";
 import TarjetaPolleraCarrusel from "@/components/TarjetaPolleraCarrusel";
 import type { FacetasCatalogo } from "@/lib/catalogo-filtros";
 import {
   esPolleraDeGala,
   recomendadasDe,
-  similaresDe,
   type Pollera,
 } from "@/lib/catalogo";
 import { estadoReserva, estaEnUso } from "@/lib/disponibilidad";
@@ -40,6 +40,20 @@ function fechaBonita(fecha: string) {
   return formatoFecha.format(new Date(`${fecha}T12:00:00`));
 }
 
+// El carrito guarda solo lo necesario para reconstruir la tarjeta en Mis polleras.
+function favoritoDe(pollera: Pollera) {
+  return {
+    tipo: "alquiler" as const,
+    id: pollera.id,
+    nombre: pollera.nombre,
+    imagenUrl: pollera.imagenUrl,
+    precio: pollera.precioSola,
+    talla: pollera.talla,
+    color: pollera.color,
+    href: "/alquiler",
+  };
+}
+
 export default function Catalogo({
   polleras,
   origen,
@@ -56,11 +70,11 @@ export default function Catalogo({
   const [fecha, setFecha] = useState("");
   const [fechaBorrador, setFechaBorrador] = useState("");
   const [selectorFechaAbierto, setSelectorFechaAbierto] = useState(false);
-  const [catalogoAbierto, setCatalogoAbierto] = useState(
-    () => tieneFiltros(filtros, "alquiler") || filtros.orden !== "destacados",
-  );
+  // El catálogo arranca abierto para que las fichas y reseñas estén visibles
+  // sin pasos extra; si la clienta llega con filtros, también debe verlo abierto.
+  const [catalogoAbierto, setCatalogoAbierto] = useState(true);
   const [seleccionada, setSeleccionada] = useState<Pollera | null>(null);
-  const [fichaAbierta, setFichaAbierta] = useState<string | null>(null);
+  const [fichaPollera, setFichaPollera] = useState<Pollera | null>(null);
 
   // El servidor ya entrega la colección filtrada y ordenada según la URL.
   const visibles = polleras;
@@ -78,21 +92,49 @@ export default function Catalogo({
   };
 
   const abrirFichaDe = (pollera: Pollera) => {
-    // La pieza viene de la selección visible; solo abrimos su ficha y nos
-    // desplazamos para que el cambio de foco sea evidente.
-    setFichaAbierta(pollera.id);
+    // La ficha se abre en un modal que tapa el resto del catálogo: la clienta
+    // ve únicamente esta pieza, sin distracciones alrededor.
+    setFichaPollera(pollera);
+  };
 
-    window.setTimeout(() => {
-      const destino = document.getElementById(`pollera-${pollera.id}`);
-      const movimientoReducido = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
+  // Acción del modal de alquiler. Reutiliza las mismas reglas de disponibilidad
+  // que la tarjeta para que el botón nunca contradiga el estado mostrado.
+  const accionFichaAlquiler = (pollera: Pollera) => {
+    const estado = estadoReserva(pollera, fecha, fechaMinima);
+    const ocupada = estado === "ocupada";
+    const puedeSolicitar = estado === "libre";
+    const texto =
+      estado === "muy-pronto"
+        ? "Mínimo 3 días de anticipación"
+        : ocupada
+          ? "Ya apartada esta fecha"
+          : estado === "sin-fecha"
+            ? "Elegir fecha"
+            : "Solicitar esta fecha";
 
-      destino?.scrollIntoView({
-        behavior: movimientoReducido ? "auto" : "smooth",
-        block: "center",
-      });
-    }, 80);
+    return (
+      <button
+        type="button"
+        disabled={estado === "muy-pronto" || ocupada}
+        onClick={() => {
+          if (fecha === "") {
+            setFichaPollera(null);
+            abrirSelectorFecha();
+            return;
+          }
+
+          if (puedeSolicitar) {
+            setFichaPollera(null);
+            setSeleccionada(pollera);
+          }
+        }}
+        className={`boton-lleno w-full disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500 disabled:shadow-none ${
+          puedeSolicitar ? "boton-foto boton-foto-gala" : ""
+        }`}
+      >
+        {texto}
+      </button>
+    );
   };
 
   const solicitarPollera = (pollera: Pollera) => {
@@ -247,7 +289,7 @@ export default function Catalogo({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {visibles.map((pollera) => {
+              {visibles.map((pollera, idx) => {
                 const estado = estadoReserva(pollera, fecha, fechaMinima);
                 const ocupada = estado === "ocupada";
                 const enUso = estaEnUso(pollera);
@@ -269,21 +311,26 @@ export default function Catalogo({
                       : ocupada
                         ? "vino"
                         : "exito";
-                const similares =
-                  fichaAbierta === pollera.id ? similaresDe(pollera, polleras) : [];
-
                 return (
-                  <article
+                  <motion.article
                     key={pollera.id}
                     id={`pollera-${pollera.id}`}
-                    className="group flex flex-col scroll-mt-28 border border-vino/15 bg-white/55 transition duration-300 hover:-translate-y-1 hover:border-vino/30 hover:bg-white"
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.4, ease: "easeOut", delay: Math.min(idx * 0.05, 0.3) }}
+                    className="group flex flex-col scroll-mt-28 border border-vino/15 bg-white/55 transition duration-500 ease-out hover:-translate-y-2 hover:border-vino/30 hover:bg-white hover:shadow-[0_28px_60px_-32px_oklch(0.31_0.115_15_/_0.45)]"
                   >
-                    <div className="relative aspect-[4/5] overflow-hidden bg-arena">
+                    <div
+                      className="relative aspect-[4/5] cursor-pointer overflow-hidden bg-arena"
+                      onClick={() => setFichaPollera(pollera)}
+                      title={`Ver ficha de ${pollera.nombre}`}
+                    >
                       <FotoPollera
                         src={pollera.imagenUrl}
                         alt={`Foto de ${pollera.nombre}`}
                         sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
-                        className="object-cover transition duration-700 group-hover:scale-110 motion-reduce:transition-none"
+                        className="object-cover transition duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
                       />
                       <div className="absolute inset-0 z-[1] bg-gradient-to-t from-vino/75 via-vino/5 to-transparent" />
                       <div className="absolute inset-0 z-[5] bg-black/30 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none" />
@@ -302,11 +349,18 @@ export default function Catalogo({
                         {estadoTexto}
                       </Badge>
 
+                      <div
+                        className="absolute bottom-3 right-3 z-20"
+                        onClick={(evento) => evento.stopPropagation()}
+                      >
+                        <BotonFavorito favorito={favoritoDe(pollera)} flotante />
+                      </div>
+
                       <div className="absolute inset-x-0 bottom-0 z-10 p-5 text-crema">
                         <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-oro">
                           {pollera.estilo} · {pollera.tecnica}
                         </p>
-                        <h2 className="mt-1 font-display text-2xl font-semibold leading-tight">
+                        <h2 className="mt-1 font-display text-2xl font-semibold leading-tight transition-transform duration-500 ease-out group-hover:translate-x-1">
                           {pollera.nombre}
                         </h2>
                       </div>
@@ -344,33 +398,11 @@ export default function Catalogo({
 
                       <button
                         type="button"
-                        onClick={() =>
-                          setFichaAbierta(fichaAbierta === pollera.id ? null : pollera.id)
-                        }
+                        onClick={() => setFichaPollera(pollera)}
                         className="mt-4 self-start border-b border-vino/30 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-vino transition hover:border-rosa hover:text-rosa"
                       >
-                        {fichaAbierta === pollera.id ? "Ocultar ficha" : "Ver ficha completa"}
+                        Ver ficha completa
                       </button>
-
-                      {fichaAbierta === pollera.id ? (
-                        <FichaArticulo
-                          articulo={pollera}
-                          tipo="alquiler"
-                          extras={
-                            similares.length > 0 ? (
-                              <SimilaresPollera
-                                actual={pollera}
-                                similares={similares}
-                                fecha={fecha}
-                                fechaMinima={fechaMinima}
-                                onSolicitar={solicitarPollera}
-                                onElegirFecha={abrirSelectorFecha}
-                                onVerFicha={abrirFichaDe}
-                              />
-                            ) : null
-                          }
-                        />
-                      ) : null}
 
                       <button
                         type="button"
@@ -402,7 +434,7 @@ export default function Catalogo({
                         Se aparta solo con depósito
                       </p>
                     </div>
-                  </article>
+                  </motion.article>
                 );
               })}
             </div>
@@ -523,6 +555,32 @@ export default function Catalogo({
           </div>
         </div>
       )}
+
+      <AnimatePresence>
+        {fichaPollera ? (
+          <ModalFicha
+            articulo={fichaPollera}
+            tipo="alquiler"
+            etiqueta="Alquiler"
+            precio={
+              <>
+                <p className="font-display text-3xl font-semibold text-vino">
+                  {formatoPrecio.format(fichaPollera.precioSola)}
+                  <span className="ml-1 font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-humo">
+                    sola
+                  </span>
+                </p>
+                <p className="mt-1 text-xs font-semibold text-humo">
+                  {formatoPrecio.format(fichaPollera.precioCombo)} con prendas y tembleques
+                </p>
+              </>
+            }
+            accion={accionFichaAlquiler(fichaPollera)}
+            nota="Se aparta solo con depósito"
+            onCerrar={() => setFichaPollera(null)}
+          />
+        ) : null}
+      </AnimatePresence>
 
       {seleccionada ? (
         <PanelSolicitud

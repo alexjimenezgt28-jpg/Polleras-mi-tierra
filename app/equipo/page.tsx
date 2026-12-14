@@ -17,19 +17,28 @@ import {
 import { accesoValido, codigoEquipo } from "@/lib/acceso";
 import { obtenerPolleras } from "@/lib/catalogo-db";
 import { fechaMinimaReserva } from "@/lib/fechas";
+import { listarNotificaciones } from "@/lib/notificaciones";
 import { listarReservas, type EstadoReserva } from "@/lib/reservas";
 import PanelClientes from "./panel-clientes";
+import PanelNotificaciones from "./panel-notificaciones";
 import PanelRecordatorios from "./panel-recordatorios";
 import PanelReportes from "./panel-reportes";
 import { etiquetaEstado, fechaBonita, formatoPrecio } from "./formato";
 
 export const instant = false;
 
-const tabsEquipo = ["reservas", "recordatorios", "clientas", "reportes"] as const;
+const tabsEquipo = [
+  "reservas",
+  "notificaciones",
+  "recordatorios",
+  "clientas",
+  "reportes",
+] as const;
 type TabEquipo = (typeof tabsEquipo)[number];
 
 const etiquetasTabs: Record<TabEquipo, string> = {
   reservas: "Reservas",
+  notificaciones: "Notificaciones",
   recordatorios: "Recordatorios",
   clientas: "Clientas",
   reportes: "Reportes",
@@ -85,12 +94,16 @@ export default async function Equipo({
   const hayCodigo = codigoEquipo() !== "";
   const almacen = await cookies();
   const autorizado = accesoValido(almacen.get("equipo_acceso")?.value);
+  // La lista inicial evita que la pestaña se muestre vacía mientras llega el
+  // primer sondeo del panel en vivo.
+  const notificacionesIniciales =
+    autorizado && tab === "notificaciones" ? await listarNotificaciones(30) : null;
 
   return (
     <div className="equipo lienzo min-h-screen text-tinta">
       <header className="border-b border-vino/10 bg-white/85 backdrop-blur-md">
         <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-          <BotonVolver href="/" destino="la página de inicio" className="mb-4" />
+          <BotonVolver href="/" destino="Inicio" className="mb-4" />
           <p className="text-sm font-semibold uppercase tracking-widest text-vino">
             Uso interno
           </p>
@@ -184,6 +197,12 @@ export default async function Equipo({
             </div>
 
             {tab === "reservas" && <PanelReservas filtro={q ?? ""} estado={estado} tab={tab} />}
+            {tab === "notificaciones" && (
+              <PanelNotificaciones
+                inicial={notificacionesIniciales?.notificaciones ?? []}
+                origenInicial={notificacionesIniciales?.origen ?? "ejemplo"}
+              />
+            )}
             {tab === "recordatorios" && <PanelRecordatorios />}
             {tab === "clientas" && <PanelClientes />}
             {tab === "reportes" && <PanelReportes />}
@@ -394,6 +413,10 @@ async function PanelReservas({
               ? pollera.precioSola
               : pollera.precioCombo
             : 0;
+          // Confirmada por correo pero sin depósito: la fecha ya está apartada,
+          // así que el equipo todavía debe registrar el cobro.
+          const confirmadaSinDeposito =
+            reserva.estado === "CONFIRMADA" && reserva.confirmadaEn === null;
 
           return (
             <article
@@ -420,14 +443,16 @@ async function PanelReservas({
                 </div>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    reserva.estado === "CONFIRMADA"
-                      ? "bg-emerald-100 text-emerald-800"
-                      : reserva.estado === "PENDIENTE"
-                        ? "bg-amber-100 text-amber-900"
-                        : "bg-stone-100 text-stone-600"
+                    confirmadaSinDeposito
+                      ? "bg-sky-100 text-sky-900"
+                      : reserva.estado === "CONFIRMADA"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : reserva.estado === "PENDIENTE"
+                          ? "bg-amber-100 text-amber-900"
+                          : "bg-stone-100 text-stone-600"
                   }`}
                 >
-                  {etiquetaEstado(reserva.estado)}
+                  {confirmadaSinDeposito ? "Confirmada por correo" : etiquetaEstado(reserva.estado)}
                 </span>
               </div>
 
@@ -436,7 +461,7 @@ async function PanelReservas({
                 {reserva.modalidad === "POLLERA_SOLA" ? "Solo pollera" : "Con prendas y tembleques"}
               </p>
 
-              {reserva.estado === "PENDIENTE" ? (
+              {reserva.estado === "PENDIENTE" || confirmadaSinDeposito ? (
                 <form action={confirmarDepositoForm} className="mt-4 flex flex-wrap items-end gap-3 border-t border-stone-100 pt-4">
                   <input type="hidden" name="id" value={reserva.id} />
                   {ocultosFiltro.map((campo) => (
@@ -476,20 +501,35 @@ async function PanelReservas({
                     pendiente="Confirmando..."
                     className="rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
                   >
-                    Confirmar depósito
+                    {confirmadaSinDeposito ? "Registrar depósito" : "Confirmar depósito"}
                   </BotonEnvio>
                   <span className="text-xs text-stone-500">Esperado: {formatoPrecio.format(esperado)}</span>
+                  {confirmadaSinDeposito && (
+                    <span className="w-full text-sm text-sky-900">
+                      La clienta ya confirmó por correo. La fecha está apartada; solo falta registrar el depósito.
+                    </span>
+                  )}
                 </form>
               ) : (
                 <p className="mt-3 border-t border-stone-100 pt-3 text-sm text-stone-600">
                   {reserva.estado === "CONFIRMADA" ? (
-                    <>
-                      Apartada con{" "}
-                      {reserva.metodoPago === "TRANSFERENCIA" ? "transferencia" : "Yappy"}
-                      {reserva.monto === null ? "" : ` · ${formatoPrecio.format(reserva.monto)}`}.
-                      {horaBonita(reserva.confirmadaEn) !== "" &&
-                        ` Confirmada el ${horaBonita(reserva.confirmadaEn)}.`}
-                    </>
+                    confirmadaSinDeposito ? (
+                      <>
+                        La clienta confirmó por correo
+                        {reserva.confirmacionCorreoEn === null
+                          ? ""
+                          : ` el ${horaBonita(reserva.confirmacionCorreoEn)}`}
+                        . La fecha está apartada y el depósito sigue pendiente.
+                      </>
+                    ) : (
+                      <>
+                        Apartada con{" "}
+                        {reserva.metodoPago === "TRANSFERENCIA" ? "transferencia" : "Yappy"}
+                        {reserva.monto === null ? "" : ` · ${formatoPrecio.format(reserva.monto)}`}.
+                        {horaBonita(reserva.confirmadaEn) !== "" &&
+                          ` Confirmada el ${horaBonita(reserva.confirmadaEn)}.`}
+                      </>
+                    )
                   ) : (
                     "Esta solicitud ya no ocupa la pollera."
                   )}
@@ -616,7 +656,7 @@ async function PanelReservas({
                   estilo="suave"
                   ocultos={ocultosFiltro}
                 />
-                {reserva.estado === "CONFIRMADA" ? (
+                {reserva.estado === "CONFIRMADA" && !confirmadaSinDeposito ? (
                   <BotonAccion
                     action={marcarDevueltaForm}
                     id={reserva.id}

@@ -509,3 +509,28 @@ dialog::backdrop {
     break-inside: avoid;
   }
 }
+
+/* Fondos cálidos para las páginas de experiencia: gradientes suaves con un
+   patrón geométrico muy tenue (encaje abstracto) que no compite con el texto.
+   Se usan en Look Builder y Mi Clóset para que dejen de verse planos. */
+.fondo-look {
+  background-color: #fffbeb;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23b45309' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M60 8 112 60 60 112 8 60Z'/%3E%3Ccircle cx='60' cy='60' r='20'/%3E%3Cpath d='M60 28v64M28 60h64'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(circle at 88% 8%, oklch(0.71 0.11 82 / 0.22), transparent 34%),
+    radial-gradient(circle at 8% 18%, oklch(0.66 0.15 12 / 0.14), transparent 32%),
+    linear-gradient(135deg, #fffbeb 0%, #fff7ed 46%, #fff1f2 100%);
+  background-size: 120px 120px, auto, auto, auto;
+}
+
+/* Mi Clóset comparte el mismo lenguaje cálido del Look Builder para que ambas
+   páginas se sientan parte del mismo recorrido, no pantallas aisladas. */
+.fondo-closet {
+  background-color: #fffbeb;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23b45309' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M60 8 112 60 60 112 8 60Z'/%3E%3Ccircle cx='60' cy='60' r='20'/%3E%3Cpath d='M60 28v64M28 60h64'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(circle at 88% 8%, oklch(0.71 0.11 82 / 0.22), transparent 34%),
+    radial-gradient(circle at 8% 18%, oklch(0.66 0.15 12 / 0.14), transparent 32%),
+    linear-gradient(135deg, #fffbeb 0%, #fff7ed 46%, #fff1f2 100%);
+  background-size: 120px 120px, auto, auto, auto;
+}

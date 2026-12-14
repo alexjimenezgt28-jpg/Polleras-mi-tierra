@@ -1,0 +1,207 @@
+[
+  {
+    "id": "table.notificaciones",
+    "label": "Create table \"notificaciones\"",
+    "summary": "Creates table \"notificaciones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "notificaciones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"notificaciones\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"notificaciones\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"notificaciones\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"notificaciones\"",
+        "sql": "CREATE TABLE \"public\".\"notificaciones\" (\n  \"clienteNombre\" text NOT NULL,\n  \"correo\" text,\n  \"creadaEn\" timestamptz(3) NOT NULL,\n  \"fechaReserva\" date NOT NULL,\n  \"id\" text NOT NULL,\n  \"leida\" bool DEFAULT false NOT NULL,\n  \"mensaje\" text NOT NULL,\n  \"origen\" text DEFAULT 'correo' NOT NULL,\n  \"polleraNombre\" text NOT NULL,\n  \"reservaId\" text,\n  \"tipo\" text DEFAULT 'CONFIRMACION' NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"notificaciones\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"notificaciones\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"notificaciones\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.reservas.confirmacionCorreoEn",
+    "label": "Add column \"confirmacionCorreoEn\" to \"reservas\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "confirmacionCorreoEn",
+        "table": "reservas"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"confirmacionCorreoEn\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "reservas",
+          "confirmacionCorreoEn"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"confirmacionCorreoEn\" on \"reservas\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"confirmacionCorreoEn\"",
+        "sql": "ALTER TABLE \"public\".\"reservas\" ADD COLUMN \"confirmacionCorreoEn\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"confirmacionCorreoEn\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "reservas",
+          "confirmacionCorreoEn"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"confirmacionCorreoEn\" on \"reservas\""
+        }
+      },
+      {
+        "description": "verify column \"confirmacionCorreoEn\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "reservas",
+          "confirmacionCorreoEn",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.notificaciones.notificaciones_creadaEn_idx_34344b7f",
+    "label": "Create index \"notificaciones_creadaEn_idx_34344b7f\" on \"notificaciones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "notificaciones_creadaEn_idx_34344b7f",
+        "table": "notificaciones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"notificaciones_creadaEn_idx_34344b7f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"notificaciones_creadaEn_idx_34344b7f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"notificaciones_creadaEn_idx_34344b7f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"notificaciones_creadaEn_idx_34344b7f\"",
+        "sql": "CREATE INDEX \"notificaciones_creadaEn_idx_34344b7f\" ON \"public\".\"notificaciones\" (\"creadaEn\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"notificaciones_creadaEn_idx_34344b7f\" exists on \"notificaciones\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"notificaciones_creadaEn_idx_34344b7f\"",
+          "i",
+          "I",
+          "\"public\".\"notificaciones\"",
+          "btree",
+          "[\"creadaEn\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.notificaciones.notificaciones_reservaId_idx_178ec2fd",
+    "label": "Create index \"notificaciones_reservaId_idx_178ec2fd\" on \"notificaciones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "notificaciones_reservaId_idx_178ec2fd",
+        "table": "notificaciones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"notificaciones_reservaId_idx_178ec2fd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"notificaciones_reservaId_idx_178ec2fd\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"notificaciones_reservaId_idx_178ec2fd\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"notificaciones_reservaId_idx_178ec2fd\"",
+        "sql": "CREATE INDEX \"notificaciones_reservaId_idx_178ec2fd\" ON \"public\".\"notificaciones\" (\"reservaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"notificaciones_reservaId_idx_178ec2fd\" exists on \"notificaciones\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"notificaciones_reservaId_idx_178ec2fd\"",
+          "i",
+          "I",
+          "\"public\".\"notificaciones\"",
+          "btree",
+          "[\"reservaId\"]"
+        ]
+      }
+    ]
+  }
+]

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Stagger, StaggerItem } from "@/components/Reveal";
 
 /**
  * Hub del catálogo: cada módulo navega a su propia página para que alquiler y
@@ -14,10 +15,11 @@ export default function CatalogoHub({
 }) {
   return (
     <section aria-label="Módulos del catálogo">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StaggerItem className="h-full">
         <Link
           href="/alquiler"
-          className="boton-foto boton-foto-gala group relative flex min-h-[17rem] flex-col justify-between overflow-hidden border border-vino/20 p-6 transition duration-300 hover:-translate-y-1 hover:border-oro/70 hover:shadow-[0_24px_50px_-30px_oklch(0.31_0.115_15_/_0.9)] sm:p-7"
+          className="boton-foto boton-foto-gala group relative flex h-full min-h-[17rem] flex-col justify-between overflow-hidden border border-vino/20 p-6 transition duration-500 ease-out hover:-translate-y-2 hover:border-oro/70 hover:shadow-[0_30px_60px_-30px_oklch(0.31_0.115_15_/_0.9)] sm:p-7"
         >
           <div className="flex items-start justify-between gap-4">
             <span className="rounded-full border border-crema/25 bg-vino/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-crema/85 backdrop-blur-sm">
@@ -45,10 +47,12 @@ export default function CatalogoHub({
             </span>
           </div>
         </Link>
+        </StaggerItem>
 
+        <StaggerItem className="h-full">
         <Link
           href="/ventas"
-          className="boton-foto boton-foto-azul group relative flex min-h-[17rem] flex-col justify-between overflow-hidden border border-vino/20 p-6 transition duration-300 hover:-translate-y-1 hover:border-oro/70 hover:shadow-[0_24px_50px_-30px_oklch(0.31_0.115_15_/_0.9)] sm:p-7"
+          className="boton-foto boton-foto-azul group relative flex h-full min-h-[17rem] flex-col justify-between overflow-hidden border border-vino/20 p-6 transition duration-500 ease-out hover:-translate-y-2 hover:border-oro/70 hover:shadow-[0_30px_60px_-30px_oklch(0.31_0.115_15_/_0.9)] sm:p-7"
         >
           <div className="flex items-start justify-between gap-4">
             <span className="rounded-full border border-crema/25 bg-vino/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-crema/85 backdrop-blur-sm">
@@ -76,10 +80,12 @@ export default function CatalogoHub({
             </span>
           </div>
         </Link>
+        </StaggerItem>
 
+        <StaggerItem className="h-full sm:col-span-2 lg:col-span-1">
         <Link
           href="/look"
-          className="group relative flex min-h-[17rem] flex-col justify-between overflow-hidden rounded-[1.6rem] border border-oro/60 bg-[linear-gradient(135deg,#2b0f16_0%,#4d1826_55%,#7a2c3c_100%)] p-6 text-crema shadow-[0_26px_70px_-38px_oklch(0.31_0.115_15_/_0.95)] transition duration-500 hover:-translate-y-1 hover:border-oro hover:shadow-[0_34px_80px_-30px_oklch(0.73_0.12_82_/_0.55)] sm:col-span-2 sm:p-7 lg:col-span-1"
+          className="group relative flex h-full min-h-[17rem] flex-col justify-between overflow-hidden rounded-[1.6rem] border border-oro/60 bg-[linear-gradient(135deg,#2b0f16_0%,#4d1826_55%,#7a2c3c_100%)] p-6 text-crema shadow-[0_26px_70px_-38px_oklch(0.31_0.115_15_/_0.95)] transition duration-500 hover:-translate-y-2 hover:border-oro hover:shadow-[0_34px_80px_-30px_oklch(0.73_0.12_82_/_0.55)] sm:p-7"
         >
           <span
             aria-hidden="true"
@@ -118,7 +124,8 @@ export default function CatalogoHub({
             </span>
           </div>
         </Link>
-      </div>
+        </StaggerItem>
+      </Stagger>
     </section>
   );
 }

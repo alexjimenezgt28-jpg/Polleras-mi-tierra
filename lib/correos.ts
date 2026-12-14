@@ -50,12 +50,8 @@ function urlConfirmacion(reservaId: string, tipo: TipoCorreo): string {
   const token = tokenConfirmacionCorreo(reservaId, tipo);
   if (token === "") return "";
   const base = valorEnv("SITE_URL").replace(/\/+$/, "") || "http://localhost:3000";
-  const parametros = new URLSearchParams({
-    reserva: reservaId,
-    tipo,
-    token,
-  });
-  return `${base}/api/confirmar-correo?${parametros.toString()}`;
+  const parametros = new URLSearchParams({ tipo, token });
+  return `${base}/api/confirmar-reserva/${encodeURIComponent(reservaId)}?${parametros.toString()}`;
 }
 
 function mensajeError(error: unknown): string {
@@ -213,20 +209,22 @@ function contenido(tipo: TipoCorreo, reserva: Reserva, paraEquipo: boolean): { h
          <li>Devolución: ${fechaBonita(reserva.fechaDevolucion)}</li>`
       : `<li>Fecha del alquiler: ${fecha}</li><li>Modalidad: ${modalidad}</li>`;
 
-  const enlaceConfirmacion = urlConfirmacion(reserva.id, tipo);
+  // Solo la reserva se confirma desde el correo. Las citas y devoluciones se
+  // avisan, pero no deben alterar el estado de la reserva.
+  const enlaceConfirmacion = tipo === "RESERVA" ? urlConfirmacion(reserva.id, tipo) : "";
 
   // Si no hay SECRETO_CONFIRMACION configurado, se omite el botón de confirmación.
   const bloqueConfirmacion =
     enlaceConfirmacion === ""
       ? ""
-      : `<p><a href="${escapar(enlaceConfirmacion)}" style="display:inline-block;padding:10px 16px;border:1px solid #7f1d3a;border-radius:999px;color:#7f1d3a;text-decoration:none;font-weight:bold">Confirmar que vi el correo de reserva</a></p>
-       <p>Al tocar este botón se envía un mensaje al equipo de trabajo de Polleras de Mi Tierra para que sepan que ya viste el correo de reserva.</p>
-       <p>El equipo de trabajo de Polleras de Mi Tierra confirma que su reserva fue hecha de forma exitosa. Agradecemos su confianza.</p>`;
+      : `<p><a href="${escapar(enlaceConfirmacion)}" style="display:inline-block;padding:12px 20px;border:1px solid #7f1d3a;border-radius:999px;color:#7f1d3a;text-decoration:none;font-weight:bold">Confirmar mi reserva</a></p>
+       <p>Al tocar este botón, tu reserva queda confirmada y el equipo de Polleras de Mi Tierra recibe el aviso con tus datos.</p>
+       <p>Guarda este correo. Si necesitas cambiar la fecha, responde a este mensaje o escríbenos por WhatsApp.</p>`;
 
   const bloqueConfirmacionTexto =
     enlaceConfirmacion === ""
       ? ""
-      : `Confirma que viste el correo de reserva aquí: ${enlaceConfirmacion}\nAl tocar el botón se envía un mensaje al equipo de trabajo de Polleras de Mi Tierra para que sepan que ya viste el correo de reserva.\nEl equipo de trabajo de Polleras de Mi Tierra confirma que su reserva fue hecha de forma exitosa. Agradecemos su confianza.`;
+      : `Confirma tu reserva aquí: ${enlaceConfirmacion}\nAl tocar el botón, tu reserva queda confirmada y el equipo de Polleras de Mi Tierra recibe el aviso con tus datos.\nGuarda este correo. Si necesitas cambiar la fecha, responde a este mensaje o escríbenos por WhatsApp.`;
 
   const notaEquipo = paraEquipo
     ? `<p><strong>Para el equipo:</strong> ${telefono} · ${correo || "sin correo"} · Solicitud ${identificador}.</p>`
@@ -382,20 +380,20 @@ export async function enviarAvisoConfirmacion(
   if (configuracion === null || unicos.length === 0 || reserva === null) return false;
 
   const origenTexto = origen === "" ? "no disponible" : origen.slice(0, 300);
-  const asuntoCorreo = `Confirmación de recepción · ${reserva.clienteNombre} · ${reserva.polleraNombre}`;
+  const asuntoCorreo = `Reserva confirmada por correo · ${reserva.clienteNombre} · ${reserva.polleraNombre}`;
   const texto = [
     "Polleras de Mi Tierra",
-    `La usuaria ${reserva.clienteNombre} tocó el botón de confirmación incluido en el correo de su reserva.`,
+    `La clienta ${reserva.clienteNombre} confirmó su reserva desde el botón del correo.`,
     `Reserva: ${reserva.id}`,
     `Pollera: ${reserva.polleraNombre}`,
     `Fecha: ${fechaBonita(reserva.fecha)}`,
     `Correo de la clienta: ${reserva.clienteCorreo ?? "sin correo"}`,
     `Origen del clic: ${origenTexto}`,
-    "El correo de reserva ya le llegó a la usuaria.",
+    "La fecha quedó apartada. Si el depósito aún no se ha registrado, el panel del equipo lo muestra como pendiente.",
   ].join("\n\n");
   const html = `<div style="font-family:Arial,sans-serif;color:#4c1d24;line-height:1.6">
-    <h1 style="color:#7f1d3a">Confirmación de recepción</h1>
-    <p>La usuaria ${escapar(reserva.clienteNombre)} tocó el botón de confirmación incluido en el correo de su reserva.</p>
+    <h1 style="color:#7f1d3a">Reserva confirmada por correo</h1>
+    <p>La clienta ${escapar(reserva.clienteNombre)} confirmó su reserva desde el botón del correo.</p>
     <ul>
       <li>Reserva: ${escapar(reserva.id)}</li>
       <li>Pollera: ${escapar(reserva.polleraNombre)}</li>
@@ -403,7 +401,7 @@ export async function enviarAvisoConfirmacion(
       <li>Correo de la clienta: ${escapar(reserva.clienteCorreo)}</li>
       <li>Origen del clic: ${escapar(origenTexto)}</li>
     </ul>
-    <p>El correo de reserva ya le llegó a la usuaria.</p>
+    <p>La fecha quedó apartada. Si el depósito aún no se ha registrado, el panel del equipo lo muestra como pendiente.</p>
   </div>`;
   const plantilla = { html, texto };
 

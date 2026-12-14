@@ -8,7 +8,8 @@ import type { MouseEvent } from "react";
  * Botón de retorno con presencia propia: píldora de vidrio, acento vino y
  * flecha que se desplaza. Si el navegador tiene historial vuelve a la página
  * anterior real; si se abrió directamente, usa el destino explícito como red
- * de seguridad.
+ * de seguridad. El texto visible nombra el destino para que la persona sepa
+ * adónde va antes de tocar.
  */
 export default function BotonVolver({
   href,
@@ -55,7 +56,7 @@ export default function BotonVolver({
     <Link
       href={href}
       onClick={volver}
-      aria-label="Volver a la página anterior"
+      aria-label={`Volver a ${destino}`}
       className={`group relative inline-flex items-center gap-3 overflow-hidden rounded-full border py-2 pl-2 pr-5 text-sm font-semibold shadow-[0_18px_45px_-28px_oklch(0.31_0.115_15_/_0.75)] backdrop-blur transition duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rosa/50 focus-visible:ring-offset-2 focus-visible:ring-offset-crema ${base} ${className}`}
     >
       <span
@@ -70,8 +71,7 @@ export default function BotonVolver({
           ←
         </span>
       </span>
-      <span className="relative tracking-[0.02em]">Volver</span>
-      <span className="sr-only">a {destino}</span>
+      <span className="relative tracking-[0.02em]">Volver a {destino}</span>
     </Link>
   );
 }

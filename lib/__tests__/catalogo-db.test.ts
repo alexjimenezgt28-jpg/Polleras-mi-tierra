@@ -95,6 +95,7 @@ describe("obtenerPolleras en modo ejemplo", () => {
     metodoPago: "YAPPY",
     monto: 50,
     confirmadaEn: null,
+    confirmacionCorreoEn: null,
     fechaPrueba: null,
     horaPrueba: null,
     fechaEntrega: null,

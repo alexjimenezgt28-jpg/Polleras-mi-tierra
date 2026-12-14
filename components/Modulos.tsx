@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Stagger, StaggerItem } from "@/components/Reveal";
 
 const modulos = [
   {
@@ -37,20 +38,21 @@ export default function Modulos() {
         </p>
       </div>
 
-      <div className="mt-9 grid gap-4 md:grid-cols-3">
+      <Stagger className="mt-9 grid gap-4 md:grid-cols-3">
         {modulos.map((modulo) => {
           const esCatalogo = modulo.tipo === "catalogo";
           const base =
             "group relative flex min-h-[17rem] flex-col justify-between overflow-hidden border p-6 transition duration-300 sm:p-7";
           const estilo = esCatalogo
-            ? "border-vino bg-vino text-crema hover:-translate-y-1 hover:bg-rosa"
-            : "border-vino/15 bg-white/55 text-vino hover:-translate-y-1 hover:border-rosa/40 hover:bg-white";
+            ? "border-vino bg-vino text-crema hover:-translate-y-2 hover:bg-rosa hover:shadow-[0_30px_60px_-30px_oklch(0.31_0.115_15_/_0.85)]"
+            : "border-vino/15 bg-white/55 text-vino hover:-translate-y-2 hover:border-rosa/40 hover:bg-white hover:shadow-[0_30px_60px_-34px_oklch(0.31_0.115_15_/_0.4)]";
           const texto = esCatalogo ? "text-crema/75" : "text-humo";
           const numero = esCatalogo ? "text-oro" : "text-rosa";
           const bordeIcono = esCatalogo ? "border-crema/30" : "border-vino/20";
 
           return (
-            <Link key={modulo.href} href={modulo.href} className={`${base} ${estilo}`}>
+            <StaggerItem key={modulo.href} className="h-full">
+            <Link href={modulo.href} className={`${base} ${estilo} h-full`}>
               <div className="flex items-start justify-between gap-4">
                 <span
                   className={`font-display text-sm font-semibold tracking-[0.18em] opacity-0 transition duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 ${numero}`}
@@ -66,20 +68,16 @@ export default function Modulos() {
               </div>
 
               <div className="mt-10">
-                <h3 className="font-display text-3xl font-semibold tracking-tight">
+                <h3 className="font-display text-3xl font-semibold tracking-tight transition-transform duration-500 ease-out group-hover:translate-x-1">
                   {modulo.titulo}
                 </h3>
                 <p className={`mt-2 max-w-md text-sm leading-relaxed ${texto}`}>{modulo.texto}</p>
-                <span
-                  className={`mt-5 inline-block text-[10px] font-bold uppercase tracking-[0.2em] ${numero}`}
-                >
-                  Abrir módulo
-                </span>
               </div>
             </Link>
+            </StaggerItem>
           );
         })}
-      </div>
+      </Stagger>
     </section>
   );
 }

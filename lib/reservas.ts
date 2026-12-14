@@ -9,6 +9,7 @@ import {
   obtenerPolleras,
 } from "@/lib/catalogo-db";
 import { fechaMinimaReserva, hoyPanama } from "@/lib/fechas";
+import { crearNotificacionConfirmacion } from "@/lib/notificaciones";
 
 export { hoyPanama };
 import {
@@ -82,6 +83,7 @@ type FilaReserva = {
   metodoPago: MetodoPago | null;
   depositoMonto: unknown;
   depositoConfirmado: unknown;
+  confirmacionCorreoEn: unknown;
   avisoEnviadoEn: unknown;
   correoEnviadoEn: unknown;
   fechaPrueba: unknown;
@@ -109,6 +111,7 @@ function aReserva(fila: FilaReserva): Reserva {
         ? null
         : Number(fila.depositoMonto),
     confirmadaEn: fechaHoraIso(fila.depositoConfirmado),
+    confirmacionCorreoEn: fechaHoraIso(fila.confirmacionCorreoEn),
     fechaPrueba: fila.fechaPrueba === null ? null : fechaIso(fila.fechaPrueba),
     horaPrueba: horaIso(fila.horaPrueba),
     fechaEntrega: fila.fechaEntrega === null ? null : fechaIso(fila.fechaEntrega),
@@ -142,6 +145,7 @@ export async function crearReserva(datos: DatosReserva): Promise<Reserva> {
     metodoPago: null,
     monto: null,
     confirmadaEn: null,
+    confirmacionCorreoEn: null,
     fechaPrueba: null,
     horaPrueba: null,
     fechaEntrega: null,
@@ -202,6 +206,7 @@ export async function listarReservas(): Promise<{ reservas: Reserva[]; origen: O
         "metodoPago",
         "depositoMonto",
         "depositoConfirmado",
+        "confirmacionCorreoEn",
         "avisoEnviadoEn",
         "correoEnviadoEn",
         "fechaPrueba",
@@ -244,6 +249,7 @@ export async function obtenerReserva(id: string): Promise<Reserva | null> {
         "metodoPago",
         "depositoMonto",
         "depositoConfirmado",
+        "confirmacionCorreoEn",
         "avisoEnviadoEn",
         "correoEnviadoEn",
         "fechaPrueba",
@@ -303,8 +309,21 @@ export async function confirmarDeposito(
     }
 
     const reserva = reservasEnMemoria[indice];
-    if (reserva.estado !== "PENDIENTE") {
+    // Una reserva confirmada por correo aún no tiene depósito: el equipo debe
+    // poder registrar el cobro sin que el sistema la rechace como "ya revisada".
+    const faltaDeposito = reserva.estado === "CONFIRMADA" && reserva.confirmadaEn === null;
+    if (reserva.estado !== "PENDIENTE" && !faltaDeposito) {
       return { ok: false, mensaje: "Esa solicitud ya fue revisada." };
+    }
+
+    if (faltaDeposito) {
+      reservasEnMemoria[indice] = {
+        ...reserva,
+        metodoPago: metodo,
+        monto,
+        confirmadaEn: new Date().toISOString(),
+      };
+      return { ok: true, mensaje: mensajeConfirmada };
     }
 
     const yaHayOtra = reservasEnMemoria.some(
@@ -337,8 +356,21 @@ export async function confirmarDeposito(
       if (!reserva) {
         return { ok: false, mensaje: "No encontramos esa solicitud." };
       }
-      if (reserva.estado !== "PENDIENTE") {
+
+      // Si la clienta ya confirmó por correo, la fecha está bloqueada pero el
+      // depósito sigue pendiente. Solo se completa el cobro, sin duplicar bloqueo.
+      const faltaDeposito =
+        reserva.estado === "CONFIRMADA" && reserva.depositoConfirmado === null;
+      if (reserva.estado !== "PENDIENTE" && !faltaDeposito) {
         return { ok: false, mensaje: "Esa solicitud ya fue revisada." };
+      }
+      if (faltaDeposito) {
+        await tx.orm.public.Reserva.where({ id }).update({
+          metodoPago: metodo,
+          depositoMonto: monto.toFixed(2),
+          depositoConfirmado: new Date(),
+        });
+        return { ok: true, mensaje: mensajeConfirmada };
       }
 
       const fecha = fechaIso(reserva.fechaReserva);
@@ -376,6 +408,170 @@ export async function confirmarDeposito(
     // Se registra el detalle técnico para diagnóstico; a la clienta se le da un mensaje claro.
     console.error("No se pudo confirmar el depósito.", error);
     return { ok: false, mensaje: "No se pudo confirmar. Revisa el depósito e intenta de nuevo." };
+  }
+}
+
+export type ResultadoConfirmacionCorreo = Resultado & {
+  reserva?: Reserva;
+  yaConfirmada?: boolean;
+};
+
+// El botón del correo ya no se limita a avisar: confirma la reserva, aparta la
+// fecha con un bloqueo y deja una notificación para que el equipo la vea.
+export async function confirmarReservaPorCorreo(
+  id: string,
+): Promise<ResultadoConfirmacionCorreo> {
+  const previa = await obtenerReserva(id);
+  if (previa === null) {
+    return { ok: false, mensaje: "No encontramos esa reserva." };
+  }
+  if (previa.estado === "CANCELADA" || previa.estado === "DEVUELTA") {
+    return {
+      ok: false,
+      mensaje: "Esta reserva ya fue cerrada. Escríbenos para ayudarte con una nueva fecha.",
+    };
+  }
+  if (previa.estado === "CONFIRMADA") {
+    return {
+      ok: true,
+      mensaje: "Esta reserva ya estaba confirmada.",
+      reserva: previa,
+      yaConfirmada: true,
+    };
+  }
+
+  if (!hayConexionConfigurada()) {
+    const indice = reservasEnMemoria.findIndex((reserva) => reserva.id === id);
+    if (indice === -1) {
+      return { ok: false, mensaje: "No encontramos esa reserva." };
+    }
+
+    const reserva = reservasEnMemoria[indice];
+    if (reserva.estado === "CONFIRMADA") {
+      return {
+        ok: true,
+        mensaje: "Esta reserva ya estaba confirmada.",
+        reserva,
+        yaConfirmada: true,
+      };
+    }
+    if (reserva.estado !== "PENDIENTE") {
+      return {
+        ok: false,
+        mensaje: "Esta reserva ya fue cerrada. Escríbenos para ayudarte con una nueva fecha.",
+      };
+    }
+
+    const ocupada = reservasEnMemoria.some(
+      (item, posicion) =>
+        posicion !== indice &&
+        item.polleraId === reserva.polleraId &&
+        item.fecha === reserva.fecha &&
+        item.estado === "CONFIRMADA",
+    );
+    if (ocupada) {
+      return {
+        ok: false,
+        mensaje: "Esa fecha ya no está disponible. El equipo se pondrá en contacto contigo.",
+      };
+    }
+
+    const actualizada: Reserva = {
+      ...reserva,
+      estado: "CONFIRMADA",
+      confirmacionCorreoEn: new Date().toISOString(),
+    };
+    reservasEnMemoria[indice] = actualizada;
+
+    await crearNotificacionConfirmacion({
+      reservaId: actualizada.id,
+      clienteNombre: actualizada.clienteNombre,
+      clienteCorreo: actualizada.clienteCorreo,
+      polleraNombre: actualizada.polleraNombre,
+      fechaReserva: actualizada.fecha,
+    });
+
+    return {
+      ok: true,
+      mensaje: "Reserva confirmada. El equipo ya recibió el aviso.",
+      reserva: actualizada,
+    };
+  }
+
+  try {
+    const resultado = await db.transaction(async (tx) => {
+      const reserva = await tx.orm.public.Reserva.where({ id }).forUpdate().first();
+      if (!reserva) return "no-existe" as const;
+      if (reserva.estado === "CONFIRMADA") return "ya-confirmada" as const;
+      if (reserva.estado !== "PENDIENTE") return "cerrada" as const;
+
+      const fecha = fechaIso(reserva.fechaReserva);
+      const bloqueo = await tx.orm.public.BloqueoPollera.where({
+        polleraId: reserva.polleraId,
+        fecha,
+      })
+        .forUpdate()
+        .first();
+      if (bloqueo) return "fecha-ocupada" as const;
+
+      await tx.orm.public.Reserva.where({ id }).update({
+        estado: "CONFIRMADA",
+        confirmacionCorreoEn: new Date(),
+      });
+      await tx.orm.public.BloqueoPollera.create({
+        id: randomUUID(),
+        polleraId: reserva.polleraId,
+        reservaId: reserva.id,
+        fecha,
+      });
+      return "confirmada" as const;
+    });
+
+    if (resultado === "no-existe") {
+      return { ok: false, mensaje: "No encontramos esa reserva." };
+    }
+    if (resultado === "cerrada") {
+      return {
+        ok: false,
+        mensaje: "Esta reserva ya fue cerrada. Escríbenos para ayudarte con una nueva fecha.",
+      };
+    }
+    if (resultado === "fecha-ocupada") {
+      return {
+        ok: false,
+        mensaje: "Esa fecha ya no está disponible. El equipo se pondrá en contacto contigo.",
+      };
+    }
+
+    const actualizada = (await obtenerReserva(id)) ?? previa;
+    if (resultado === "ya-confirmada") {
+      return {
+        ok: true,
+        mensaje: "Esta reserva ya estaba confirmada.",
+        reserva: actualizada,
+        yaConfirmada: true,
+      };
+    }
+
+    await crearNotificacionConfirmacion({
+      reservaId: actualizada.id,
+      clienteNombre: actualizada.clienteNombre,
+      clienteCorreo: actualizada.clienteCorreo,
+      polleraNombre: actualizada.polleraNombre,
+      fechaReserva: actualizada.fecha,
+    });
+
+    return {
+      ok: true,
+      mensaje: "Reserva confirmada. El equipo ya recibió el aviso.",
+      reserva: actualizada,
+    };
+  } catch (error) {
+    console.error("No se pudo confirmar la reserva desde el correo.", error);
+    return {
+      ok: false,
+      mensaje: "No se pudo confirmar la reserva. Intenta de nuevo en unos minutos.",
+    };
   }
 }
 
