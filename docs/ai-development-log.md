@@ -273,3 +273,12 @@ pm run contract:emit OK;
 pm run typecheck falla solo por error preexistente en components/FormularioReserva.tsx (no modificado en este cambio); 
 pm run lint mismo error preexistente.
 - **Referencias:** solicitud "implementar datos reales".
+
+## 2026-12-16 - Cierre de entrega y correcciones manuales
+
+- Actividad: cierre de entrega, carga de datos reales, ajustes visuales y correcciones manuales.
+- IA utilizada: OpenCode con DeepSeek en la nube, luego Ollama local (qwen2.5-coder:3b) por cuota agotada, y DeepSeek web para diagnóstico.
+- Solicitud: cargar datos reales de alquiler y venta, corregir mojibake UTF-8, arreglar ToastProvider e hidratación, y mejorar botones, tarjetas y Lookbook.
+- Resultado: 10 polleras reales y 9 prendas reales cargadas; Lookbook con modal de ficha; botones y tarjetas con fondos reales y velo vino; logo Designer.png en pie de página; 155 pruebas y build en verde.
+- Decisión: mantener Mis polleras en localStorage, no subir .env ni docs/datos-reales.xlsx, y dejar PR #18 como evidencia final.
+- Skills de diseño: criterios de Emil Kowalski (animaciones con propósito, transform y opacity, prefers-reduced-motion) e Impeccable para consistencia visual.

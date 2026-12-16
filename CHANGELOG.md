@@ -1,5 +1,28 @@
 # Historial de cambios
 
+## [Unreleased] - Cierre de entrega (2026-12-16)
+
+### Datos reales y catálogo
+- 10 polleras reales de alquiler en PostgreSQL con fotos en public/alquiler.
+- 9 prendas reales de venta en prendas_venta con fotos en public/ventas.
+- Rutas locales: /alquiler/<archivo>.jpg y /ventas/<archivo>.jpg.
+
+### Experiencia de usuario y diseño
+- Lookbook en portada con modal de ficha desde el botón Ver esta pollera.
+- Botones y tarjetas del hub con fondos reales y velo vino (alquiler, ventas, Look Builder, Volver a Inicio).
+- Logo Designer.png en el pie de página y botón Área del equipo legible.
+- Limpieza de textos UTF-8 y eliminación de textos diminutos redundantes.
+
+### Correcciones técnicas
+- ToastProvider global en app/layout.tsx para evitar errores de useToast.
+- Corrección de hidratación en html y data-scroll-behavior smooth.
+- Corrección de tildes dañadas en globals.css, ModalFicha, Lookbook y docs.
+- ModalFicha sin import sin usar y PiePagina usando next/image.
+
+### Verificación
+- lint, typecheck, 155 pruebas, build y check:secrets en verde.
+- CI de GitHub Actions en verde.
+
 Todos los cambios relevantes del proyecto se documentan aquí. El formato sigue la idea de Keep a Changelog.
 
 ## [No publicado]
