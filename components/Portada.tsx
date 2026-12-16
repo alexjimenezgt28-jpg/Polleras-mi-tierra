@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -39,7 +39,7 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
     ...destacadas.map((pollera) => ({
       id: pollera.id,
       nombre: pollera.nombre,
-      imagenUrl: pollera.imagenUrl ?? "/polleras/gala-roja.png",
+      imagenUrl: pollera.imagenUrl ?? "/alquiler/coquito-bordada-naranja-xl.jpg",
       alt: `Foto de ${pollera.nombre}`,
     })),
   ];
@@ -58,7 +58,7 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
   }, [indice, totalSlides, pausado]);
 
   const activa = slides[indice];
-  const imagen = activa?.imagenUrl ?? "/polleras/gala-roja.png";
+  const imagen = activa?.imagenUrl ?? "/alquiler/coquito-bordada-naranja-xl.jpg";
 
   return (
     <section ref={seccionRef} className="lienzo relative overflow-hidden border-b border-vino/10">
@@ -72,10 +72,10 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
             </span>
           </h1>
           <div className="entrada entrada-retraso-2 mt-8 flex flex-wrap gap-3">
-            <Link href="/catalogo" className="boton-lleno boton-pollera">
+            <Link href="/catalogo" className="boton-lleno boton-lg boton-foto-alquiler">
               Ver polleras disponibles
             </Link>
-            <Link href="/preguntas#como-funciona" className="boton-contorno">
+            <Link href="/preguntas#como-funciona" className="boton-contorno boton-lg">
               Cómo funciona
             </Link>
           </div>
@@ -122,33 +122,33 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
                 className="absolute inset-0 scale-[1.18]"
                 style={reduce ? undefined : { y: yParallax }}
               >
-              {totalSlides > 0 ? (
-                slides.map((slide, posicion) => (
-                  <div
-                    key={slide.id}
-                    aria-hidden={posicion !== indice}
-                    className={`absolute inset-0 transition-opacity duration-1000 ${
-                      posicion === indice ? "opacity-100" : "pointer-events-none opacity-0"
-                    }`}
-                  >
-                    <FotoPollera
-                      src={slide.imagenUrl}
-                      alt={slide.alt}
-                      priority={posicion === 0}
-                      sizes="(min-width: 1024px) 44vw, 92vw"
-                      className="object-cover"
-                    />
-                  </div>
-                ))
-              ) : (
-                <FotoPollera
-                  src={imagen}
-                  alt="Pollera típica panameña"
-                  priority
-                  sizes="(min-width: 1024px) 44vw, 92vw"
-                  className="object-cover"
-                />
-              )}
+                {totalSlides > 0 ? (
+                  slides.map((slide, posicion) => (
+                    <div
+                      key={slide.id}
+                      aria-hidden={posicion !== indice}
+                      className={`absolute inset-0 transition-opacity duration-1000 ${
+                        posicion === indice ? "opacity-100" : "pointer-events-none opacity-0"
+                      }`}
+                    >
+                      <FotoPollera
+                        src={slide.imagenUrl}
+                        alt={slide.alt}
+                        priority={posicion === 0}
+                        sizes="(min-width: 1024px) 44vw, 92vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  ))
+                ) : (
+                  <FotoPollera
+                    src={imagen}
+                    alt="Pollera típica panameña"
+                    priority
+                    sizes="(min-width: 1024px) 44vw, 92vw"
+                    className="object-cover"
+                  />
+                )}
               </motion.div>
 
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-vino/70 via-vino/5 to-transparent" />
@@ -163,9 +163,7 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
                       aria-label={`Ver ${slide.nombre}`}
                       aria-current={posicion === indice}
                       className={`h-1.5 transition-all ${
-                        posicion === indice
-                          ? "w-6 bg-oro"
-                          : "w-1.5 bg-crema/55 hover:bg-crema"
+                        posicion === indice ? "w-6 bg-oro" : "w-1.5 bg-crema/55 hover:bg-crema"
                       }`}
                     />
                   ))}
@@ -181,8 +179,10 @@ export default function Portada({ destacadas }: { destacadas: Pollera[] }) {
                     {activa?.nombre ?? "Pollera de gala"}
                   </p>
                 </div>
-                <span className="grid size-12 shrink-0 place-items-center rounded-full border border-crema/40 text-lg">
-                  ↗
+                <span className="grid size-12 shrink-0 place-items-center rounded-full border border-crema/40 text-lg" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 3 13.8 7.7 18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z" />
+                  </svg>
                 </span>
               </div>
             </div>

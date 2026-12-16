@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { INSTAGRAM_URL, enlaceWhatsApp } from "@/lib/contacto";
 
@@ -7,10 +8,15 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_0.8fr_0.8fr]">
         <div>
           <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center border border-oro/60 font-display text-xs font-semibold tracking-[0.08em] text-crema">
-              PDMT
+            <span className="relative block h-20 w-20 overflow-hidden rounded-xl border border-oro/30 bg-[#16090c] shadow-[0_10px_24px_-14px_rgba(0,0,0,0.85)]">
+              <Image
+                src="/logo/Designer.png"
+                alt="Polleras de Mi Tierra"
+                fill
+                sizes="80px"
+                className="object-contain"
+              />
             </span>
-            <p className="font-display text-2xl font-semibold">Polleras de Mi Tierra</p>
           </div>
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-crema/65">
             Alquiler y venta de indumentaria típica panameña, con depósito, prueba y entrega
@@ -23,19 +29,19 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
 
         <div>
           <div className="grid gap-3 text-sm font-medium text-crema/80">
-            <Link href="/alquiler" className="transition hover:text-crema">
+            <Link href="/alquiler" className="inline-flex w-fit items-center rounded-full px-1 py-0.5 transition hover:text-crema focus-visible:outline-2 focus-visible:outline-oro">
               Alquiler de polleras
             </Link>
-            <Link href="/ventas" className="transition hover:text-crema">
+            <Link href="/ventas" className="inline-flex w-fit items-center rounded-full px-1 py-0.5 transition hover:text-crema focus-visible:outline-2 focus-visible:outline-oro">
               Prendas en venta
             </Link>
-            <Link href="/catalogo" className="transition hover:text-crema">
+            <Link href="/catalogo" className="inline-flex w-fit items-center rounded-full px-1 py-0.5 transition hover:text-crema focus-visible:outline-2 focus-visible:outline-oro">
               Catálogo
             </Link>
-            <Link href="/redes-sociales" className="transition hover:text-crema">
+            <Link href="/redes-sociales" className="inline-flex w-fit items-center rounded-full px-1 py-0.5 transition hover:text-crema focus-visible:outline-2 focus-visible:outline-oro">
               Redes sociales
             </Link>
-            <Link href="/preguntas" className="transition hover:text-crema">
+            <Link href="/preguntas" className="inline-flex w-fit items-center rounded-full px-1 py-0.5 transition hover:text-crema focus-visible:outline-2 focus-visible:outline-oro">
               Preguntas frecuentes
             </Link>
           </div>
@@ -49,7 +55,7 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
           </p>
           <Link
             href="/equipo"
-            className="mt-4 inline-block border-b border-oro/50 pb-1 text-sm font-semibold text-crema transition hover:border-crema"
+            className="mt-4 inline-flex items-center justify-center rounded-full border border-oro/60 bg-crema px-4 py-2 text-xs font-bold text-vino shadow-[0_10px_24px_-16px_rgba(44,10,20,0.8)] transition duration-200 hover:-translate-y-px hover:border-oro hover:bg-white active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro/80 focus-visible:ring-offset-2 focus-visible:ring-offset-vino"
           >
             Área del equipo
           </Link>
@@ -60,7 +66,7 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition hover:text-crema"
+                className="inline-flex w-fit items-center rounded-full px-1 py-0.5 transition hover:text-crema focus-visible:outline-2 focus-visible:outline-oro"
               >
                 Instagram ↗
               </a>
@@ -68,9 +74,9 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
                 href={enlaceWhatsApp()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition hover:text-crema"
+                className="inline-flex w-fit items-center rounded-full px-1 py-0.5 transition hover:text-crema focus-visible:outline-2 focus-visible:outline-oro"
               >
-                WhatsApp · Digna Escudero ↗
+                WhatsApp · Alex Jimenez ↗
               </a>
             </div>
           </div>
@@ -82,16 +88,16 @@ export default function PiePagina({ origen }: { origen: "real" | "ejemplo" }) {
           aria-label="Documentos legales"
           className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-5 gap-y-2 px-4 text-[11px] font-semibold text-crema/70 sm:px-6"
         >
-          <Link href="/terminos" className="transition hover:text-crema">
+          <Link href="/terminos" className="inline-flex w-fit items-center rounded-full px-1 py-0.5 transition hover:text-crema focus-visible:outline-2 focus-visible:outline-oro">
             Términos y Condiciones
           </Link>
-          <Link href="/privacidad" className="transition hover:text-crema">
+          <Link href="/privacidad" className="inline-flex w-fit items-center rounded-full px-1 py-0.5 transition hover:text-crema focus-visible:outline-2 focus-visible:outline-oro">
             Política de Privacidad
           </Link>
-          <Link href="/cookies" className="transition hover:text-crema">
+          <Link href="/cookies" className="inline-flex w-fit items-center rounded-full px-1 py-0.5 transition hover:text-crema focus-visible:outline-2 focus-visible:outline-oro">
             Política de Cookies
           </Link>
-          <Link href="/reembolso" className="transition hover:text-crema">
+          <Link href="/reembolso" className="inline-flex w-fit items-center rounded-full px-1 py-0.5 transition hover:text-crema focus-visible:outline-2 focus-visible:outline-oro">
             Reembolso y Cancelación
           </Link>
         </nav>

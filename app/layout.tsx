@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import PageTransition from "@/components/PageTransition";
+import { ToastProvider } from "@/components/ToastProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -47,10 +48,10 @@ export const metadata: Metadata = {
       "Bordados, vuelo y color para tu celebración. Consulta disponibilidad y separa tu pollera con depósito.",
     images: [
       {
-        url: "/polleras/gala-roja.png",
+        url: "/alquiler/montuna-santena-rosa-m.jpg",
         width: 1200,
         height: 630,
-        alt: "Pollera de gala roja de Polleras de Mi Tierra",
+        alt: "Pollera típica panameña de Polleras de Mi Tierra",
       },
     ],
   },
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Polleras de Mi Tierra",
     description: "Alquiler de polleras típicas panameñas con disponibilidad por fecha.",
-    images: ["/polleras/gala-roja.png"],
+    images: ["/alquiler/montuna-santena-rosa-m.jpg"],
   },
 };
 
@@ -72,6 +73,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col bg-crema text-tinta">
         <a
@@ -80,7 +83,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Saltar al contenido
         </a>
-        <PageTransition>{children}</PageTransition>
+        <ToastProvider>
+          <PageTransition>{children}</PageTransition>
+        </ToastProvider>
       </body>
     </html>
   );

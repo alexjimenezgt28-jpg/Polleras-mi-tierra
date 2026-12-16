@@ -123,10 +123,7 @@ export default async function Equipo({
             <Link href="/calendario" className="hover:underline">
               Calendario
             </Link>
-            <Link href="/catalogo" className="hover:underline">
-              Catálogo
-            </Link>
-          </nav>
+</nav>
         </div>
       </header>
 
@@ -147,24 +144,33 @@ export default async function Equipo({
         )}
 
         {hayCodigo && !autorizado && (
-          <form action={entrarEquipo} className="max-w-sm rounded-2xl border border-vino/20 bg-white p-6 shadow-sm">
-            <label htmlFor="codigo" className="block text-sm font-semibold text-rose-900">
-              Código del equipo
-            </label>
-            <input
-              id="codigo"
-              name="codigo"
-              type="password"
-              required
-              className="mt-2 w-full rounded-xl border border-vino/20 bg-crema px-4 py-3 outline-none focus:border-rose-500"
-            />
-            <BotonEnvio
-              pendiente="Entrando..."
-              className="mt-4 rounded-full bg-rose-700 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-800"
-            >
-              Entrar
-            </BotonEnvio>
-          </form>
+          <div className="mx-auto max-w-md rounded-3xl border border-oro/35 bg-white/90 p-7 shadow-[0_20px_60px_-30px_oklch(0.31_0.115_15_/_0.45)] backdrop-blur sm:p-8">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-rosa">Acceso privado</p>
+            <h2 className="mt-2 font-display text-3xl font-semibold text-vino">Equipo Polleras de Mi Tierra</h2>
+            <p className="mt-2 text-sm leading-relaxed text-humo">Ingresa la clave del equipo para ver reservas, notificaciones y reportes.</p>
+            <form action={entrarEquipo} className="mt-6 space-y-4">
+              <div>
+                <label htmlFor="codigo" className="block text-[11px] font-bold uppercase tracking-[0.14em] text-vino">
+                  C?digo de acceso
+                </label>
+                <input
+                  id="codigo"
+                  name="codigo"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  placeholder="Escribe la clave"
+                  className="mt-2 h-12 w-full rounded-xl border border-vino/20 bg-crema px-4 text-base text-tinta outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/15"
+                />
+              </div>
+              <BotonEnvio
+                pendiente="Entrando..."
+                className="w-full rounded-full bg-vino px-5 py-3 text-sm font-semibold text-crema transition hover:bg-rosa"
+              >
+                Entrar al ?rea del equipo
+              </BotonEnvio>
+            </form>
+          </div>
         )}
 
         {hayCodigo && autorizado && (
@@ -392,7 +398,7 @@ async function PanelReservas({
         </label>
         <BotonEnvio
           pendiente="Filtrando..."
-          className="rounded-full border border-vino/20 px-4 py-2 text-sm font-semibold text-vino hover:bg-crema"
+          className="boton-contorno boton-sm !px-4 !py-2 !text-sm"
         >
           Filtrar
         </BotonEnvio>
@@ -644,7 +650,7 @@ async function PanelReservas({
               <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-3">
                 <a
                   href={`tel:${reserva.clienteTelefono}`}
-                  className="rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                  className="boton-fantasma boton-sm !border !border-stone-200/80 !bg-white/70 !px-3 !py-1.5 !text-[11px] !text-stone-700"
                 >
                   Llamar
                 </a>

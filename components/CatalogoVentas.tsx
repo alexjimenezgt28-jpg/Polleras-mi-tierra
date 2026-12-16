@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -98,7 +98,7 @@ export default function CatalogoVentas({
             type="button"
             onClick={() => setCatalogoAbierto(true)}
             aria-expanded={catalogoAbierto}
-            className="boton-lleno boton-foto boton-foto-azul mt-6 !px-7 !py-4"
+            className="boton-lleno mt-6 !px-7 !py-4"
           >
             Desplegar catálogo
           </motion.button>
@@ -245,7 +245,7 @@ export default function CatalogoVentas({
             <button
               type="button"
               onClick={() => setCatalogoAbierto(false)}
-              className="inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold text-humo transition hover:bg-white/70 hover:text-vino"
+              className="boton-fantasma !px-5 !py-3 !text-xs text-humo"
             >
               Ocultar catálogo
             </button>

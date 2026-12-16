@@ -2,11 +2,17 @@ import { io } from "next/cache";
 import { db } from "@/src/prisma/db";
 import { polleras as pollerasEjemplo, type Pollera } from "@/lib/catalogo";
 import { reservasEnMemoria } from "@/lib/memoria";
+import { prendasVenta as prendasEjemplo, type PrendaVenta } from "@/lib/ventas";
 
 type Origen = "real" | "ejemplo";
 
 export type ResultadoCatalogo = {
   polleras: Pollera[];
+  origen: Origen;
+};
+
+export type ResultadoVentas = {
+  prendas: PrendaVenta[];
   origen: Origen;
 };
 
@@ -107,5 +113,56 @@ export async function obtenerPolleras(): Promise<ResultadoCatalogo> {
     // Si la consulta falla (credenciales, red o tabla ausente), el catálogo cae
     // al modo ejemplo en lugar de mostrar una página rota durante la demo.
     return { polleras: conBloqueosEnMemoria(pollerasEjemplo), origen: "ejemplo" };
+  }
+}
+
+/**
+ * Carga las prendas de venta desde BD. Si no hay conexi?n o la tabla falla,
+ * usa el cat?logo local para que la vitrina no quede vacA-a.
+ */
+export async function obtenerPrendasVenta(): Promise<ResultadoVentas> {
+  if (!hayConexionConfigurada()) {
+    return { prendas: prendasEjemplo, origen: "ejemplo" };
+  }
+
+  await io();
+
+  try {
+    const filas = await db.orm.public.PrendaVenta
+      .select(
+        "id",
+        "nombre",
+        "categoria",
+        "talla",
+        "color",
+        "descripcion",
+        "estilo",
+        "precio",
+        "imagenUrl",
+        "vendida",
+      )
+      .where({ activa: true })
+      .orderBy((prenda) => prenda.nombre.asc())
+      .all();
+
+    return {
+      prendas: filas.map((fila) => ({
+        id: fila.id,
+        nombre: fila.nombre,
+        categoria: fila.categoria,
+        talla: fila.talla,
+        color: fila.color,
+        descripcion: fila.descripcion,
+        estilo: fila.estilo,
+        precio: Number(fila.precio),
+        imagenUrl: fila.imagenUrl ?? null,
+        estado: fila.vendida ? "VENDIDA" : "DISPONIBLE",
+        vendida: fila.vendida,
+      })),
+      origen: "real",
+    };
+  } catch {
+    // Fallback seguro: mantiene la vitrina operativa aunque falte la tabla/datos.
+    return { prendas: prendasEjemplo, origen: "ejemplo" };
   }
 }

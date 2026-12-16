@@ -126,138 +126,193 @@ body {
 }
 
 .boton-lleno {
+  --btn-py: 0.9rem;
+  --btn-px: 1.55rem;
+  --btn-fs: 0.84rem;
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   border-radius: 999px;
-  padding: 0.9rem 1.55rem;
-  background: var(--color-vino);
-  color: #fff;
-  font-size: 0.84rem;
+  padding: var(--btn-py) var(--btn-px);
+  border: 1px solid oklch(0.78 0.1 82 / 0.45);
+  background-color: #4a0e1a;
+  background-image:
+    linear-gradient(135deg, #4a0e1a 0%, #5c1222 48%, #6b1628 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23fff7ed' stroke-width='0.85'%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3Ccircle cx='36' cy='36' r='18'/%3E%3Cpath d='M36 4v12M36 56v12M4 36h12M56 36h12M13 13l8.5 8.5M50.5 50.5 59 59M59 13l-8.5 8.5M21.5 50.5 13 59'/%3E%3Cpath d='M36 18 54 36 36 54 18 36Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: cover, 72px 72px;
+  background-position: center, center;
+  background-blend-mode: normal, soft-light;
+  color: #fffaf5;
+  font-size: var(--btn-fs);
   font-weight: 700;
   letter-spacing: 0.02em;
-  box-shadow: 0 16px 28px -18px oklch(0.31 0.115 15 / 0.9);
+  box-shadow:
+    0 1px 0 oklch(1 0 0 / 0.14) inset,
+    0 16px 30px -18px rgba(44, 10, 20, 0.75),
+    0 2px 6px -2px rgba(30, 8, 14, 0.45);
+  text-shadow: 0 1px 8px rgba(20, 6, 10, 0.28);
   transition:
     transform 0.25s var(--ease-suave),
-    background-color 0.25s var(--ease-suave),
-    box-shadow 0.25s var(--ease-suave);
+    box-shadow 0.25s var(--ease-suave),
+    border-color 0.25s var(--ease-suave),
+    filter 0.25s var(--ease-suave);
+  overflow: hidden;
+  isolation: isolate;
+  white-space: nowrap;
 }
-
 .boton-lleno:hover {
-  transform: translateY(-2px);
-  background: var(--color-rosa);
-  box-shadow: 0 20px 34px -18px oklch(0.31 0.115 15 / 0.9);
+  transform: translateY(-1px);
+  border-color: oklch(0.82 0.1 82 / 0.72);
+  box-shadow:
+    0 1px 0 oklch(1 0 0 / 0.2) inset,
+    0 22px 36px -18px rgba(44, 10, 20, 0.82),
+    0 0 0 1px oklch(0.78 0.1 82 / 0.18);
+  filter: saturate(1.03) brightness(1.03);
 }
-
-.boton-pollera {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background-color: var(--color-vino);
-  background-image:
-    linear-gradient(100deg, oklch(0.31 0.115 15 / 0.94), oklch(0.31 0.115 15 / 0.55)),
-    url("/polleras/gala-roja.png");
-  background-position: center, center 42%;
-  background-size: cover;
-  color: #fff;
-  text-shadow: 0 1px 8px oklch(0.16 0.04 15 / 0.5);
+.boton-lleno:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow:
+    0 1px 0 oklch(1 0 0 / 0.1) inset,
+    0 8px 18px -12px rgba(44, 10, 20, 0.75);
 }
-
-.boton-pollera::after {
+.boton-lleno::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: linear-gradient(115deg, transparent 35%, oklch(1 0 0 / 0.18) 50%, transparent 65%);
-  transform: translateX(-120%);
+  z-index: 0;
+  background: linear-gradient(180deg, oklch(1 0 0 / 0.1), transparent 48%);
+  pointer-events: none;
+}
+.boton-lleno::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  background: linear-gradient(115deg, transparent 40%, oklch(1 0 0 / 0.2) 50%, transparent 60%);
+  transform: translateX(-135%);
   transition: transform 0.7s var(--ease-suave);
+  pointer-events: none;
+}
+.boton-lleno:hover::after { transform: translateX(135%); }
+.boton-lleno > * { position: relative; z-index: 1; }
+.boton-lleno:focus-visible,
+.boton-contorno:focus-visible,
+.boton-fantasma:focus-visible,
+.chip-filtro:focus-visible {
+  outline: 2px solid oklch(0.71 0.11 82);
+  outline-offset: 3px;
+}
+.boton-lleno:disabled,
+.boton-lleno[aria-disabled="true"] {
+  opacity: 0.58;
+  cursor: not-allowed;
+  transform: none;
+  filter: grayscale(0.2);
+  box-shadow: none;
 }
 
-.boton-pollera:hover::after {
-  transform: translateX(120%);
-}
-
-.boton-foto {
-  --foto: url("/polleras/gala-roja.png");
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background-color: var(--color-vino);
-  color: #fff;
-  text-shadow: 0 1px 8px oklch(0.16 0.04 15 / 0.5);
-}
-
-.boton-foto::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image:
-    linear-gradient(100deg, oklch(0.31 0.115 15 / 0.93), oklch(0.31 0.115 15 / 0.42)),
-    var(--foto);
-  background-position: center, center 42%;
-  background-size: cover;
-  transition: transform 0.8s var(--ease-suave);
-}
-
-.boton-foto::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(115deg, transparent 35%, oklch(1 0 0 / 0.18) 50%, transparent 65%);
-  transform: translateX(-120%);
-  transition: transform 0.7s var(--ease-suave);
-}
-
-.boton-foto:hover::before {
-  transform: scale(1.06);
-}
-
-.boton-foto:hover::after {
-  transform: translateX(120%);
-}
-
-.boton-foto-gala {
-  --foto: url("/polleras/gala-roja.png");
-}
-
-.boton-foto-oro {
-  --foto: url("/polleras/fiesta-dorada.png");
-}
-
-.boton-foto-azul {
-  --foto: url("/polleras/encaje-azul.png");
-}
-
-.boton-foto-verde {
-  --foto: url("/polleras/diario-verde.png");
-}
-
+/* Compat: mantiene el nombre de clase pero usa el sistema sólido (sin foto). */
+.boton-pollera { --foto-boton: none; }
+.boton-foto { --foto-boton: none; }
+.boton-foto:focus-visible { outline: 2px solid oklch(0.78 0.12 82); outline-offset: 3px; }
+.boton-foto-gala,
+.boton-foto-oro,
+.boton-foto-azul,
+.boton-foto-verde,
+.boton-foto-fiuccia,
+.boton-foto-coquito,
+.boton-foto-negra,
+.boton-foto-naranja { --foto-boton: none; }
 .boton-contorno {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border: 1px solid oklch(0.31 0.115 15 / 0.25);
+  border: 1px solid oklch(0.71 0.11 82 / 0.55);
   border-radius: 999px;
   padding: 0.85rem 1.45rem;
-  background: oklch(1 0 0 / 0.35);
+  background-color: oklch(0.985 0.012 84 / 0.9);
+  background-image:
+    linear-gradient(180deg, oklch(0.995 0.008 84 / 0.96), oklch(0.955 0.03 80 / 0.88)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%236d1239' stroke-width='0.8'%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3Ccircle cx='36' cy='36' r='18'/%3E%3Cpath d='M36 4v12M36 56v12M4 36h12M56 36h12M13 13l8.5 8.5M50.5 50.5 59 59M59 13l-8.5 8.5M21.5 50.5 13 59'/%3E%3Cpath d='M36 18 54 36 36 54 18 36Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, 72px 72px;
+  background-position: center;
+  background-blend-mode: normal, soft-light;
   color: var(--color-vino);
   font-size: 0.84rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+  box-shadow: 0 1px 0 oklch(1 0 0 / 0.9) inset, 0 10px 24px -20px oklch(0.31 0.115 15 / 0.45);
   transition:
     background-color 0.25s var(--ease-suave),
     border-color 0.25s var(--ease-suave),
-    transform 0.25s var(--ease-suave);
+    transform 0.25s var(--ease-suave),
+    box-shadow 0.25s var(--ease-suave),
+    color 0.25s var(--ease-suave);
+  position: relative;
+  overflow: hidden;
 }
-
 .boton-contorno:hover {
-  background: oklch(1 0 0 / 0.8);
-  border-color: var(--color-vino);
+  background-color: oklch(1 0 0 / 0.98);
+  border-color: oklch(0.58 0.1 78);
   transform: translateY(-2px);
+  box-shadow: 0 1px 0 oklch(1 0 0 / 0.98) inset, 0 16px 28px -18px oklch(0.31 0.115 15 / 0.45);
+}
+.boton-contorno:active { transform: translateY(0) scale(0.985); }
+.boton-contorno:disabled, .boton-contorno[aria-disabled="true"] { opacity: 0.58; cursor: not-allowed; transform: none; }
+
+/* Variante fantasma: mínima, para acciones secundarias sin perder coherencia. */
+.boton-fantasma {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  padding: 0.7rem 1rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-vino);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: background-color 0.2s var(--ease-suave), border-color 0.2s var(--ease-suave), transform 0.2s var(--ease-suave), color 0.2s var(--ease-suave);
+}
+.boton-fantasma:hover {
+  background: oklch(0.31 0.115 15 / 0.06);
+  border-color: oklch(0.71 0.11 82 / 0.28);
+  transform: translateY(-1px);
+}
+.boton-fantasma:active { transform: translateY(0); }
+
+/* Tamaños reutilizables */
+.boton-sm { --btn-py: 0.65rem; --btn-px: 1rem; --btn-fs: 0.74rem; padding: 0.65rem 1rem; font-size: 0.74rem; }
+.boton-lg { --btn-py: 1rem; --btn-px: 1.8rem; --btn-fs: 0.9rem; padding: 1rem 1.8rem; font-size: 0.9rem; }
+
+/* Chip decorado reutilizable (filtros/sugerencias) */
+.chip-pollera {
+  border-color: oklch(0.71 0.11 82 / 0.35);
+  background-color: oklch(0.995 0.006 84 / 0.78);
+  background-image:
+    linear-gradient(180deg, oklch(1 0 0 / 0.72), oklch(0.973 0.018 84 / 0.6)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%236d1239' stroke-width='0.8'%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3Ccircle cx='36' cy='36' r='18'/%3E%3Cpath d='M36 4v12M36 56v12M4 36h12M56 36h12M13 13l8.5 8.5M50.5 50.5 59 59M59 13l-8.5 8.5M21.5 50.5 13 59'/%3E%3Cpath d='M36 18 54 36 36 54 18 36Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, 64px 64px;
+  background-blend-mode: normal, soft-light;
+  color: var(--color-vino);
+  box-shadow: 0 1px 0 oklch(1 0 0 / 0.7) inset;
+}
+.chip-pollera:hover {
+  border-color: oklch(0.6 0.1 78);
+  background-color: oklch(1 0 0 / 0.95);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -14px oklch(0.31 0.115 15 / 0.45);
+}
+.chip-pollera[aria-pressed="true"] {
+  background-image: linear-gradient(135deg, oklch(0.34 0.12 15), oklch(0.27 0.1 13));
+  border-color: oklch(0.71 0.11 82 / 0.55);
+  color: #fffaf5;
+  box-shadow: 0 1px 0 oklch(1 0 0 / 0.14) inset, 0 12px 20px -14px oklch(0.31 0.115 15 / 0.75);
 }
 
 .chip-filtro {
@@ -265,28 +320,34 @@ body {
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  border: 1px solid oklch(0.31 0.115 15 / 0.16);
+  border: 1px solid oklch(0.71 0.11 82 / 0.35);
   border-radius: 999px;
   padding: 0.5rem 0.9rem;
-  background: oklch(1 0 0 / 0.55);
-  color: oklch(0.31 0.115 15 / 0.78);
+  background-color: oklch(0.995 0.006 84 / 0.78);
+  background-image:
+    linear-gradient(180deg, oklch(1 0 0 / 0.72), oklch(0.973 0.018 84 / 0.6)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%236d1239' stroke-width='0.8'%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3Ccircle cx='36' cy='36' r='18'/%3E%3Cpath d='M36 4v12M36 56v12M4 36h12M56 36h12M13 13l8.5 8.5M50.5 50.5 59 59M59 13l-8.5 8.5M21.5 50.5 13 59'/%3E%3Cpath d='M36 18 54 36 36 54 18 36Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, 64px 64px;
+  background-blend-mode: normal, soft-light;
+  color: var(--color-vino);
   font-size: 0.72rem;
   font-weight: 700;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
+  box-shadow: 0 1px 0 oklch(1 0 0 / 0.7) inset;
+  transition: background-color 0.2s var(--ease-suave), border-color 0.2s var(--ease-suave), color 0.2s var(--ease-suave), transform 0.2s var(--ease-suave), box-shadow 0.2s var(--ease-suave);
 }
-
 .chip-filtro:hover {
-  border-color: oklch(0.54 0.17 4 / 0.4);
-  color: var(--color-vino);
+  border-color: oklch(0.6 0.1 78);
+  background-color: oklch(1 0 0 / 0.96);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -14px oklch(0.31 0.115 15 / 0.45);
 }
-
 .chip-filtro[aria-pressed="true"] {
-  border-color: var(--color-vino);
-  background: var(--color-vino);
-  color: #fff;
+  border-color: oklch(0.71 0.11 82 / 0.55);
+  background-image: linear-gradient(135deg, #4a0e1a 0%, #6b1628 100%);
+  background-size: cover;
+  color: #fffaf5;
+  text-shadow: 0 1px 6px rgba(20, 6, 10, 0.25);
+  box-shadow: 0 1px 0 oklch(1 0 0 / 0.14) inset, 0 12px 20px -14px rgba(44, 10, 20, 0.65);
 }
 
 .chip-filtro-todos {
@@ -477,12 +538,16 @@ dialog::backdrop {
   .equipo a,
   .foto-pollera,
   .boton-lleno,
+  .boton-lleno::after,
   .boton-contorno,
-  .boton-pollera::after,
-  .boton-foto::before,
-  .boton-foto::after {
-    animation: none;
-    transition: none;
+  .boton-fantasma,
+  .chip-filtro {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .boton-lleno::after {
+    display: none !important;
   }
 }
 
@@ -533,4 +598,52 @@ dialog::backdrop {
     radial-gradient(circle at 8% 18%, oklch(0.66 0.15 12 / 0.14), transparent 32%),
     linear-gradient(135deg, #fffbeb 0%, #fff7ed 46%, #fff1f2 100%);
   background-size: 120px 120px, auto, auto, auto;
+}
+
+/* Modal decorado: fondo cálido con motivo de encaje de pollera en baja opacidad. */
+.modal-pollera {
+  background-color: oklch(0.985 0.014 84);
+  background-image:
+    radial-gradient(circle at 85% 10%, oklch(0.71 0.11 82 / 0.18), transparent 34%),
+    radial-gradient(circle at 10% 90%, oklch(0.66 0.15 12 / 0.12), transparent 32%),
+    linear-gradient(180deg, oklch(0.99 0.012 84 / 0.98), oklch(0.965 0.026 80 / 0.96));
+}
+
+.modal-pollera::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%236d1239' stroke-width='0.8'%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3Ccircle cx='36' cy='36' r='18'/%3E%3Cpath d='M36 4v12M36 56v12M4 36h12M56 36h12M13 13l8.5 8.5M50.5 50.5 59 59M59 13l-8.5 8.5M21.5 50.5 13 59'/%3E%3Cpath d='M36 18 54 36 36 54 18 36Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.modal-pollera::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.35rem;
+  background: linear-gradient(90deg, var(--color-vino), var(--color-rosa) 55%, var(--color-oro));
+  pointer-events: none;
+}
+
+/* Botón con foto real de alquiler + velo vino para mantener contraste */
+.boton-lleno.boton-foto-alquiler {
+  background-color: #4a0e1a;
+  background-image:
+    linear-gradient(
+      135deg,
+      rgba(58, 11, 22, 0.88) 0%,
+      rgba(92, 18, 34, 0.78) 55%,
+      rgba(45, 9, 17, 0.90) 100%
+    ),
+    url("/alquiler/montuna-santena-fiuccia-xl.jpg");
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  background-blend-mode: normal, normal;
+  text-shadow: 0 1px 10px rgba(20, 6, 10, 0.7);
 }

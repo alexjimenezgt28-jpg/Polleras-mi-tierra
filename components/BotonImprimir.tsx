@@ -5,7 +5,7 @@ export default function BotonImprimir() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="boton-contorno !px-4 !py-2 !text-sm"
+      className="boton-contorno boton-sm !px-4 !py-2 !text-sm"
     >
       Imprimir hoja del día
     </button>

@@ -171,7 +171,7 @@ model Notificacion {
 }
 
 // Evidencia de consentimiento: una fila por documento aceptado. Permite probar
-// qué versión y texto exacto aceptó cada persona, desde qué canal e IP.
+// quAc versiA3n y texto exacto aceptA3 cada persona, desde quAc canal e IP.
 model Consentimiento {
   id         String   @id @onCreate(uuid())
   grupoId    String
@@ -190,4 +190,25 @@ model Consentimiento {
   @@index([reservaId])
   @@index([correo])
   @@map("consentimientos")
+}
+
+// Prendas del mA3dulo de ventas. Se separa de Pollera porque el flujo es distinto:
+// aquA- no hay reservas/bloqueo por fecha, solo disponibilidad de venta.
+model PrendaVenta {
+  id          String   @id @onCreate(uuid())
+  nombre      String
+  categoria   String
+  talla       String
+  color       String
+  descripcion String
+  estilo      String
+  precio      Decimal(precision: 10, scale: 2)
+  imagenUrl   String?
+  // Permite retirar una pieza del catA�logo sin borrar su historial.
+  activa      Boolean  @default(true)
+  // Marca piezas ya vendidas para mostrarlas como no disponibles.
+  vendida     Boolean  @default(false)
+  creadoEn    temporal.CreatedAt
+
+  @@map("prendas_venta")
 }

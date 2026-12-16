@@ -1,59 +1,59 @@
-# Presentación final (5 láminas, 4 minutos)
+# Presentaci?n final (5 l?minas, 4 minutos)
 
-Láminas generadas: `docs/presentacion-final.pptx` y `docs/presentacion-final.pdf`. Capturas de respaldo en `docs/capturas/`.
+L?minas generadas: `docs/presentacion-final.pptx` y `docs/presentacion-final.pdf`. Capturas de respaldo en `docs/capturas/`.
 
-**Pendiente:** este guion ya refleja el estado actual, pero el PPTX y el PDF deben regenerarse para que coincidan (123 pruebas, Look Builder, legal y seguridad).
+**Nota:** PPTX/PDF regenerados para coincidir con el estado actual (155 pruebas, Look Builder, legal/seguridad, notificaciones).
 
 ## Reparto del tiempo
 
 | Parte | Tiempo |
 | --- | --- |
-| Problema y solución | 60 segundos |
+| Problema y soluci?n | 60 segundos |
 | Arquitectura | 45 segundos |
 | Entregables y AI Log | 45 segundos |
 | Demo | 75 segundos |
 | Cierre | 15 segundos |
 
-## Lámina 1. Problema y propuesta
+## L?mina 1. Problema y propuesta
 
-- Título: Polleras de Mi Tierra, gestión digital de alquiler y venta.
+- T?tulo: Polleras de Mi Tierra, gesti?n digital de alquiler y venta.
 - Problema: dobles reservas, solicitudes dispersas y agenda sin control.
-- Propuesta: una app que centraliza catálogo, solicitudes y agenda.
+- Propuesta: una app web que centraliza cat?logo, solicitudes y agenda.
 - Usuarios: clienta y equipo del taller.
 
-## Lámina 2. La solución en acción
+## L?mina 2. La soluci?n en acci?n
 
-- Catálogo de alquiler y venta con filtros.
+- Cat?logo de alquiler y venta con filtros.
 - Look Builder: pollera sola o con prendas y tembleques, accesorios y total en tiempo real.
-- Solicitud en línea con consentimiento legal y confirmación de depósito.
-- Agenda de prueba, entrega y devolución.
+- Solicitud en l?nea con consentimiento legal y confirmaci?n de dep?sito.
+- Agenda de prueba, entrega y devoluci?n.
 - Avisos por correo con enlace firmado.
-- Cumplimiento: términos, privacidad, cookies y reembolso.
-- Imagen sugerida: captura del catálogo, del Look Builder y del panel del equipo.
+- Cumplimiento: t?rminos, privacidad, cookies y reembolso.
+- Imagen sugerida: captura del cat?logo, del Look Builder y del panel del equipo.
 
-## Lámina 3. Arquitectura
+## L?mina 3. Arquitectura
 
 - Mostrar el diagrama original y el final de `docs/arquitectura.md`.
-- Explicar en una frase: interfaz, acciones, lógica de negocio y base de datos.
+- Explicar en una frase: interfaz, acciones, l?gica de negocio y base de datos.
 - Mencionar el modelo de datos (`src/prisma/contract.prisma`) y el diagrama ER.
 - Mencionar el modo ejemplo sin base de datos.
-- Mencionar el enlace firmado del correo y la seguridad: sesión del equipo, rate limit y cabeceras.
+- Mencionar el enlace firmado del correo y la seguridad: sesi?n del equipo, rate limit y cabeceras.
 
-## Lámina 4. Entregables seleccionados y AI Development Log
+## L?mina 4. Entregables seleccionados y AI Development Log
 
-Elegir cuatro elementos de la sección "Entregar":
+Elegir cuatro elementos de la secci?n "Entregar":
 
 1. Repositorio con branches y commits identificables.
 2. Modelo de datos (`src/prisma/contract.prisma`).
-3. Pruebas automatizadas (123 pruebas con Vitest).
+3. Pruebas automatizadas (155 pruebas, 15 archivos, Vitest + CI).
 4. AI Development Log (`docs/ai-development-log.md`).
 
-Explicar en una frase qué hizo cada agente y cómo se verificó.
+Explicar en una frase qu? hizo cada agente y c?mo se verific? (persona dirige, agentes ejecutan).
 
-## Lámina 5. Resultados y aprendizajes
+## L?mina 5. Resultados y aprendizajes
 
-- Calidad: lint, tipos, 123 pruebas y build en verde.
-- Regla clave: la fecha se aparta solo al confirmar el depósito.
+- Calidad: lint, tipos, 155 pruebas, build y check:secrets en verde (CI).
+- Regla clave: la fecha se aparta solo al confirmar el dep?sito.
 - Aprendizaje: la IA acelera, pero la persona define y valida las reglas.
 - Cierre: preguntas del grupo y del profesor.
 
@@ -62,32 +62,41 @@ Explicar en una frase qué hizo cada agente y cómo se verificó.
 1. Abrir `/catalogo?modulo=alquiler` y aplicar un filtro por color y talla (10 s).
 2. Abrir `/look`, elegir pollera y modalidad sola o combo (20 s).
 3. Solicitar la reserva marcando el consentimiento (15 s).
-4. Entrar a `/equipo` y confirmar el depósito (20 s).
-5. Mostrar que la fecha queda ocupada en el catálogo (10 s).
+4. Entrar a `/equipo` y confirmar el dep?sito (20 s).
+5. Mostrar que la fecha queda ocupada en el cat?logo (10 s).
 
 Consejos:
 
 - Tener la app ya abierta y con datos de ejemplo cargados.
-- Tener a mano el código de equipo configurado, sin mostrarlo en pantalla.
+- Tener a mano el c?digo de equipo configurado, sin mostrarlo en pantalla.
 - No escribir datos largos en vivo; usar un nombre corto.
 - Si falla la red, mostrar el respaldo en capturas.
 
 ## Preguntas probables y respuestas cortas
 
-- **¿Qué evita las dobles reservas?** Un bloqueo único por pollera y fecha.
-- **¿Cuándo se aparta la fecha?** Solo al confirmar el depósito.
-- **¿Qué pasa sin base de datos?** La app funciona en modo ejemplo con datos en memoria.
-- **¿Cómo se cuidó la calidad?** Con pruebas automatizadas y revisión en cada cambio.
-- **¿Qué hizo la IA y qué la persona?** La persona definió reglas y aprobó; los agentes implementaron y probaron.
-- **¿Cómo protegen los datos?** Consentimiento trazable, páginas legales, sesión firmada, rate limit y cabeceras. Los datos de la clienta están pendientes.
-- **¿El depósito es reembolsable?** No; se informa en la política y se reconcilia contra el precio vigente.
-- **¿Usaron MCP?** No en el runtime; la IA se usó en el desarrollo. Si se integra IA al producto, se evaluaría MCP.
-- **¿Qué falta para cerrar?** Commit/push y revisión del PR, presentación actualizada, ensayo de demo y datos de la clienta.
+### Arquitectura
+- **?C?mo est? organizada la arquitectura?** Interfaz (Next.js/React) ? acciones/API ? l?gica de negocio (`lib/`) ? datos (Prisma/PostgreSQL). Hay diagrama original y final + ER en `docs/arquitectura.md`.
+- **?Qu? pasa sin base de datos?** Funciona en modo ejemplo con datos en memoria, ideal para demo sin exponer datos reales.
+
+### Reglas de negocio
+- **?Qu? evita las dobles reservas?** Un bloqueo ?nico por pollera y fecha; la fecha se aparta SOLO al confirmar el dep?sito.
+- **?El dep?sito es reembolsable?** No; se informa en la pol?tica y se valida contra el precio vigente.
+- **?Cu?ndo se aparta la fecha?** Solo al confirmar el dep?sito (regla central).
+
+### Multiagentes / skills
+- **?Qu? hizo la IA y qu? la persona?** La persona (jefe/director) defini? reglas, prioriz? y aprob?; agentes con roles (an?lisis, backend, frontend, pruebas, docs) implementaron y documentaron.
+- **?Usaron skills/MCP?** S? skills/markdowns (`.opencode/skills/`, `specs/`, `AGENTS.md`) para guiar al agente. MCP no se us? en el runtime del producto; si se integra IA al producto se evaluar?a.
+
+### Pruebas
+- **?C?mo se cuid? la calidad?** 155 pruebas (15 archivos, Vitest) + CI con lint, typecheck, test, build y check:secrets; adem?s code review en PRs.
+
+### Seguridad
+- **?C?mo protegen los datos?** Consentimiento trazable, p?ginas legales (Ley 81/2019), sesi?n firmada del equipo, rate limit, cabeceras y validaci?n; secretos fuera del repo (check:secrets). Datos reales de la clienta pendientes de confirmaci?n.
 
 ## Antes de exponer
 
-- [ ] Regenerar `docs/presentacion-final.pptx` y `docs/presentacion-final.pdf`.
-- [ ] Verificar que sean 5 láminas y que el tiempo no supere 4 minutos.
+- [x] Regenerar `docs/presentacion-final.pptx` y `docs/presentacion-final.pdf`.
+- [ ] Verificar que sean 5 l?minas y que el tiempo no supere 4 minutos.
 - [ ] Ensayar la demo completa con datos de ejemplo.
-- [ ] Tener las capturas de respaldo abiertas en otra pestaña.
-- [ ] Probar el acceso a `/equipo` antes de la exposición.
+- [ ] Tener las capturas de respaldo abiertas en otra pesta?a.
+- [ ] Probar el acceso a `/equipo` antes de la exposici?n.

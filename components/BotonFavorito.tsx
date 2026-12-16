@@ -1,8 +1,9 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import ModalSeleccionColeccion from "@/components/ModalSeleccionColeccion";
+import Tooltip from "@/components/Tooltip";
 import { useCloset } from "@/components/useCloset";
 import { estaEnCloset, type ItemColeccion } from "@/lib/favoritos";
 
@@ -40,10 +41,11 @@ export default function BotonFavorito({
 }) {
   const { closet } = useCloset();
   const [abierto, setAbierto] = useState(false);
-  // Confirmación efímera en el propio carrito: rebote + check verde.
+  // Confirmaci?n ef?mera en el propio carrito: rebote + check verde.
   const [guardado, setGuardado] = useState(false);
   const activo = estaEnCloset(closet, favorito.tipo, favorito.id);
   const estabaActivo = useRef(activo);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     // Solo animamos cuando la pieza pasa de ausente a guardada, para no
@@ -62,32 +64,33 @@ export default function BotonFavorito({
   const base = guardado
     ? "border-emerald-500/60 bg-emerald-600 text-white"
     : flotante
-      ? "border-crema/45 bg-vino/55 text-crema backdrop-blur hover:border-crema hover:bg-crema hover:text-vino"
-      : "border-vino/20 bg-white/75 text-vino hover:border-rosa hover:bg-rosa hover:text-crema";
+      ? "border-oro/45 bg-vino/60 text-crema backdrop-blur-md hover:border-crema hover:bg-crema hover:text-vino shadow-[0_10px_24px_-14px_oklch(0.2_0.05_15/0.9)]"
+      : "border-oro/35 bg-crema/85 text-vino hover:border-vino/35 hover:bg-white hover:text-vino shadow-[0_8px_18px_-14px_oklch(0.31_0.115_15/0.55)]";
 
   return (
     <>
-      <motion.button
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.94 }}
-        type="button"
-        aria-pressed={activo}
-        aria-label={activo ? `Administrar ${favorito.nombre} en mis listas` : `Guardar ${favorito.nombre} en una lista`}
-        title={guardado ? "Guardada" : activo ? "Guardada en mis listas" : "Agregar a una lista"}
-        onClick={() => setAbierto(true)}
-        className={`inline-flex items-center justify-center gap-2 rounded-full border transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rosa/50 focus-visible:ring-offset-2 focus-visible:ring-offset-crema ${base} ${
-          conTexto ? "px-4 py-2 text-xs font-bold" : "size-10"
-        } ${className}`}
-      >
-        <motion.span
-          className="grid place-items-center"
-          animate={guardado ? { y: [0, -7, 0], scale: [1, 1.2, 1] } : { y: 0, scale: 1 }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
+      <Tooltip texto={guardado ? "Guardada" : activo ? "Ver en mis listas" : "Guardar en mis polleras"}>
+        <motion.button
+          whileHover={reduce ? undefined : { scale: 1.05 }}
+          whileTap={reduce ? undefined : { scale: 0.96 }}
+          type="button"
+          aria-pressed={activo}
+          aria-label={activo ? `Administrar ${favorito.nombre} en mis listas` : `Guardar ${favorito.nombre} en una lista`}
+          onClick={() => setAbierto(true)}
+          className={`inline-flex items-center justify-center gap-2 rounded-full border transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rosa/50 focus-visible:ring-offset-2 focus-visible:ring-offset-crema ${base} ${
+            conTexto ? "px-4 py-2 text-xs font-bold" : "size-10"
+          } ${className}`}
         >
-          {guardado ? <IconoCheck /> : <IconoCarrito lleno={activo} />}
-        </motion.span>
-        {conTexto ? <span>{guardado ? "¡Guardada!" : activo ? "En mis listas" : "Agregar a mis polleras"}</span> : null}
-      </motion.button>
+          <motion.span
+            className="grid place-items-center"
+            animate={guardado && !reduce ? { y: [0, -5, 0], scale: [1, 1.15, 1] } : { y: 0, scale: 1 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+          >
+            {guardado ? <IconoCheck /> : <IconoCarrito lleno={activo} />}
+          </motion.span>
+          {conTexto ? <span>{guardado ? "¡Guardada!" : activo ? "En mis listas" : "Agregar a mis polleras"}</span> : null}
+        </motion.button>
+      </Tooltip>
       <span className="sr-only" role="status" aria-live="polite">
         {guardado ? "Guardada en tus listas" : ""}
       </span>

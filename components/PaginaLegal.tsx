@@ -1,4 +1,4 @@
-import CabeceraModulo from "@/components/CabeceraModulo";
+﻿import CabeceraModulo from "@/components/CabeceraModulo";
 import PaginaModulo from "@/components/PaginaModulo";
 import type { DocumentoLegal } from "@/lib/legal-contenido";
 
@@ -49,3 +49,6 @@ export default function PaginaLegal({ documento }: { documento: DocumentoLegal }
     </PaginaModulo>
   );
 }
+
+
+

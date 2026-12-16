@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'5f21a0dcec3e8679a3b03800626e2ee100c48d6b6cf843b0cc3005cb691b23d2'>;
+  StorageHashBase<'58032364334fcb8dc8b1954c41a5d46213d4d0cf17adec2c4f91b62d29d8c407'>;
 export type ExecutionHash =
-  ExecutionHashBase<'577ee2d4ac99b6d352e7f7f378a5ec94bc1fadcd455f293452aef79888e5957e'>;
+  ExecutionHashBase<'c4d56a39fecb61b5cdf2f945ff9c1363e55cec34d4177ba2d47cd26ed18d0474'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -447,6 +447,21 @@ export namespace Models {
     pollera: public_Pollera;
     readonly [RelationKeys]?: 'accesorio' | 'pollera';
   };
+  export type public_PrendaVenta = {
+    activa: FieldOutputTypes['public']['PrendaVenta']['activa'];
+    categoria: FieldOutputTypes['public']['PrendaVenta']['categoria'];
+    color: FieldOutputTypes['public']['PrendaVenta']['color'];
+    creadoEn: FieldOutputTypes['public']['PrendaVenta']['creadoEn'];
+    descripcion: FieldOutputTypes['public']['PrendaVenta']['descripcion'];
+    estilo: FieldOutputTypes['public']['PrendaVenta']['estilo'];
+    id: FieldOutputTypes['public']['PrendaVenta']['id'];
+    imagenUrl: FieldOutputTypes['public']['PrendaVenta']['imagenUrl'];
+    nombre: FieldOutputTypes['public']['PrendaVenta']['nombre'];
+    precio: FieldOutputTypes['public']['PrendaVenta']['precio'];
+    talla: FieldOutputTypes['public']['PrendaVenta']['talla'];
+    vendida: FieldOutputTypes['public']['PrendaVenta']['vendida'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Reserva = {
     actualizadoEn: FieldOutputTypes['public']['Reserva']['actualizadoEn'];
     avisoEnviadoEn: FieldOutputTypes['public']['Reserva']['avisoEnviadoEn'];
@@ -498,6 +513,7 @@ export declare const models: {
     Notificacion: Models.public_Notificacion;
     Pollera: Models.public_Pollera;
     PolleraAccesorio: Models.public_PolleraAccesorio;
+    PrendaVenta: Models.public_PrendaVenta;
     Reserva: Models.public_Reserva;
     Usuario: Models.public_Usuario;
   };
@@ -1075,6 +1091,96 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly prendas_venta: {
+              columns: {
+                readonly activa: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly categoria: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly color: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly creadoEn: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly descripcion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly estilo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly imagenUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly nombre: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly precio: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly talla: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly vendida: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly reservas: {
               columns: {
                 readonly actualizadoEn: {
@@ -1394,6 +1500,10 @@ type ContractBase = Omit<
       readonly model: 'PolleraAccesorio';
     };
     readonly polleras: { readonly namespace: 'public' & NamespaceId; readonly model: 'Pollera' };
+    readonly prendas_venta: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PrendaVenta';
+    };
     readonly reservas: { readonly namespace: 'public' & NamespaceId; readonly model: 'Reserva' };
     readonly usuarios: { readonly namespace: 'public' & NamespaceId; readonly model: 'Usuario' };
   };
@@ -1903,6 +2013,85 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly PrendaVenta: {
+            readonly fields: {
+              readonly activa: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly categoria: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly color: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly creadoEn: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly descripcion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly estilo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly imagenUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nombre: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly precio: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                };
+              };
+              readonly talla: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly vendida: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'prendas_venta';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly activa: { readonly column: 'activa' };
+                readonly categoria: { readonly column: 'categoria' };
+                readonly color: { readonly column: 'color' };
+                readonly creadoEn: { readonly column: 'creadoEn' };
+                readonly descripcion: { readonly column: 'descripcion' };
+                readonly estilo: { readonly column: 'estilo' };
+                readonly id: { readonly column: 'id' };
+                readonly imagenUrl: { readonly column: 'imagenUrl' };
+                readonly nombre: { readonly column: 'nombre' };
+                readonly precio: { readonly column: 'precio' };
+                readonly talla: { readonly column: 'talla' };
+                readonly vendida: { readonly column: 'vendida' };
+              };
+            };
+          };
           readonly Reserva: {
             readonly fields: {
               readonly actualizadoEn: {
@@ -2379,6 +2568,26 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'polleras';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'prendas_venta';
+            readonly field: 'creadoEn';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'prendas_venta';
             readonly field: 'id';
             readonly namespace: 'public';
           };

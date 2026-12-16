@@ -1,75 +1,57 @@
-# Temas aplicados del semestre
+﻿# Temas aplicados del semestre (16 laboratorios)
 
-**Propósito:** demostrar que el proyecto cubre los conceptos del curso y del ciclo sugerido por la guía del Proyecto Final.
+**Propósito:** evidenciar que el proyecto aplica los conceptos practicados en los 16 laboratorios del curso (Tópicos Especiales II / DSaIA, 1GS-241) y el ciclo sugerido por la guía del Proyecto Final.
 
-**Nota importante:** la guía pide cubrir los conceptos practicados en los **16 laboratorios**, pero no enumera cuáles son. Esta tabla cubre los conceptos explícitos de la guía y los del ciclo sugerido. Las filas marcadas como **Confirmar** deben validarse contra el programa real de laboratorios antes de la entrega.
+**Nota:** la guía no enumera los nombres oficiales de los 16 laboratorios; la tabla los mapea por concepto (Lab 1–16) con evidencia verificable en este repositorio. Si el sílabo usa una nomenclatura distinta, ajustar solo la columna "Tema del laboratorio" conservando la evidencia.
 
-## 1. Ciclo de vida del software
+## Mapeo Lab 1–16 → evidencia
 
-| Concepto | Evidencia en el proyecto | Estado |
+| Lab | Tema del laboratorio (concepto aplicado) | Evidencia en el proyecto | Estado |
+| --- | --- | --- | --- |
+| 1 | IA generativa aplicada al desarrollo: definición del problema y alcance del producto | `specs/outcome.md` (necesidad, usuarios, módulos, fuera de alcance) | Cubierto |
+| 2 | Ingeniería de prompts / instrucciones para agentes (contexto, restricciones, reglas) | `AGENTS.md` (reglas operativas), `docs/ai-development-log.md` (decisiones humanas vs. agente) | Cubierto |
+| 3 | Requerimientos y criterios de aceptación | `specs/business-rules.md`, `specs/acceptance-criteria.md` (CA-01…CA-11) | Cubierto |
+| 4 | Backlog, issues y planificación del trabajo | Issues GitHub #1–#15 (solo #7 abierto: ensayo demo), `docs/estado-entrega.md` | Cubierto |
+| 5 | Modelado de datos y contrato de dominio | `src/prisma/contract.prisma`, `src/prisma/contract.json/.d.ts`, diagrama ER en `docs/arquitectura.md` | Cubierto |
+| 6 | Arquitectura de software (alto nivel, capas, componentes) | `docs/arquitectura.md` (original + final + ER), `specs/architecture.md`, imagen `docs/arquitectura-alto-nivel-original.png` | Cubierto |
+| 7 | Desarrollo backend / lógica de negocio (reglas, validaciones, servicios) | `lib/reservas.ts`, `lib/precios.ts`, `lib/disponibilidad.ts`, `lib/seguridad.ts`, `app/api/` | Cubierto |
+| 8 | Desarrollo frontend / UX-UI (componentes, navegación, formularios) | `app/` (catálogo, alquiler, ventas, look builder, equipo, legal), `components/` (`CabeceraModulo`, `PaginaLegal`, `BarraFiltros`, etc.) | Cubierto |
+| 9 | Trabajo agéntico multiagente (roles y coordinación) | Roles Análisis/Backend/Frontend/Pruebas/Documentación en `docs/ai-development-log.md`; persona como jefe/director | Cubierto |
+| 10 | Skills y Markdown como artefactos de apoyo al agente | `.opencode/skills/polleras-proyecto/SKILL.md`, `.opencode/skills/polleras-gobernanza/SKILL.md`, `specs/*.md` | Cubierto |
+| 11 | Integraciones y MCP (decisión de uso/no uso según necesidad) | Sin IA en runtime; correo (Resend/Mailjet) y Prisma/PostgreSQL como integraciones reales. Decisión MCP documentada en `docs/ai-development-log.md` | Cubierto (MCP no aplica al runtime) |
+| 12 | Control de versiones con Git (ramas, commits identificables) | Ramas `main`/`feat/entrega-final-2026`/`respaldo/*`; commits `[Agente]` y `[Humano]` (`git log`) | Cubierto |
+| 13 | Pull Requests y revisión de código | PRs #12, #16, #17 mergeados a `main` (historial en `git log`); plantillas en `.github/PULL_REQUEST_TEMPLATE.md` | Cubierto |
+| 14 | Pruebas automatizadas (unitarias) y calidad | 15 archivos, 155 pruebas (`lib/__tests__/`, Vitest), `npm run lint`/`typecheck`/`test`/`build` en CI | Cubierto |
+| 15 | CI/CD, seguridad y gobernanza del repositorio | `.github/workflows/ci.yml`, `scripts/scan-secrets.mjs`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `CONTRIBUTING.md`, plantillas de issue | Cubierto |
+| 16 | Despliegue, demo, feedback y mejora continua | `npm run build`/`start`, modo ejemplo sin BD, `docs/presentacion.md` + PDF/PPTX, `docs/capturas/`, `CHANGELOG.md`; feedback del ensayo pendiente (Issue #7) | Parcial (ensayo/demo pendiente) |
+
+## Cobertura del ciclo sugerido por la guía
+
+| Fase | Evidencia | Estado |
 | --- | --- | --- |
-| Idea y descubrimiento | `specs/outcome.md`, `README.md`, `docs/estado-entrega.md` | Cubierto |
+| Idea / descubrimiento | `specs/outcome.md`, `README.md` | Cubierto |
 | Requerimientos | `specs/business-rules.md`, `specs/acceptance-criteria.md` | Cubierto |
-| Backlog y priorización | Issues #1–#15 en GitHub, `docs/estado-entrega.md` | Cubierto (falta backlog formal) |
+| Backlog | Issues GitHub, `docs/estado-entrega.md` | Cubierto |
 | UX/UI | `app/`, `components/`, `docs/capturas/` | Cubierto |
-| Arquitectura | `specs/architecture.md`, `docs/arquitectura.md` (original, final y ER) | Cubierto |
+| Arquitectura | `specs/architecture.md`, `docs/arquitectura.md` | Cubierto |
 | Desarrollo | `app/`, `components/`, `lib/`, `src/prisma/` | Cubierto |
-| Code review | PR #12 abierto, sin revisión registrada | Parcial |
-| Testing | 123 pruebas, 11 grupos, `vitest.config.ts`, CI | Cubierto |
-| Deployment | Solo CI en `.github/workflows/ci.yml`; sin Dockerfile ni configuración de despliegue | Pendiente |
-| Feedback y mejoras | `docs/ai-development-log.md`, `CHANGELOG.md`; falta registrar el feedback del ensayo | Parcial |
+| Code review | PRs #12/#16/#17 mergeados; checklist de revisión en plantilla PR | Cubierto |
+| Testing | 155 pruebas, 15 archivos, CI verde | Cubierto |
+| Deployment | Build de producción y modo ejemplo; sin Dockerfile/Vercel productivo documentado | Parcial |
+| Feedback y mejoras | `docs/ai-development-log.md`, `CHANGELOG.md`; falta registrar feedback del ensayo | Parcial |
 
-## 2. Trabajo agéntico e IA
+## Conceptos transversales cumplidos (guía)
 
-| Concepto | Evidencia en el proyecto | Estado |
-| --- | --- | --- |
-| Multiagentes con roles | `AGENTS.md` y `docs/ai-development-log.md` (Análisis, Backend, Frontend, Pruebas, Documentación) | Cubierto |
-| Persona como jefe/director | La persona define alcance, reglas y aprueba; los agentes implementan y verifican | Cubierto |
-| LLMs local/nube | `docs/ai-development-log.md`; no se registran los modelos exactos usados | Parcial |
-| MCP | No se integró IA en el runtime del producto; la decisión está documentada en el AI Log | Cubierto (no aplica) |
-| Skills / Markdowns | `.opencode/skills/polleras-proyecto/`, `.opencode/skills/polleras-gobernanza/`, `specs/*.md` | Cubierto |
-| Cualquier lenguaje | TypeScript estricto + Next.js 16 | Cubierto |
+- **Multiagentes con rol definido:** sí (`AGENTS.md`, AI Development Log).
+- **Persona como jefe/director:** sí (decisiones y validación humana registradas).
+- **LLMs local/nube:** se usaron LLMs en modo agente (nube) para apoyo; no forman parte del runtime del producto.
+- **MCP:** no requerido por el dominio; se documentó la decisión (no aplica al runtime).
+- **Skills / Markdowns:** sí (`.opencode/skills/`, `specs/`, `AGENTS.md`).
+- **Lenguaje:** TypeScript (estricto) + Next.js 16 / React 19.
 
-## 3. Ingeniería y calidad
+## Brechas reales (para cerrar)
 
-| Concepto | Evidencia en el proyecto | Estado |
-| --- | --- | --- |
-| Git con branches | `main`, `feat/actual-diseno-2026`, PR #12 | Parcial (trabajo reciente sin commit) |
-| Issues | Issues #1–#15; 4 abiertos (#7, #13, #14, #15) | Cubierto |
-| Commits identificables | Mayoría `[Agente]`; falta al menos un commit `[Humano]` | Parcial |
-| Pull Requests | PR #12 abierto y con CI verde; sin review ni merge | Parcial |
-| Historial de cambios | `CHANGELOG.md` | Cubierto |
-| Pruebas unitarias | `lib/__tests__/` (11 archivos, 123 pruebas) | Cubierto |
-| Modelo de datos | `src/prisma/contract.prisma` + diagrama ER en `docs/arquitectura.md` | Cubierto |
-| README | `README.md` con puesta en marcha, comandos y documentación | Cubierto |
-| AI Development Log | `docs/ai-development-log.md` y `specs/ai-log.md` | Cubierto |
-| Specs | `specs/` (outcome, architecture, business-rules, api, acceptance-criteria, ai-log) | Cubierto |
-
-## 4. Producto, negocio y cumplimiento
-
-| Concepto | Evidencia en el proyecto | Estado |
-| --- | --- | --- |
-| Problema y necesidad | Dobles reservas, solicitudes dispersas y agenda sin control | Cubierto |
-| Reglas de negocio | Depósito no reembolsable, bloqueo por pollera y fecha, tope contra el precio vigente | Cubierto |
-| UX/UI | Catálogo, Look Builder, formularios y paneles del equipo | Cubierto |
-| Seguridad y privacidad | Páginas legales, consentimiento trazable, sesión firmada, rate limit y cabeceras | Cubierto (datos de la clienta pendientes) |
-| Cumplimiento legal | Ley 81/2019 (ANTAI) y Ley 45/2007 (Panamá) en `lib/legal-contenido.ts` | Cubierto con datos provisionales |
-| Operación y demo | Modo ejemplo sin base de datos, capturas de respaldo; ensayo pendiente | Parcial |
-
-## 5. Brechas para cerrar
-
-1. **P0:** commit/push del trabajo reciente, revisión y merge del PR #12.
-2. **P0:** actualizar la presentación a 123 pruebas y nuevas funciones; regenerar PPTX/PDF.
-3. **P0:** ensayar la demo y las respuestas (Issue #7).
-4. **P1:** registrar revisión de código y cerrar Issues #13–#15.
-5. **P1:** agregar guía de despliegue y `SITE_URL` de producción.
-6. **P1:** actualizar specs con Look Builder, legal y seguridad.
-7. **P2:** registrar el roster explícito de agentes/modelos y el feedback del ensayo.
-8. **Confirmar:** lista de los 16 laboratorios para completar la columna de conceptos específicos.
-
-## 6. Cómo usarlo en la presentación
-
-- En la lámina 2, mencionar tres conceptos visibles: catálogo, Look Builder y consentimiento legal.
-- En la lámina 3, conectar arquitectura con modelo de datos y seguridad.
-- En la lámina 4, elegir como evidencia: repositorio con branches, modelo de datos, pruebas (123) y AI Development Log.
-- En la demo, mostrar el flujo completo y cerrar con la regla clave: la fecha se aparta solo al confirmar el depósito.
+1. **P0:** ensayar demo de 4 min y registrar feedback (Issue #7).
+2. **P1:** agregar guía de despliegue (Vercel/Docker) y `SITE_URL` de producción.
+3. **P1:** registrar el feedback/mejoras del ensayo en `docs/ai-development-log.md`.
+4. **Ajuste opcional:** si el profesor entrega los nombres oficiales de los 16 labs, renombrar la columna "Tema del laboratorio" sin cambiar evidencias.

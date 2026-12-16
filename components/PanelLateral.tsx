@@ -2,13 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 
-type NombreIcono =
-  | "inicio"
-  | "catalogo"
-  | "redes"
-  | "preguntas";
+type NombreIcono = "inicio" | "catalogo" | "redes" | "preguntas";
 
 // La barra lateral evita entradas redundantes: el Look Builder se abre desde
 // el Catálogo, así que no se repite aquí para no saturar la navegación.
@@ -24,8 +20,7 @@ const MODULOS: {
   { href: "/preguntas", texto: "Preguntas", detalle: "Depósitos, pruebas y entregas", icono: "preguntas" },
 ];
 
-// Trazos simples y consistentes para que el menú se sienta dibujado a mano,
-// en línea con la estética del sitio (sin depender de una librería de íconos).
+// Trazos simples y consistentes para que el menú se sienta dibujado a mano.
 function Icono({ nombre, className = "size-5" }: { nombre: NombreIcono; className?: string }) {
   const comun = {
     viewBox: "0 0 24 24",
@@ -108,6 +103,7 @@ export default function PanelLateral({
   onCerrar: () => void;
 }) {
   const ruta = usePathname();
+  const reduce = useReducedMotion();
 
   return (
     <AnimatePresence>
@@ -133,6 +129,7 @@ export default function PanelLateral({
           />
 
           <motion.aside
+            id="panel-lateral"
             className="relative flex h-full w-[min(22.5rem,88vw)] flex-col overflow-y-auto border-r border-oro/40 bg-crema shadow-[0_0_80px_-10px_rgba(43,15,22,0.6)]"
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
@@ -153,7 +150,7 @@ export default function PanelLateral({
                 whileTap={{ scale: 0.92 }}
                 type="button"
                 onClick={onCerrar}
-                className="grid size-10 place-items-center rounded-full border border-vino/15 bg-white/70 text-vino"
+                className="boton-contorno !grid !size-10 !place-items-center !p-0"
                 aria-label="Cerrar menú"
               >
                 <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
@@ -173,31 +170,36 @@ export default function PanelLateral({
                 {MODULOS.map((modulo) => {
                   const activo = estaActivo(ruta, modulo.href);
                   return (
-                    <motion.li key={modulo.href} variants={item}>
-                      <motion.div whileHover={{ x: 5 }} whileTap={{ scale: 0.985 }}>
+                    <motion.li key={modulo.href} variants={reduce ? undefined : item}>
+                      <motion.div whileHover={reduce ? undefined : { x: 4 }} whileTap={reduce ? undefined : { scale: 0.99 }}>
                         <Link
                           href={modulo.href}
                           onClick={onCerrar}
                           aria-current={activo ? "page" : undefined}
-                          className={`flex items-center gap-3 rounded-2xl border px-3 py-2.5 transition-colors duration-300 ${
+                          className={`group flex items-center gap-4 rounded-xl border px-4 py-3.5 transition-colors ${
                             activo
-                              ? "border-vino bg-vino text-crema"
-                              : "border-transparent text-vino hover:border-vino/10 hover:bg-white/70"
+                              ? "border-vino bg-vino text-crema shadow-md"
+                              : "border-vino/10 bg-white/60 text-vino hover:border-vino/25 hover:bg-white"
                           }`}
                         >
                           <span
-                            className={`grid size-10 shrink-0 place-items-center rounded-xl border ${
-                              activo ? "border-crema/25 bg-crema/10 text-oro" : "border-vino/12 bg-arena/70 text-vino"
+                            className={`grid size-10 shrink-0 place-items-center rounded-lg border transition-colors ${
+                              activo
+                                ? "border-crema/20 bg-crema/10 text-crema"
+                                : "border-vino/10 bg-arena/70 text-vino group-hover:bg-arena"
                             }`}
                           >
                             <Icono nombre={modulo.icono} />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="text-sm font-semibold">{modulo.texto}</span>
-                            <span className={`block truncate text-[11px] ${activo ? "text-crema/65" : "text-humo"}`}>
+                            <span className="block text-sm font-bold">{modulo.texto}</span>
+                            <span className={`mt-0.5 block text-[11px] leading-snug ${activo ? "text-crema/75" : "text-humo"}`}>
                               {modulo.detalle}
                             </span>
                           </span>
+                          <svg viewBox="0 0 24 24" className={`size-4 shrink-0 ${activo ? "text-oro" : "text-vino/35"}`} fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                            <path d="m9 6 6 6-6 6" />
+                          </svg>
                         </Link>
                       </motion.div>
                     </motion.li>
@@ -206,19 +208,25 @@ export default function PanelLateral({
               </ul>
             </motion.nav>
 
-            <div className="relative mt-4 space-y-3 border-t border-vino/10 px-5 py-5">
-              <Link
-                href="/equipo"
-                onClick={onCerrar}
-                className="flex items-center justify-between rounded-2xl border border-dashed border-oro/60 px-4 py-3 text-xs font-semibold text-vino/70 transition hover:border-rosa hover:text-vino"
-              >
-                Equipo · acceso privado
-                <span aria-hidden="true">↗</span>
-              </Link>
-
-              <p className="pt-1 text-center text-[10px] uppercase tracking-[0.18em] text-humo">
-                Hecho con cariño
-              </p>
+            <div className="relative border-t border-vino/10 px-6 py-5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-humo">Ayuda rápida</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link
+                  href="/mis-polleras"
+                  onClick={onCerrar}
+                  className="boton-contorno boton-sm !px-3 !py-2 !text-[11px]"
+                >
+                  Mis polleras
+                </Link>
+                <Link
+                  href="https://wa.me/50766794195"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="boton-contorno boton-sm !px-3 !py-2 !text-[11px]"
+                >
+                  WhatsApp
+                </Link>
+              </div>
             </div>
           </motion.aside>
         </motion.div>

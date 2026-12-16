@@ -251,3 +251,25 @@ Evidencia: `specs/`, `docs/`, `CHANGELOG.md`.
 - **Por que (decision tecnica):** La clave v1 no se lee en ningun modulo (la migracion es por forma de datos, no por clave), asi que la constante era codigo muerto. El prefijo `_` es la convencion estandar para valores descartados a proposito; declararlo en ESLint evita reescribir el destructuring y deja la intencion clara.
 - **Verificacion:** `npm run lint` (0 problemas), `npm run typecheck`, `npm test` (155 pruebas, 15 archivos), `npm run build` (22 rutas), `npm run check:secrets` (sin hallazgos) y smoke test HTTP 200 en `/`, `/catalogo`, `/alquiler`, `/ventas`, `/look`, `/mi-closet`, `/terminos` y `/privacidad`.
 - **Referencias:** Continuacion de PR #17 (ya fusionado); Issue #7 sigue abierto.
+
+### [2026-12-14] Respuestas de defensa y actualizaci?n de presentaci?n (local)
+
+- **Archivo(s) modificado(s):** `docs/presentacion.md`, `docs/presentacion-final.pptx` (regenerado), `docs/presentacion-final.pdf` (regenerado), `docs/temas-aplicados.md`, `docs/checklist-entrega.md`, `docs/estado-entrega.md`, `docs/ai-development-log.md`.
+- **Qu? se hizo:** Se prepararon respuestas cortas por categor?a (arquitectura, reglas de negocio, multiagentes/skills, pruebas, seguridad) en `docs/presentacion.md`. Se actualiz? el guion a 155 pruebas/15 archivos y se regeneraron PPTX/PDF (5 l?minas). Se dej? evidencia de code review visible en PRs #12/#16/#17 (comentarios en GitHub). Se mape? `docs/temas-aplicados.md` a Lab 1?16 con evidencia.
+- **Por qu? (decisi?n t?cnica):** La r?brica eval?a presentaci?n (60%) y evidencias (temas aplicados, code review). Las respuestas agrupadas reducen riesgo en preguntas; regenerar PPTX/PDF evita contradicciones con el estado real (155 pruebas, Look Builder, legal/seguridad). Los cambios se mantienen locales porque el usuario indic? que no requiere subir nada p?blico a?n para la presentaci?n.
+- **Decisiones relevantes:** El PDF se regener? con fallback de ReportLab (PowerPoint COM no disponible en el entorno); el PPTX es la fuente editable y puede exportarse a PDF desde PowerPoint para mayor fidelidad visual. No se hizo commit/push.
+- **Feedback del ensayo (Issue #7, pendiente de ejecutar):** preparar demo en modo ejemplo (`npm run dev` sin BD), cronometrar 4 min, validar flujo cat?logo ? Look Builder ? solicitud con consentimiento ? confirmar dep?sito ? fecha ocupada. Puntos a observar/registrar tras el ensayo: tiempo real por bloque, claridad de la regla "la fecha se aparta solo al confirmar dep?sito", respuesta a preguntas sobre datos legales pendientes de la clienta y manejo de plan B (capturas en `docs/capturas/`).
+- **Verificaci?n:** `npm test` pas? antes (155 pruebas, 15 archivos). PPTX generado con 5 l?minas; PDF regenerado (5 p?ginas). Revisi?n manual de contenido de la presentaci?n.
+- **Referencias:** PRs #12/#16/#17 (code review), Issue #7.
+
+## [2026-12-14] Datos reales: ventas desde BD + plantilla de carga
+
+- **Archivo(s) modificado(s):** src/prisma/contract.prisma, src/prisma/contract.json, src/prisma/contract.d.ts, lib/catalogo-db.ts, pp/ventas/page.tsx, scripts/seed-datos-reales.sql
+- **Qué se hizo:** Se agregó el modelo PrendaVenta y la lectura obtenerPrendasVenta() (BD con fallback a ejemplo); /ventas ahora usa datos reales cuando hay conexión. Se añadió plantilla SQL para cargar usuaria, polleras y prendas reales.
+- **Por qué (decisión técnica):** El alquiler ya leía BD; ventas estaba hardcodeado. Se separó PrendaVenta de Pollera porque no usa reservas/bloqueo por fecha. Fallback a datos de ejemplo evita romper la vitrina si falta la tabla/datos.
+- **Decisiones relevantes:** Requiere migración/creación de tabla prendas_venta y al menos un Usuario DUENA activo para reservas. No se inventaron datos reales.
+- **Verificación:** 
+pm run contract:emit OK; 
+pm run typecheck falla solo por error preexistente en components/FormularioReserva.tsx (no modificado en este cambio); 
+pm run lint mismo error preexistente.
+- **Referencias:** solicitud "implementar datos reales".

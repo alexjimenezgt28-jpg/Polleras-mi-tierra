@@ -1,23 +1,21 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
 
-// Curva y duraciones compartidas para que todo el sitio se sienta con el mismo
-// ritmo. Mantenerlas centralizadas evita que cada sección invente su timing.
-const SUAVE = "easeOut";
-const DURACION = 0.5;
+// Curva y duraci?n compartidas para que todo el sitio se sienta con el mismo ritmo.
+const SUAVE = "easeOut" as const;
+const DURACION = 0.45;
 
 /**
- * Aparición suave (fade-in + desplazamiento hacia arriba) al entrar en pantalla.
- * Se usa para textos, banners y cualquier bloque que no sea una grilla grande.
- * `once` evita re-animar al subir y bajar, lo que mantiene la lectura tranquila.
+ * Aparici?n suave (fade + desplazamiento vertical) al entrar en pantalla.
+ * Respeta prefers-reduced-motion: muestra el contenido sin desplazamiento.
  */
 export function Reveal({
   children,
   className,
   delay = 0,
-  y = 20,
+  y = 16,
   once = true,
 }: {
   children: ReactNode;
@@ -26,29 +24,30 @@ export function Reveal({
   y?: number;
   once?: boolean;
 }) {
+  const reduce = useReducedMotion();
+
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y }}
+      initial={reduce ? { opacity: 1 } : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once, amount: 0.2 }}
-      transition={{ duration: DURACION, ease: SUAVE, delay }}
+      transition={reduce ? { duration: 0 } : { duration: DURACION, ease: SUAVE, delay }}
     >
       {children}
     </motion.div>
   );
 }
 
-// Variantes para cascada: el contenedor reparte un pequeño retraso entre hijos.
 const contenedor: Variants = {
   oculto: {},
   visible: {
-    transition: { staggerChildren: 0.1, delayChildren: 0.05 },
+    transition: { staggerChildren: 0.06, delayChildren: 0.04 },
   },
 };
 
 const item: Variants = {
-  oculto: { opacity: 0, y: 20 },
+  oculto: { opacity: 0, y: 16 },
   visible: {
     opacity: 1,
     y: 0,
@@ -57,9 +56,7 @@ const item: Variants = {
 };
 
 /**
- * Contenedor de cascada. Los hijos deben ser `StaggerItem` para heredar las
- * variantes. Pensado para grupos pequeños (módulos, hubs) donde el efecto
- * "uno tras otro" se nota sin sentirse lento.
+ * Contenedor de cascada. Los hijos deben ser `StaggerItem`.
  */
 export function Stagger({
   children,
@@ -70,12 +67,14 @@ export function Stagger({
   className?: string;
   once?: boolean;
 }) {
+  const reduce = useReducedMotion();
+
   return (
     <motion.div
       className={className}
-      variants={contenedor}
-      initial="oculto"
-      whileInView="visible"
+      variants={reduce ? undefined : contenedor}
+      initial={reduce ? false : "oculto"}
+      whileInView={reduce ? undefined : "visible"}
       viewport={{ once, amount: 0.15 }}
     >
       {children}
@@ -90,8 +89,9 @@ export function StaggerItem({
   children: ReactNode;
   className?: string;
 }) {
+  const reduce = useReducedMotion();
   return (
-    <motion.div className={className} variants={item}>
+    <motion.div className={className} variants={reduce ? undefined : item}>
       {children}
     </motion.div>
   );

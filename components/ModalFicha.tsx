@@ -1,20 +1,29 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import FichaArticulo from "@/components/FichaArticulo";
-import FotoPollera from "@/components/FotoPollera";
 
 export type ArticuloFichaModal = {
   nombre: string;
   descripcion: string;
-  estilo: string;
   talla: string;
   color: string;
+  estilo: string;
   tecnica?: string;
   categoria?: string;
   imagenUrl: string | null;
 };
+
+function fechaLegible(valor: string): string {
+  const [y, m, d] = valor.split("-").map(Number);
+  if (!y || !m || !d) return valor;
+  return new Date(y, m - 1, d).toLocaleDateString("es-PA", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
 
 /**
  * Ficha a pantalla completa. Oculta el resto del catálogo para que la clienta
@@ -28,6 +37,9 @@ export default function ModalFicha({
   precio,
   nota,
   accion,
+  fecha,
+  fechaMinima,
+  onFechaChange,
   onCerrar,
 }: {
   articulo: ArticuloFichaModal;
@@ -35,77 +47,78 @@ export default function ModalFicha({
   etiqueta: string;
   precio: ReactNode;
   nota?: string;
-  accion: ReactNode;
+  accion?: ReactNode;
+  fecha?: string;
+  fechaMinima?: string;
+  onFechaChange?: (fecha: string) => void;
   onCerrar: () => void;
 }) {
+  const fechaSeleccionada = fecha ?? "";
+  const muyPronto = fechaSeleccionada !== "" && !!fechaMinima && fechaSeleccionada < fechaMinima;
+  const reduce = useReducedMotion();
   const cerrarRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     cerrarRef.current?.focus();
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-    const onKey = (evento: KeyboardEvent) => {
+    const alTecla = (evento: KeyboardEvent) => {
       if (evento.key === "Escape") onCerrar();
     };
-    const overflowPrevio = document.body.style.overflow;
 
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-
+    window.addEventListener("keydown", alTecla);
     return () => {
-      document.body.style.overflow = overflowPrevio;
-      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = anterior;
+      window.removeEventListener("keydown", alTecla);
     };
   }, [onCerrar]);
 
   return (
     <motion.div
-      className="fixed inset-0 z-[85] overflow-y-auto bg-vino/75 p-3 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/55 p-3 backdrop-blur-[2px] sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`Ficha de ${articulo.nombre}`}
-      initial={{ opacity: 0 }}
+      initial={reduce ? { opacity: 1 } : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      exit={reduce ? { opacity: 0 } : { opacity: 0 }}
+      transition={{ duration: 0.2 }}
       onClick={(evento) => {
         if (evento.target === evento.currentTarget) onCerrar();
       }}
     >
       <motion.div
-        initial={{ opacity: 0, y: 28, scale: 0.98 }}
+        initial={reduce ? { opacity: 1 } : { opacity: 0, y: 16, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 20, scale: 0.98 }}
-        transition={{ duration: 0.28, ease: "easeOut" }}
-        className="mx-auto my-4 w-full max-w-5xl overflow-hidden border border-oro/40 bg-crema shadow-[0_40px_120px_-30px_rgba(43,15,22,0.85)]"
+        exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.985 }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
+        className="mx-auto flex min-h-full max-w-5xl items-start"
       >
-        <div className="grid md:grid-cols-[1.05fr_1fr]">
-          <div className="relative min-h-[19rem] bg-arena sm:min-h-[24rem] md:min-h-[36rem]">
-            <FotoPollera
-              src={articulo.imagenUrl}
-              alt={`Foto de ${articulo.nombre}`}
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-vino/80 via-vino/5 to-transparent" />
-            <span className="absolute left-4 top-4 rounded-full border border-crema/40 bg-vino/70 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-crema backdrop-blur">
+        <div className="relative grid w-full overflow-hidden border border-vino/15 bg-crema shadow-2xl md:grid-cols-[1.05fr_0.95fr]">
+          <div className="relative min-h-[20rem] bg-arena md:min-h-[38rem]">
+            {articulo.imagenUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={articulo.imagenUrl}
+                alt={`Foto de ${articulo.nombre}`}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            ) : (
+              <div className="grid h-full min-h-[20rem] place-items-center p-8 text-center font-display text-2xl text-vino/40">
+                Foto próximamente
+              </div>
+            )}
+            <span className="absolute left-4 top-4 rounded-full border border-crema/40 bg-vino/70 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-crema backdrop-blur">
               {etiqueta}
             </span>
-            <div className="absolute inset-x-0 bottom-0 p-5 text-crema sm:p-6">
-              <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-oro">
-                {articulo.tecnica ?? articulo.categoria}
-              </p>
-              <p className="mt-1 max-w-sm font-display text-2xl font-semibold leading-tight">
-                {articulo.estilo}
-              </p>
-            </div>
           </div>
 
-          <div className="flex max-h-[85vh] flex-col overflow-y-auto p-5 sm:p-7">
-            <div className="flex items-start justify-between gap-3">
+          <div className="flex max-h-[calc(100vh-1.5rem)] flex-col overflow-y-auto p-6 sm:p-8 md:max-h-[calc(100vh-3rem)]">
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-rosa">
-                  Ficha de la pieza
-                </p>
-                <h2 className="mt-2 font-display text-3xl font-semibold leading-tight text-vino">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-rosa">Detalle de la pieza</p>
+                <h2 className="mt-2 font-display text-3xl font-semibold leading-tight text-vino sm:text-4xl">
                   {articulo.nombre}
                 </h2>
               </div>
@@ -115,7 +128,7 @@ export default function ModalFicha({
                 whileTap={{ scale: 0.92 }}
                 type="button"
                 onClick={onCerrar}
-                className="grid size-10 shrink-0 place-items-center rounded-full border border-vino/15 bg-white/70 text-vino"
+                className="boton-contorno !grid !size-10 shrink-0 !place-items-center !p-0"
                 aria-label="Cerrar ficha"
               >
                 <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
@@ -139,9 +152,45 @@ export default function ModalFicha({
 
             <div className="mt-4">{precio}</div>
 
+            {tipo === "alquiler" ? (
+              <div className="mt-5 border border-vino/15 bg-white/70 p-4">
+                <p className="block text-[10px] font-bold uppercase tracking-[0.16em] text-vino">Proceso de alquiler</p>
+                <ol className="mt-3 grid gap-2 text-[11px] leading-relaxed text-tinta/80 sm:grid-cols-2">
+                  <li><span className="font-semibold text-vino">1.</span> Elige la pollera.</li>
+                  <li><span className="font-semibold text-vino">2.</span> Verifica disponibilidad por fecha.</li>
+                  <li><span className="font-semibold text-vino">3.</span> Revisa la cotización/precio.</li>
+                  <li><span className="font-semibold text-vino">4.</span> Aparta con abono/depósito.</li>
+                  <li><span className="font-semibold text-vino">5.</span> Finaliza los detalles.</li>
+                  <li><span className="font-semibold text-vino">6.</span> Coordina la entrega.</li>
+                </ol>
+                {onFechaChange ? (
+                  <>
+                    <label htmlFor="fecha-ficha" className="mt-4 block text-[10px] font-bold uppercase tracking-[0.16em] text-vino">
+                      Fecha del evento
+                    </label>
+                    <input
+                      id="fecha-ficha"
+                      type="date"
+                      value={fechaSeleccionada}
+                      min={fechaMinima}
+                      onChange={(evento) => onFechaChange(evento.target.value)}
+                      className="mt-2 h-12 w-full border border-vino/20 bg-white px-3.5 text-sm font-semibold text-tinta outline-none transition focus:border-rosa focus:ring-2 focus:ring-rosa/15"
+                    />
+                    <p className="mt-2 text-[11px] leading-relaxed text-humo">
+                      {fechaSeleccionada === ""
+                        ? "Elige la fecha para confirmar disponibilidad. El precio puede variar según la fecha de uso."
+                        : muyPronto
+                          ? "Mínimo 3 días de anticipación para coordinar prueba y entrega."
+                          : `Fecha disponible a confirmar: ${fechaLegible(fechaSeleccionada)}. La reserva se aparta solo con abono/depósito.`}
+                    </p>
+                  </>
+                ) : null}
+              </div>
+            ) : null}
+
             <FichaArticulo articulo={articulo} tipo={tipo} />
 
-            <div className="mt-auto pt-5">{accion}</div>
+            {accion ? <div className="mt-auto pt-5">{accion}</div> : null}
 
             {nota ? (
               <p className="mt-3 text-center text-xs font-semibold uppercase tracking-[0.12em] text-gray-600">

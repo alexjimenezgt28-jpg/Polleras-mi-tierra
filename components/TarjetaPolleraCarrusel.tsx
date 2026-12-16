@@ -13,9 +13,9 @@ const formatoPrecio = new Intl.NumberFormat("es-PA", {
 });
 
 /**
- * Versión compacta de la tarjeta para carruseles. Reutiliza las mismas reglas
- * de disponibilidad que la cuadrícula para que "En uso" y "Agotada" nunca
- * contradigan el estado del botón de solicitud.
+ * Versi?n compacta de la tarjeta para carruseles. Reutiliza las mismas reglas
+ * de disponibilidad que la cuadr?cula para que "En uso" y "Agotada" nunca
+ * contradigan el estado del bot?n de solicitud.
  */
 export default function TarjetaPolleraCarrusel({
   pollera,
@@ -30,7 +30,8 @@ export default function TarjetaPolleraCarrusel({
   fecha: string;
   fechaMinima: string;
   onSolicitar: (pollera: Pollera) => void;
-  onElegirFecha: () => void;
+  // Opcional por seguridad: evita fallo si alg?n carrusel no conecta el selector de fecha.
+  onElegirFecha?: () => void;
   onVerFicha?: (pollera: Pollera) => void;
   className?: string;
 }) {
@@ -94,7 +95,7 @@ export default function TarjetaPolleraCarrusel({
 
         <div className="absolute inset-x-0 bottom-0 z-10 p-4 text-crema">
           <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-oro">
-            {pollera.estilo} · {pollera.tecnica}
+            {pollera.estilo} ? {pollera.tecnica}
           </p>
           <h3 className="mt-1 font-display text-xl font-semibold leading-tight transition-transform duration-500 ease-out group-hover:translate-x-1">
             {pollera.nombre}
@@ -104,14 +105,15 @@ export default function TarjetaPolleraCarrusel({
 
       <div className="flex flex-1 flex-col p-4">
         <p className="text-xs leading-relaxed text-humo">
-          {pollera.color} · Talla {pollera.talla}
+          {pollera.color} ? Talla {pollera.talla}
         </p>
         <p className="mt-2 font-display text-xl font-semibold text-vino">
-          {formatoPrecio.format(pollera.precioSola)}
+          Desde {formatoPrecio.format(pollera.precioSola)}
           <span className="ml-1 font-sans text-[9px] font-semibold uppercase tracking-[0.12em] text-humo">
             sola
           </span>
         </p>
+        <p className="mt-1 text-[10px] leading-relaxed text-humo">El precio puede variar seg?n la fecha de uso.</p>
 
         <div className="mt-auto flex flex-col gap-2 pt-4">
           <button
@@ -119,7 +121,7 @@ export default function TarjetaPolleraCarrusel({
             disabled={bloqueada}
             onClick={() => {
               if (estado === "sin-fecha") {
-                onElegirFecha();
+                onElegirFecha?.();
                 return;
               }
 

@@ -76,7 +76,7 @@ export default function PanelSolicitud({
             type="button"
             onClick={onCerrar}
             aria-label="Cerrar solicitud"
-            className="grid size-10 shrink-0 place-items-center rounded-full border border-vino/20 text-lg text-vino transition hover:border-rosa hover:bg-rosa hover:text-crema"
+            className="boton-contorno !grid !size-10 shrink-0 !place-items-center !p-0 !text-lg"
           >
             ×
           </button>

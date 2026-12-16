@@ -104,7 +104,7 @@ export default async function PanelClientes() {
               <div className="mt-3 flex flex-wrap gap-2 border-t border-stone-100 pt-3">
                 <a
                   href={`tel:${cliente.telefono}`}
-                  className="rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                  className="boton-fantasma boton-sm !border !border-stone-200/80 !bg-white/70 !px-3 !py-1.5 !text-[11px] !text-stone-700"
                 >
                   Llamar
                 </a>
@@ -112,14 +112,14 @@ export default async function PanelClientes() {
                   href={`https://wa.me/${cliente.telefono.replace(/\D/g, "")}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-full border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
+                  className="boton-fantasma boton-sm !border !border-emerald-200/80 !bg-emerald-50/70 !px-3 !py-1.5 !text-[11px] !text-emerald-800"
                 >
                   WhatsApp
                 </a>
                 {cliente.correo === null ? null : (
                   <a
                     href={`mailto:${cliente.correo}`}
-                    className="rounded-full border border-vino/20 px-3 py-1 text-xs font-semibold text-vino hover:bg-crema"
+                    className="boton-contorno boton-sm !px-3 !py-1.5 !text-[11px]"
                   >
                     Correo
                   </a>

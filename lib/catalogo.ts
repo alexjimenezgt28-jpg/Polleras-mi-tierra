@@ -59,6 +59,7 @@ const MEDIDAS_POR_TALLA: Record<string, string> = {
   S: "Busto 86 cm · cintura 66 cm · largo 102 cm",
   M: "Busto 92 cm · cintura 72 cm · largo 106 cm",
   L: "Busto 98 cm · cintura 78 cm · largo 110 cm",
+  XL: "Busto 104 cm · cintura 84 cm · largo 114 cm",
   "4": "Pecho 58 cm · cintura 54 cm · largo 72 cm",
   "6": "Pecho 62 cm · cintura 56 cm · largo 78 cm",
   "8": "Pecho 66 cm · cintura 60 cm · largo 84 cm",
@@ -118,44 +119,32 @@ export function similaresDe(
   }
 
   return candidatas
-    .filter((candidata) => candidata.id !== actual.id)
-    .map((candidata) => {
-      let puntos = 0;
+    .filter((pollera) => pollera.id !== actual.id)
+    .map((pollera) => {
+      let puntaje = 0;
 
-      if (candidata.estilo === actual.estilo) {
-        puntos += 4;
+      if (pollera.estilo === actual.estilo) {
+        puntaje += 4;
+      }
+      if (pollera.tecnica === actual.tecnica) {
+        puntaje += 3;
+      }
+      if (lineaDe(pollera) === lineaDe(actual)) {
+        puntaje += 2;
+      }
+      if (pollera.talla === actual.talla) {
+        puntaje += 1;
       }
 
-      if (candidata.tecnica === actual.tecnica) {
-        puntos += 2;
-      }
-
-      if (lineaDe(candidata) === lineaDe(actual)) {
-        puntos += 1;
-      }
-
-      if (candidata.talla === actual.talla) {
-        puntos += 1;
-      }
-
-      return { candidata, puntos };
+      return { pollera, puntaje };
     })
-    .filter(({ puntos }) => puntos > 0)
-    .sort(
-      (a, b) =>
-        b.puntos - a.puntos ||
-        a.candidata.nombre.localeCompare(b.candidata.nombre, "es"),
-    )
+    .sort((a, b) => b.puntaje - a.puntaje || a.pollera.nombre.localeCompare(b.pollera.nombre, "es"))
     .slice(0, limite)
-    .map(({ candidata }) => candidata);
+    .map(({ pollera }) => pollera);
 }
 
-/**
- * Mantiene el orden curado del catálogo y solo descarta las piezas ocupadas
- * para la fecha elegida. Se usa para la vitrina de recomendadas.
- */
 export function recomendadasDe(
-  pollerasDisponibles: Pollera[],
+  todas: Pollera[],
   fecha: string,
   excluirIds: string[] = [],
   limite = 8,
@@ -165,298 +154,162 @@ export function recomendadasDe(
   }
 
   const excluidas = new Set(excluirIds);
+  // Sin fecha mostramos opciones variadas (sin tocar reglas de negocio de bloqueo).
+  const disponibles =
+    fecha === ""
+      ? todas
+      : todas.filter((pollera) => !pollera.fechasOcupadas.includes(fecha));
 
-  return pollerasDisponibles
+  return disponibles
     .filter((pollera) => !excluidas.has(pollera.id))
-    .filter((pollera) => fecha === "" || !pollera.fechasOcupadas.includes(fecha))
+    .sort((a, b) => a.precioSola - b.precioSola || a.nombre.localeCompare(b.nombre, "es"))
     .slice(0, limite);
 }
 
+/**
+ * Datos reales de alquiler cargados desde docs/datos-reales.xlsx.
+ * Se deja sin fechas ocupadas de ejemplo: la disponibilidad real la define la BD/reservas.
+ */
 export const polleras: Pollera[] = [
+
   {
-    id: "gala-roja",
-    nombre: "Pollera de gala roja",
+    id: "montuna-santena-rosa-m",
+    nombre: "Pollera Montuna Santeña",
     talla: "M",
-    color: "Rojo y blanco",
-    descripcion: "Bordado floral, falda amplia y manto a juego. Ideal para fiestas formales.",
-    tecnica: "Bordado a mano",
-    estilo: "Lujo",
-    precioSola: 45,
-    precioCombo: 70,
-    imagenUrl: "/polleras/gala-roja.png",
-    fechasOcupadas: ["2026-11-28", "2026-12-05"],
-  },
-  {
-    id: "encaje-azul",
-    nombre: "Pollera de encaje azul",
-    talla: "S",
-    color: "Azul y crema",
-    descripcion: "Encaje delicado y toque de seda. Muy liviana para eventos de día.",
-    tecnica: "Encaje de mundillo",
-    estilo: "Blanca",
-    precioSola: 40,
-    precioCombo: 65,
-    imagenUrl: "/polleras/encaje-azul.png",
-    fechasOcupadas: ["2026-11-29"],
-  },
-  {
-    id: "fiesta-dorada",
-    nombre: "Pollera de fiesta dorada",
-    talla: "L",
-    color: "Dorado y marfil",
-    descripcion: "Brillo discreto, vuelo generoso y cinta de satén. Para ocasiones especiales.",
-    tecnica: "Zurcido y calado",
-    estilo: "Lujo",
-    precioSola: 55,
-    precioCombo: 85,
-    imagenUrl: "/polleras/fiesta-dorada.png",
-    fechasOcupadas: ["2026-12-02", "2026-12-12"],
-  },
-  {
-    id: "diario-verde",
-    nombre: "Pollera de diario verde",
-    talla: "M",
-    color: "Verde y blanco",
-    descripcion: "Diseño sencillo y cómodo, perfecta para sesiones de fotos y pruebas.",
-    tecnica: "Sin labor (tela estampada)",
-    estilo: "Montuna",
-    precioSola: 35,
-    precioCombo: 60,
-    imagenUrl: "/polleras/diario-verde.png",
-    fechasOcupadas: ["2026-12-01"],
-  },
-  {
-    id: "gala-blanca-perla",
-    nombre: "Gala blanca de perlas",
-    talla: "M",
-    color: "Blanco y marfil",
-    descripcion: "Talco al sol sobre tela de hilo, con calados florales y tembleques de perla.",
-    tecnica: "Talco al sol",
-    estilo: "Blanca",
-    precioSola: 120,
-    precioCombo: 180,
-    imagenUrl: "/polleras/gala-roja.png",
-    fechasOcupadas: ["2026-12-10"],
-  },
-  {
-    id: "gala-santena-zurcida",
-    nombre: "Gala santeña zurcida",
-    talla: "S",
-    color: "Blanco y rojo",
-    descripcion: "Zurcido con hilo de color y calados, trencillas de mundillo y encaje valenciano.",
-    tecnica: "Zurcido y calado",
-    estilo: "Guararé",
-    precioSola: 110,
-    precioCombo: 170,
-    imagenUrl: "/polleras/fiesta-dorada.png",
-    fechasOcupadas: ["2026-12-18"],
-  },
-  {
-    id: "marcada-azul",
-    nombre: "Pollera marcada azul",
-    talla: "M",
-    color: "Azul y blanco",
-    descripcion: "Punto de cruz con motivos florales y aves sobre lienzo blanco.",
+    color: "Rosa",
+    descripcion: "Marcada, tonalidades en rosado, amarillo y naranja, a juego con el faldon.",
     tecnica: "Marcado (punto de cruz)",
-    estilo: "Guararé",
-    precioSola: 90,
-    precioCombo: 140,
-    imagenUrl: "/polleras/encaje-azul.png",
-    fechasOcupadas: ["2026-12-15"],
-  },
-  {
-    id: "labor-rosada",
-    nombre: "Pollera de labor rosada",
-    talla: "L",
-    color: "Rosado y blanco",
-    descripcion: "Sombreado en talco, calados finos y vuelo amplio para eventos de día.",
-    tecnica: "Talco en sombra",
-    estilo: "Chiriquí",
-    precioSola: 95,
-    precioCombo: 150,
-    imagenUrl: "/polleras/gala-roja.png",
-    fechasOcupadas: ["2026-12-08"],
-  },
-  {
-    id: "organza-amarilla",
-    nombre: "Pollera de organza amarilla",
-    talla: "S",
-    color: "Amarillo y crema",
-    descripcion: "Organza ligera sin labor, con encaje en las arandelas y pretina.",
-    tecnica: "Sin labor (tela estampada)",
-    estilo: "Organza",
-    precioSola: 50,
-    precioCombo: 80,
-    imagenUrl: "/polleras/fiesta-dorada.png",
-    fechasOcupadas: ["2026-12-20"],
-  },
-  {
-    id: "gala-morada",
-    nombre: "Pollera de gala morada",
-    talla: "M",
-    color: "Morado y blanco",
-    descripcion: "Bordado a mano con racimos de uvas y piñas, inspirado en la labor santeña.",
-    tecnica: "Bordado a mano",
-    estilo: "Lujo",
-    precioSola: 100,
-    precioCombo: 155,
-    imagenUrl: "/polleras/gala-roja.png",
-    fechasOcupadas: ["2026-12-22"],
-  },
-  {
-    id: "encaje-blanco",
-    nombre: "Pollera de encaje blanco",
-    talla: "S",
-    color: "Blanco y crema",
-    descripcion: "Trencillas de mundillo y encajes valencianos en camisa y pollerón.",
-    tecnica: "Encaje de mundillo",
-    estilo: "Blanca",
-    precioSola: 75,
-    precioCombo: 115,
-    imagenUrl: "/polleras/encaje-azul.png",
-    fechasOcupadas: ["2026-12-03"],
-  },
-  {
-    id: "montuna-verde",
-    nombre: "Pollera montuna verde",
-    talla: "L",
-    color: "Verde y crema",
-    descripcion: "Pollera de campo sin labores, cómoda para desfiles y presentaciones folclóricas.",
-    tecnica: "Sin labor (tela estampada)",
     estilo: "Montuna",
-    precioSola: 45,
-    precioCombo: 70,
-    imagenUrl: "/polleras/diario-verde.png",
-    fechasOcupadas: ["2026-12-09"],
+    linea: "Damas",
+    precioSola: 375,
+    precioCombo: 625,
+    imagenUrl: "/alquiler/montuna-santena-rosa-m.jpg",
+    fechasOcupadas: [],
   },
   {
-    id: "talco-dorado",
-    nombre: "Pollera de talco dorado",
-    talla: "M",
-    color: "Dorado y blanco",
-    descripcion: "Sobrepuesto de percal en tela de hilo, con sombreado y calados a juego.",
-    tecnica: "Talco al sol",
-    estilo: "Chorrerana",
-    precioSola: 105,
-    precioCombo: 160,
-    imagenUrl: "/polleras/fiesta-dorada.png",
-    fechasOcupadas: ["2026-12-14"],
-  },
-  {
-    id: "calada-celeste",
-    nombre: "Pollera calada celeste",
-    talla: "S",
-    color: "Azul y blanco",
-    descripcion: "Calados tipo ojito de muñeca y cañita sobre diseño floral zurcido.",
-    tecnica: "Zurcido y calado",
-    estilo: "Coquito",
-    precioSola: 98,
-    precioCombo: 148,
-    imagenUrl: "/polleras/encaje-azul.png",
-    fechasOcupadas: ["2026-12-17"],
-  },
-  {
-    id: "bordada-fucsia",
-    nombre: "Pollera bordada fucsia",
-    talla: "M",
-    color: "Rosado y marfil",
-    descripcion: "Bordado con mariposas y colibríes, gallardete de satén a juego.",
-    tecnica: "Bordado a mano",
-    estilo: "Guararé",
-    precioSola: 88,
-    precioCombo: 135,
-    imagenUrl: "/polleras/gala-roja.png",
-    fechasOcupadas: ["2026-12-21"],
-  },
-  {
-    id: "lino-natural",
-    nombre: "Pollera de lino natural",
+    id: "lujo-azul-l",
+    nombre: "Pollera de lujo azul",
     talla: "L",
-    color: "Crema y blanco",
-    descripcion: "Lino trabajado en punto de cruz con diseños geométricos y florales.",
-    tecnica: "Marcado (punto de cruz)",
-    estilo: "Coquito",
-    precioSola: 85,
-    precioCombo: 130,
-    imagenUrl: "/polleras/diario-verde.png",
-    fechasOcupadas: ["2026-12-11"],
-  },
-  {
-    id: "fiesta-multicolor",
-    nombre: "Pollera de fiesta multicolor",
-    talla: "M",
-    color: "Multicolor",
-    descripcion: "Tela estampada de colores vivos con arandelas rematadas en encaje.",
-    tecnica: "Sin labor (tela estampada)",
-    estilo: "Chiriquí",
-    precioSola: 60,
-    precioCombo: 95,
-    imagenUrl: "/polleras/fiesta-dorada.png",
-    fechasOcupadas: ["2026-12-07"],
-  },
-  {
-    id: "novia-perla",
-    nombre: "Pollera de novia perla",
-    talla: "S",
-    color: "Blanco y perla",
-    descripcion: "Conjunto blanco con trencillas de mundillo, tembleques de perla y velo.",
-    tecnica: "Encaje de mundillo",
-    estilo: "Blanca",
+    color: "Azul",
+    descripcion: "Zurcida en tonos azules y morados",
+    tecnica: "Zurcido y calado",
+    estilo: "Lujo",
     linea: "Lujo",
-    precioSola: 130,
-    precioCombo: 200,
-    imagenUrl: "/polleras/encaje-azul.png",
-    fechasOcupadas: ["2026-12-25"],
+    precioSola: 550,
+    precioCombo: 750,
+    imagenUrl: "/alquiler/lujo-azul-l.jpg",
+    fechasOcupadas: [],
   },
   {
-    id: "nina-gala-rosa",
-    nombre: "Pollera de niña gala rosa",
-    talla: "6",
-    color: "Rosado y blanco",
-    descripcion: "Conjunto de gala para niña con falda amplia, camisa bordada y tembleques ligeros.",
-    tecnica: "Bordado a mano",
-    estilo: "Guararé",
-    linea: "Niñas",
-    medidas: "Talla 6 · pecho 62 cm · cintura 56 cm · largo 78 cm",
-    incluye: ["Pollera", "Camisa", "Enagua", "Tembleques"],
-    noIncluye: ["Zapatillas", "Joyero", "Maquillaje"],
-    precioSola: 30,
-    precioCombo: 50,
-    imagenUrl: "/polleras/gala-roja.png",
-    fechasOcupadas: ["2026-12-06"],
+    id: "lujo-fiuccia-s",
+    nombre: "Pollera de lujo fiuccia",
+    talla: "S",
+    color: "Fiuccia",
+    descripcion: "Marcada, tonalidades en morado, naranja y fiuccia.",
+    tecnica: "Marcado (punto de cruz)",
+    estilo: "Lujo",
+    linea: "Lujo",
+    precioSola: 650,
+    precioCombo: 965,
+    imagenUrl: "/alquiler/lujo-fiuccia-s.jpg",
+    fechasOcupadas: [],
   },
   {
-    id: "nina-montuna-verde",
-    nombre: "Pollera de niña montuna",
-    talla: "8",
-    color: "Verde y crema",
-    descripcion: "Pollera de campo para niña, cómoda para desfiles y presentaciones escolares.",
-    tecnica: "Sin labor (tela estampada)",
-    estilo: "Montuna",
-    linea: "Niñas",
-    medidas: "Talla 8 · pecho 66 cm · cintura 60 cm · largo 84 cm",
-    incluye: ["Pollera", "Camisa", "Enagua"],
-    noIncluye: ["Tembleques", "Zapatillas", "Joyero"],
-    precioSola: 28,
-    precioCombo: 45,
-    imagenUrl: "/polleras/diario-verde.png",
-    fechasOcupadas: ["2026-12-13"],
+    id: "lujo-negra-fiuccia-xl",
+    nombre: "Pollera de lujo zurcida negra con fiuccia",
+    talla: "XL",
+    color: "Negro y fiuccia",
+    descripcion: "Zurcida negra con tonos morados y rosados.",
+    tecnica: "Zurcido y calado",
+    estilo: "Lujo",
+    linea: "Lujo",
+    precioSola: 500,
+    precioCombo: 875,
+    imagenUrl: "/alquiler/lujo-negra-fiuccia-xl.jpg",
+    fechasOcupadas: [],
   },
   {
-    id: "nina-blanca-perla",
-    nombre: "Pollera de niña blanca",
-    talla: "10",
-    color: "Blanco y perla",
-    descripcion: "Conjunto blanco de niña con calados suaves y tembleques de perla.",
+    id: "lujo-blanca-l",
+    nombre: "Pollera de lujo blanca",
+    talla: "L",
+    color: "Blanca",
+    descripcion: "Sombreada blanca y calada.",
     tecnica: "Talco al sol",
-    estilo: "Blanca",
-    linea: "Niñas",
-    medidas: "Talla 10 · pecho 72 cm · cintura 64 cm · largo 90 cm",
-    incluye: ["Pollera", "Camisa", "Enagua", "Tembleques"],
-    noIncluye: ["Zapatillas", "Joyero", "Maquillaje"],
-    precioSola: 38,
-    precioCombo: 60,
-    imagenUrl: "/polleras/encaje-azul.png",
-    fechasOcupadas: ["2026-12-19"],
+    estilo: "Lujo",
+    linea: "Lujo",
+    precioSola: 500,
+    precioCombo: 850,
+    imagenUrl: "/alquiler/lujo-blanca-l.jpg",
+    fechasOcupadas: [],
+  },
+  {
+    id: "lujo-negra-m",
+    nombre: "Pollera de lujo negra",
+    talla: "M",
+    color: "Negra",
+    descripcion: "Marcada al ojo, encajonada negra.",
+    tecnica: "Marcado (punto de cruz)",
+    estilo: "Lujo",
+    linea: "Lujo",
+    precioSola: 1100,
+    precioCombo: 1450,
+    imagenUrl: "/alquiler/lujo-negra-m.jpg",
+    fechasOcupadas: [],
+  },
+  {
+    id: "coquito-rosa-s",
+    nombre: "Pollera de coquito",
+    talla: "S",
+    color: "Rosa",
+    descripcion: "De coquito marcada en tonos rosados y fiuccia",
+    tecnica: "Marcado (punto de cruz)",
+    estilo: "Coquito",
+    linea: "Damas",
+    precioSola: 350,
+    precioCombo: 675,
+    imagenUrl: "/alquiler/coquito-rosa-s.jpg",
+    fechasOcupadas: [],
+  },
+  {
+    id: "coquito-bordada-naranja-xl",
+    nombre: "Pollera bordada de coquito",
+    talla: "XL",
+    color: "Naranja",
+    descripcion: "Bordada en tonos naranjas, amarillos y rojo vino",
+    tecnica: "Bordado a mano",
+    estilo: "Coquito",
+    linea: "Damas",
+    precioSola: 350,
+    precioCombo: 600,
+    imagenUrl: "/alquiler/coquito-bordada-naranja-xl.jpg",
+    fechasOcupadas: [],
+  },
+  {
+    id: "montuna-santena-fiuccia-xl",
+    nombre: "Pollera Montuna Santeña",
+    talla: "XL",
+    color: "Fiuccia",
+    descripcion: "Marcada al ojo, tonos rosados y fiuccia.",
+    tecnica: "Marcado (punto de cruz)",
+    estilo: "Montuna",
+    linea: "Damas",
+    precioSola: 300,
+    precioCombo: 450,
+    imagenUrl: "/alquiler/montuna-santena-fiuccia-xl.jpg",
+    fechasOcupadas: [],
+  },
+  {
+    id: "lujo-zurcida-naranja-m",
+    nombre: "Pollera de lujo zurcida",
+    talla: "M",
+    color: "Naranja",
+    descripcion: "Zurcida tonos naranjas y peach",
+    tecnica: "Zurcido y calado",
+    estilo: "Lujo",
+    linea: "Lujo",
+    precioSola: 500,
+    precioCombo: 750,
+    imagenUrl: "/alquiler/lujo-zurcida-naranja-m.jpg",
+    fechasOcupadas: [],
   },
 ];

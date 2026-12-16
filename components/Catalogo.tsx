@@ -129,7 +129,7 @@ export default function Catalogo({
           }
         }}
         className={`boton-lleno w-full disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500 disabled:shadow-none ${
-          puedeSolicitar ? "boton-foto boton-foto-gala" : ""
+          puedeSolicitar ? "ring-1 ring-oro/20" : ""
         }`}
       >
         {texto}
@@ -182,7 +182,7 @@ export default function Catalogo({
             <button
               type="button"
               onClick={abrirSelectorFecha}
-              className="boton-lleno boton-foto boton-foto-gala w-full !px-6 !py-4 sm:w-auto"
+              className="boton-lleno w-full !px-6 !py-4 sm:w-auto"
             >
               {fecha === "" ? "Reservar fecha" : `Fecha: ${fechaBonita(fecha)}`}
             </button>
@@ -226,7 +226,7 @@ export default function Catalogo({
             type="button"
             onClick={() => setCatalogoAbierto(true)}
             aria-expanded={catalogoAbierto}
-            className="boton-lleno boton-foto boton-foto-oro mt-6 !px-7 !py-4"
+            className="boton-lleno mt-6 !px-7 !py-4"
           >
             {fecha === "" ? "Desplegar catálogo" : `Ver polleras para ${fechaBonita(fecha)}`}
           </button>
@@ -386,15 +386,16 @@ export default function Catalogo({
 
                       <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
                         <p className="font-display text-xl font-semibold text-vino">
-                          {formatoPrecio.format(pollera.precioSola)}
+                          Desde {formatoPrecio.format(pollera.precioSola)}
                           <span className="ml-1 font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-humo">
                             sola
                           </span>
                         </p>
                         <p className="text-xs font-semibold text-humo">
-                          {formatoPrecio.format(pollera.precioCombo)} con prendas y tembleques
+                          Desde {formatoPrecio.format(pollera.precioCombo)} con prendas y tembleques
                         </p>
                       </div>
+                      <p className="mt-2 text-[10px] leading-relaxed text-humo">El precio puede variar seg?n la fecha de uso.</p>
 
                       <button
                         type="button"
@@ -419,7 +420,7 @@ export default function Catalogo({
                           }
                         }}
                         className={`boton-lleno mt-5 w-full disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500 disabled:shadow-none ${
-                          puedeSolicitar ? "boton-foto boton-foto-gala" : ""
+                          puedeSolicitar ? "ring-1 ring-oro/20" : ""
                         }`}
                       >
                         {estado === "muy-pronto"
@@ -470,7 +471,7 @@ export default function Catalogo({
             <button
               type="button"
               onClick={() => setCatalogoAbierto(false)}
-              className="inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold text-humo transition hover:bg-white/70 hover:text-vino"
+              className="boton-fantasma !px-5 !py-3 !text-xs text-humo"
             >
               Ocultar catálogo
             </button>
@@ -531,7 +532,7 @@ export default function Catalogo({
                 type="button"
                 onClick={aplicarFecha}
                 disabled={fechaBorrador === "" || fechaBorradorMuyPronto}
-                className="boton-lleno boton-foto boton-foto-oro !px-5 !py-3 !text-xs disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500 disabled:shadow-none"
+                className="boton-lleno !px-5 !py-3 !text-xs disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500 disabled:shadow-none"
               >
                 Usar esta fecha
               </button>
@@ -547,7 +548,7 @@ export default function Catalogo({
               <button
                 type="button"
                 onClick={() => setSelectorFechaAbierto(false)}
-                className="inline-flex items-center justify-center rounded-full px-5 py-3 text-xs font-bold text-humo transition hover:bg-white/70 hover:text-vino"
+                className="boton-fantasma !px-5 !py-3 !text-xs text-humo"
               >
                 Cancelar
               </button>
@@ -565,14 +566,15 @@ export default function Catalogo({
             precio={
               <>
                 <p className="font-display text-3xl font-semibold text-vino">
-                  {formatoPrecio.format(fichaPollera.precioSola)}
+                  Desde {formatoPrecio.format(fichaPollera.precioSola)}
                   <span className="ml-1 font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-humo">
                     sola
                   </span>
                 </p>
                 <p className="mt-1 text-xs font-semibold text-humo">
-                  {formatoPrecio.format(fichaPollera.precioCombo)} con prendas y tembleques
+                  Desde {formatoPrecio.format(fichaPollera.precioCombo)} con prendas y tembleques
                 </p>
+                <p className="mt-2 text-[11px] leading-relaxed text-humo">El precio puede variar seg?n la fecha de uso.</p>
               </>
             }
             accion={accionFichaAlquiler(fichaPollera)}

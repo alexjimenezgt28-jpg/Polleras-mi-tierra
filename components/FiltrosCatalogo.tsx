@@ -182,7 +182,12 @@ function FiltrosCatalogoContenido({ filtros, facetas, modo, total }: Props) {
             onClick={() => setAbierto(true)}
             aria-haspopup="dialog"
             aria-expanded={abierto}
-            className="group inline-flex items-center gap-2 border border-vino/20 bg-white px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-vino transition hover:border-vino hover:bg-vino hover:text-crema"
+            aria-label={hayFiltros ? `Abrir filtros, ${activos} activos` : "Abrir filtros"}
+            className={`group inline-flex items-center gap-2.5 rounded-full border px-5 py-3 text-[11px] font-bold uppercase tracking-[0.16em] shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rosa/40 ${
+              hayFiltros
+                ? "border-vino bg-vino text-crema hover:bg-rosa hover:border-rosa"
+                : "border-vino/25 bg-white text-vino hover:border-vino hover:bg-vino hover:text-crema"
+            }`}
           >
             <svg
               viewBox="0 0 24 24"
@@ -192,15 +197,14 @@ function FiltrosCatalogoContenido({ filtros, facetas, modo, total }: Props) {
               strokeWidth="1.8"
               aria-hidden="true"
             >
-              <path d="M4 7h16M7 12h10M10 17h4" strokeLinecap="round" />
+              <path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h6M14 18h6" strokeLinecap="round" />
+              <circle cx="16" cy="6" r="2" />
+              <circle cx="8" cy="12" r="2" />
+              <circle cx="12" cy="18" r="2" />
             </svg>
-            {hayFiltros ? "Filtros" : "Filtrar"}
+            <span>{hayFiltros ? "Filtros" : "Filtrar y ordenar"}</span>
             {hayFiltros ? (
-              <span
-                className={`grid size-5 place-items-center rounded-full text-[10px] ${
-                  pendiente ? "bg-oro text-vino" : "bg-crema text-vino"
-                }`}
-              >
+              <span className="grid min-w-5 place-items-center rounded-full bg-oro px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-vino">
                 {activos}
               </span>
             ) : null}
@@ -224,7 +228,7 @@ function FiltrosCatalogoContenido({ filtros, facetas, modo, total }: Props) {
                 <button
                   type="button"
                   onClick={() => quitarResumen(item)}
-                  className="inline-flex items-center gap-1.5 border border-vino/15 bg-crema px-2.5 py-1.5 text-[10px] font-semibold text-vino transition hover:border-vino/40 hover:bg-white"
+                  className="chip-filtro chip-pollera inline-flex items-center gap-1.5 !px-2.5 !py-1.5 !text-[10px]"
                   aria-label={`Quitar ${item.etiqueta}`}
                 >
                   {item.etiqueta}

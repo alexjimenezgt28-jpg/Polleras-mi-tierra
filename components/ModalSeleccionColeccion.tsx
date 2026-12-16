@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -135,7 +135,7 @@ export default function ModalSeleccionColeccion({
           <button
             type="button"
             onClick={onCerrar}
-            className="rounded-full border border-vino/15 px-3 py-1.5 text-xs font-semibold text-vino hover:bg-white"
+            className="boton-contorno boton-sm !px-3 !py-1.5 !text-[11px]"
             aria-label="Cerrar"
           >
             Cerrar

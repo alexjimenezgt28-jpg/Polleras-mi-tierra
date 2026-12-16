@@ -56,10 +56,11 @@ describe("datos de ventas", () => {
     }
   });
 
-  it("las imágenes apuntan a archivos locales del catálogo o son nulas", () => {
+  it("las im?genes apuntan a archivos locales del cat?logo o son nulas", () => {
     for (const prenda of prendasVenta) {
       if (prenda.imagenUrl !== null) {
-        expect(prenda.imagenUrl).toMatch(/^\/polleras\//);
+        // Las prendas de venta usan la carpeta /ventas/; null se permite si no hay foto.
+        expect(prenda.imagenUrl).toMatch(/^\/ventas\//);
       }
     }
   });

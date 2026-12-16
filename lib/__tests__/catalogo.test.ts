@@ -65,7 +65,7 @@ describe("medidasDe", () => {
   });
 
   it("genera un mensaje de respaldo para tallas desconocidas", () => {
-    expect(medidasDe({ talla: "XL" })).toContain("Talla XL");
+    expect(medidasDe({ talla: "XXL" })).toContain("Talla XXL");
   });
 });
 
@@ -83,7 +83,7 @@ describe("colecciones del catálogo", () => {
   });
 
   it("excluye la pieza actual y prioriza el mismo estilo en similares", () => {
-    const actual = polleras.find((pollera) => pollera.id === "gala-roja");
+    const actual = polleras.find((pollera) => pollera.id === "coquito-bordada-naranja-xl");
 
     expect(actual).toBeDefined();
 

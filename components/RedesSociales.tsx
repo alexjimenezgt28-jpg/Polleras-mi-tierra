@@ -1,96 +1,4 @@
-import Image from "next/image";
 import { INSTAGRAM_URL, INSTAGRAM_USUARIO, enlaceWhatsApp } from "@/lib/contacto";
-
-const publicaciones = [
-  {
-    codigo: "DgWGcBHOmD7",
-    imagen: "/instagram/musa-chepo-2026.jpg",
-    titulo: "Musa Encantadora · Chepo 2026",
-    detalle: "Organdí suizo, punto chiquito y degradación menta.",
-  },
-  {
-    codigo: "DgUO_vjxkCc",
-    imagen: "/instagram/coronacion-chepo-2026.jpg",
-    titulo: "Pollera de coronación",
-    detalle: "Coral y naranja, con tembleques en ámbar.",
-  },
-  {
-    codigo: "DgYwxDdkbxo",
-    imagen: "/instagram/mes-de-la-patria-2026.jpg",
-    titulo: "Mes de la patria",
-    detalle: "Una despedida de noviembre llena de color.",
-  },
-  {
-    codigo: "DgTnu3Olgvr",
-    imagen: "/instagram/soberana-2026.jpg",
-    titulo: "Soberana 2026",
-    detalle: "Tradición e identidad en cada hilo.",
-  },
-  {
-    codigo: "DgJTB3jjutT",
-    imagen: "/instagram/pollera-blanca-2026.jpg",
-    titulo: "Letín bordado a mano",
-    detalle: "Mundillos, trencillas y encaje suizo.",
-  },
-  {
-    codigo: "DgOJU8PIFjj",
-    imagen: "/instagram/tradicion-en-tv-2026.jpg",
-    titulo: "Tradición en televisión",
-    detalle: "Nuestras polleras en A Toda Hora.",
-  },
-];
-
-const ideas = [
-  {
-    red: "Instagram",
-    formato: "Reel",
-    titulo: "Detrás de la aguja",
-    texto:
-      "Muestra el proceso: marcar, enjaretar y armar el rebozo. Los videos de manos trabajando generan confianza y se guardan.",
-  },
-  {
-    red: "Instagram",
-    formato: "Carrusel",
-    titulo: "La pollera del mes",
-    texto:
-      "Cuenta la historia de una pieza, su técnica, colores y a quién le quedó. Cierra con disponibilidad y un llamado a WhatsApp.",
-  },
-  {
-    red: "Instagram",
-    formato: "Colaboración",
-    titulo: "Créditos compartidos",
-    texto:
-      "Publica junto a fotógrafos, maquilladores y reinados. Etiquetar y compartir el post abre la puerta a nuevas audiencias.",
-  },
-  {
-    red: "WhatsApp",
-    formato: "Catálogo",
-    titulo: "Selección por fecha",
-    texto:
-      "Envía tres opciones según la fecha y el tipo de evento, con precio y enlace a la ficha. Menos preguntas, más decisión.",
-  },
-  {
-    red: "WhatsApp",
-    formato: "Postventa",
-    titulo: "Recordatorios útiles",
-    texto:
-      "Confirma prueba, entrega y devolución. Un mensaje claro el día anterior reduce ausencias y estrés.",
-  },
-  {
-    red: "Ambas",
-    formato: "Prueba social",
-    titulo: "Testimonios reales",
-    texto:
-      "Pide permiso para compartir fotos y frases de clientas. La prueba social pesa más que cualquier anuncio.",
-  },
-];
-
-const calendario = [
-  { dia: "Lunes", idea: "Detalle: un bordado, un tembleque o una tela." },
-  { dia: "Miércoles", idea: "Historia: técnica, origen o anécdota de la pieza." },
-  { dia: "Viernes", idea: "Probador: caída, movimiento y combinaciones." },
-  { dia: "Sábado", idea: "Clienta: foto autorizada y testimonio corto." },
-];
 
 function IconoInstagram({ className = "size-5" }: { className?: string }) {
   return (
@@ -176,127 +84,17 @@ export default function RedesSociales() {
                 WhatsApp
               </p>
               <h2 className="mt-3 font-display text-3xl font-semibold sm:text-4xl">
-                Digna Escudero
+                Alex Jimenez
               </h2>
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-humo">
                 Escríbenos para consultar disponibilidad, precios o coordinar una visita. Te
-                responde Digna Escudero.
+                responde Alex Jimenez.
               </p>
             </div>
           </a>
         </div>
       </section>
 
-      <section className="border-y border-vino/10 bg-white/35 py-16 lg:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <h2 className="titulo-editorial text-vino">La tradición, publicada.</h2>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-humo">
-                Una muestra de las publicaciones reales del perfil. Toca una imagen para abrirla
-                en Instagram y ver el resto.
-              </p>
-            </div>
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="boton-contorno"
-            >
-              Ver perfil completo ↗
-            </a>
-          </div>
-
-          <div className="mt-9 grid grid-cols-2 gap-3 md:grid-cols-3">
-            {publicaciones.map((publicacion) => (
-              <article
-                key={publicacion.codigo}
-                className="group overflow-hidden border border-vino/15 bg-crema/80"
-              >
-                <a
-                  href={`https://www.instagram.com/p/${publicacion.codigo}/`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="relative block aspect-square overflow-hidden"
-                >
-                  <Image
-                    src={publicacion.imagen}
-                    alt={`Publicación de Instagram: ${publicacion.titulo}`}
-                    fill
-                    sizes="(min-width: 768px) 30vw, 46vw"
-                    className="object-cover transition duration-700 group-hover:scale-105"
-                  />
-                  <span className="absolute right-3 top-3 border border-crema/30 bg-vino/65 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-crema backdrop-blur-sm">
-                    Ver en IG ↗
-                  </span>
-                </a>
-                <div className="p-4">
-                  <p className="font-display text-lg font-semibold text-vino">
-                    {publicacion.titulo}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-humo">{publicacion.detalle}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <p className="mt-4 text-xs leading-relaxed text-humo">
-            Publicaciones reales tomadas del perfil público de Instagram. Los créditos completos
-            están en cada publicación.
-          </p>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
-        <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-14">
-          <div>
-            <h2 className="titulo-editorial text-vino">Contenido que vende confianza.</h2>
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-humo">
-              No se trata de publicar por publicar. Cada pieza debe mostrar el trabajo, resolver
-              una duda o acercar a la próxima clienta a su fecha.
-            </p>
-
-            <div className="mt-7 border border-vino/15 bg-white/60 p-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-oro">
-                Ritmo semanal
-              </p>
-              <ul className="mt-3 grid gap-3">
-                {calendario.map((item) => (
-                  <li
-                    key={item.dia}
-                    className="grid gap-1 border-b border-vino/10 pb-3 last:border-b-0 last:pb-0 sm:grid-cols-[5.5rem_1fr] sm:gap-3"
-                  >
-                    <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-rosa">
-                      {item.dia}
-                    </span>
-                    <span className="text-sm leading-relaxed text-humo">{item.idea}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            {ideas.map((idea) => (
-              <article
-                key={`${idea.red}-${idea.titulo}`}
-                className="border border-vino/15 bg-crema/80 p-5 transition duration-300 hover:-translate-y-1 hover:border-rosa/40 hover:bg-white"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-rosa">
-                    {idea.red}
-                  </span>
-                  <span className="border border-oro/50 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-vino/60">
-                    {idea.formato}
-                  </span>
-                </div>
-                <h3 className="mt-4 font-display text-xl font-semibold text-vino">{idea.titulo}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-humo">{idea.texto}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
     </>
   );
 }

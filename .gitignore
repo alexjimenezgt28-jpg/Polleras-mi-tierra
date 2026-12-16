@@ -54,3 +54,4 @@ dist/
 # opencode
 .opencode/node_modules/
 
+docs/datos-reales.xlsx

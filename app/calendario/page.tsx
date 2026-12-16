@@ -278,7 +278,7 @@ export default async function CalendarioPage({
                           </div>
                           <Link
                             href={`/calendario?id=${reserva.id}`}
-                            className="rounded-full border border-rose-200 px-3 py-1 text-xs font-semibold text-vino hover:bg-crema"
+                            className="boton-contorno boton-sm !px-3 !py-1.5 !text-[11px]"
                           >
                             Editar agenda
                           </Link>
@@ -294,7 +294,7 @@ export default async function CalendarioPage({
                               <input type="hidden" name="id" value={reserva.id} />
                               <BotonEnvio
                                 pendiente="Registrando..."
-                                className="rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                                className="boton-fantasma boton-sm !border !border-stone-200/80 !bg-white/70 !px-3 !py-1.5 !text-[11px] !text-stone-700"
                               >
                                 Ya avisé
                               </BotonEnvio>

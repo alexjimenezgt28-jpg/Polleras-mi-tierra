@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { solicitarReserva } from "@/app/actions";
 import CheckboxConsentimiento from "@/components/CheckboxConsentimiento";
 import FotoPollera from "@/components/FotoPollera";
+import ModalExitoReserva from "@/components/ModalExitoReserva";
 import type { Pollera } from "@/lib/catalogo";
 import {
   ACCESORIOS_LOOK,
@@ -36,8 +37,18 @@ export default function LookBuilder({
   const [modo, setModo] = useState<ModoLook>("sola");
   const [seleccionados, setSeleccionados] = useState<string[]>([]);
   const [estado, action, pendiente] = useActionState(solicitarReserva, estadoInicial);
+  const [modalExitoAbierto, setModalExitoAbierto] = useState(false);
+  const ultimoMensaje = useRef("");
 
   const pollera = polleras.find((item) => item.id === polleraId) ?? polleras[0];
+
+  // Muestra confirmación grande al registrar la solicitud desde el Look Builder.
+  useEffect(() => {
+    if (estado.ok && estado.mensaje !== "" && estado.mensaje !== ultimoMensaje.current) {
+      ultimoMensaje.current = estado.mensaje;
+      setModalExitoAbierto(true);
+    }
+  }, [estado]);
 
   // El total se recalcula en cada cambio para que la clienta vea el efecto al instante.
   const precio = useMemo(
@@ -122,7 +133,7 @@ export default function LookBuilder({
             >
               <span className="block text-sm font-semibold text-vino">Solo la pollera</span>
               <span className="mt-1 block font-display text-lg font-semibold text-vino">
-                {dinero.format(pollera.precioSola)}
+                Desde {dinero.format(pollera.precioSola)}
               </span>
               <span className="mt-1 block text-xs text-humo">
                 La pieza principal, lista para tu prueba.
@@ -142,7 +153,7 @@ export default function LookBuilder({
                 Con prendas y tembleques
               </span>
               <span className="mt-1 block font-display text-lg font-semibold text-vino">
-                {dinero.format(pollera.precioCombo)}
+                Desde {dinero.format(pollera.precioCombo)}
               </span>
               <span className="mt-1 block text-xs text-humo">
                 Incluye camisa, enagua y tembleques.
@@ -220,7 +231,7 @@ export default function LookBuilder({
             Total del look
           </span>
           <span className="font-display text-2xl font-semibold text-vino">
-            {dinero.format(precio.total)}
+            Desde {dinero.format(precio.total)}
           </span>
         </div>
         <p className="mt-1 text-[10px] leading-relaxed text-humo">
@@ -297,20 +308,23 @@ export default function LookBuilder({
           <button
             type="submit"
             disabled={pendiente}
-            className="boton-lleno boton-foto boton-foto-gala w-full !px-5 !py-3 !text-xs disabled:opacity-60"
+            className="boton-lleno w-full !px-5 !py-3 !text-xs disabled:opacity-60"
           >
             {pendiente ? "Enviando..." : "Solicitar este look"}
           </button>
 
-          {estado.mensaje !== "" && (
-            <p
-              role="status"
-              className={`text-xs font-medium ${estado.ok ? "text-emerald-800" : "text-rosa"}`}
-            >
+          {!estado.ok && estado.mensaje !== "" && (
+            <p role="status" className="text-xs font-medium text-rosa">
               {estado.mensaje}
             </p>
           )}
         </form>
+
+        <ModalExitoReserva
+          abierto={modalExitoAbierto}
+          mensaje={estado.mensaje}
+          onCerrar={() => setModalExitoAbierto(false)}
+        />
       </aside>
     </div>
   );

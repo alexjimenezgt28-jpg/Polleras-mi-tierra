@@ -89,21 +89,21 @@ export default async function PanelRecordatorios() {
                     href={`https://wa.me/${telefono}?text=${encodeURIComponent(texto)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-full border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
+                    className="boton-fantasma boton-sm !border !border-emerald-200/80 !bg-emerald-50/70 !px-3 !py-1.5 !text-[11px] !text-emerald-800"
                   >
                     Enviar por WhatsApp
                   </a>
                   {aviso.reserva.clienteCorreo === null ? null : (
                     <a
                       href={`mailto:${aviso.reserva.clienteCorreo}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(texto)}`}
-                      className="rounded-full border border-vino/20 px-3 py-1 text-xs font-semibold text-vino hover:bg-crema"
+                      className="boton-contorno boton-sm !px-3 !py-1.5 !text-[11px]"
                     >
                       Enviar por correo
                     </a>
                   )}
                   <a
                     href={`tel:${aviso.reserva.clienteTelefono}`}
-                    className="rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                    className="boton-fantasma boton-sm !border !border-stone-200/80 !bg-white/70 !px-3 !py-1.5 !text-[11px] !text-stone-700"
                   >
                     Llamar
                   </a>
@@ -113,7 +113,7 @@ export default async function PanelRecordatorios() {
                       <input type="hidden" name="tab" value="recordatorios" />
                       <BotonEnvio
                         pendiente="Registrando..."
-                        className="rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                        className="boton-fantasma boton-sm !border !border-stone-200/80 !bg-white/70 !px-3 !py-1.5 !text-[11px] !text-stone-700"
                       >
                         Marcar como avisado
                       </BotonEnvio>

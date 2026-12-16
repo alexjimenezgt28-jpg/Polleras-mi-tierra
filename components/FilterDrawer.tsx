@@ -460,7 +460,7 @@ export default function FilterDrawer({
             type="button"
             onClick={onCerrar}
             aria-label="Cerrar filtros"
-            className="grid size-9 shrink-0 place-items-center rounded-full border border-vino/15 text-vino transition hover:bg-vino hover:text-crema"
+            className="boton-contorno !grid !size-9 !place-items-center !p-0"
           >
             <svg
               viewBox="0 0 24 24"
@@ -644,7 +644,7 @@ export default function FilterDrawer({
               <button
                 type="button"
                 onClick={onLimpiar}
-                className="font-semibold text-vino underline decoration-vino/25 underline-offset-4 transition hover:text-rosa"
+                className="boton-fantasma !px-2 !py-1 !text-xs font-semibold !text-vino underline decoration-vino/25 underline-offset-4"
               >
                 Limpiar todo
               </button>
@@ -653,7 +653,7 @@ export default function FilterDrawer({
           <button
             type="button"
             onClick={onCerrar}
-            className="w-full bg-vino px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.18em] text-crema transition hover:bg-rosa"
+            className="boton-lleno w-full !px-5 !py-3.5 !text-[11px] uppercase tracking-[0.18em]"
           >
             Ver {total} {total === 1 ? "resultado" : "resultados"}
           </button>

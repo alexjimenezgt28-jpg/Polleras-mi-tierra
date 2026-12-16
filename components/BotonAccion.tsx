@@ -39,10 +39,10 @@ export default function BotonAccion({
       ))}
       <BotonEnvio
         pendiente={pendiente}
-        className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+        className={`boton-sm ${
           estilo === "fuerte"
-            ? "border-vino/20 text-vino hover:bg-crema"
-            : "border-stone-200 text-stone-700 hover:bg-stone-100"
+            ? "boton-contorno !px-3 !py-1.5 !text-[11px]"
+            : "boton-fantasma !border !border-stone-200/80 !bg-white/70 !px-3 !py-1.5 !text-[11px] !text-stone-700"
         }`}
       >
         {etiqueta}

@@ -407,7 +407,7 @@ export default async function Laboratorio({
                     <input type="hidden" name="id" value={bloqueo.id} />
                     <BotonEnvio
                       pendiente="Quitando..."
-                      className="rounded-full border border-rose-200 px-3 py-1 text-xs font-semibold text-vino hover:bg-rose-50"
+                      className="boton-contorno boton-sm !px-3 !py-1.5 !text-[11px]"
                     >
                       Quitar
                     </BotonEnvio>
@@ -451,7 +451,7 @@ export default async function Laboratorio({
                         href={`https://wa.me/${avisoItem.reserva.clienteTelefono.replace(/\D/g, "")}?text=${encodeURIComponent(texto)}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-full border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
+                        className="boton-fantasma boton-sm !border !border-emerald-200/80 !bg-emerald-50/70 !px-3 !py-1.5 !text-[11px] !text-emerald-800"
                       >
                         WhatsApp
                       </a>
@@ -460,7 +460,7 @@ export default async function Laboratorio({
                           <input type="hidden" name="id" value={avisoItem.reserva.id} />
                           <BotonEnvio
                             pendiente="Registrando..."
-                            className="rounded-full border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                            className="boton-fantasma boton-sm !border !border-stone-200/80 !bg-white/70 !px-3 !py-1.5 !text-[11px] !text-stone-700"
                           >
                             Ya avisé
                           </BotonEnvio>
