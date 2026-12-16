@@ -1,92 +1,47 @@
-# Reglas de negocio
+# Reglas de negocio — Polleras de Mi Tierra
 
-## Reservas
+## 1. Reserva y depósito
+- La pollera **no se aparta** solo por preguntar ni por enviar la solicitud.
+- La fecha se bloquea únicamente cuando el **depósito está verificado**.
+- Si dos clientas quieren la misma pollera para la misma fecha, se la lleva la primera que realice el depósito.
+- La solicitud enviada queda como "pendiente" hasta que el equipo confirme el depósito.
 
-| Código | Regla |
-| --- | --- |
-| RN-01 | Toda solicitud nace en estado `PENDIENTE`. |
-| RN-02 | Una fecha solo queda apartada cuando el equipo confirma el depósito. |
-| RN-03 | La fecha de reserva debe tener al menos 3 días de anticipación. |
-| RN-04 | No pueden existir dos reservas `CONFIRMADA` para la misma pollera y fecha. |
-| RN-05 | Si dos personas solicitan la misma pollera y fecha, la primera confirmación gana y la segunda se marca `CANCELADA`. |
-| RN-06 | Una reserva ya revisada no puede confirmarse dos veces. |
-| RN-07 | El monto del depósito debe ser mayor que cero. |
-| RN-08 | Los métodos de pago permitidos son `YAPPY` y `TRANSFERENCIA`. |
-| RN-09 | Las modalidades permitidas son `POLLERA_SOLA` y `POLLERA_CON_PRENDAS`. |
-| RN-10 | Al marcar una devolución se registra la fecha de hoy si no había una. |
-| RN-11 | Una reserva ya devuelta no puede marcarse como devuelta otra vez. |
-| RN-12 | Al cancelar una reserva se libera el bloqueo de la fecha. |
-| RN-13 | La solicitud pública exige nombre, teléfono válido y correo válido, y limita la longitud de los campos. |
+## 2. Disponibilidad y doble reserva
+- Una pollera confirmada para una fecha no puede volver a confirmarse para la misma fecha.
+- El sistema debe impedir doble reserva confirmada (regla crítica con prueba automatizada).
+- Cancelaciones liberan la fecha solo cuando el equipo lo registra.
 
-## Agenda
+## 3. Alquiler vs venta
+- Alquiler: polleras con fecha, depósito y coordinación de prueba/entrega.
+- Venta: prendas en tabla `prendas_venta`, sin fecha ni depósito de alquiler; pueden estar activas o vendidas (`vendida = true`).
+- El catálogo de ventas debe distinguir visualmente las prendas vendidas.
 
-| Código | Regla |
-| --- | --- |
-| RN-20 | Las fechas de prueba, entrega y devolución usan formato `YYYY-MM-DD`. |
-| RN-21 | Las notas y fechas vacías se guardan como nulas. |
-| RN-22 | Toda corrección de datos se anota en las notas con fecha y hora de Panamá. |
+## 4. Precios
+- Los montos se muestran como "Desde B/. X" cuando el precio puede variar.
+- Debe mostrarse el aviso: "El precio puede variar según la fecha de uso."
+- El combo (pollera + prendas + tembleques) tiene precio propio (`precioCombo`).
+- El Look Builder suma pollera, prendas y accesorios y muestra el total en tiempo real.
 
-## Catálogo
+## 5. Accesorios y conjuntos
+- La clienta puede alquilar solo la pollera o el combo con prendas y tembleques.
+- Los accesorios se asocian a la pollera mediante `pollera_accesorios`.
+- El Look Builder permite armar el conjunto antes de solicitar.
 
-| Código | Regla |
-| --- | --- |
-| RN-30 | El alquiler muestra solo polleras. |
-| RN-31 | La venta muestra solo prendas para vestir; excluye tembleques, joyero y zapatos. |
-| RN-32 | Las líneas disponibles son `Damas`, `Niñas` y `Lujo`. |
-| RN-33 | Si la prenda no declara línea, se deduce por el nombre o por el estilo. |
-| RN-34 | Las medidas se toman del artículo o de la tabla por talla. |
-| RN-35 | Los filtros de alquiler son color, talla, estilo y técnica. |
-| RN-36 | Los filtros de venta son color, talla, estilo y categoría. |
+## 6. Consentimiento y datos personales
+- Toda solicitud de reserva requiere aceptar el consentimiento de tratamiento de datos (Ley 81 de 2019).
+- El consentimiento se guarda en la tabla `consentimientos` vinculado a la reserva.
+- Deben existir páginas de Términos, Privacidad, Cookies y Reembolso.
 
-## Look Builder
+## 7. Acceso del equipo
+- El panel `/equipo` se protege con código (`CODIGO_EQUIPO`) y sesión firmada.
+- Es multiusuario: la dueña y su personal pueden trabajar en red.
+- El equipo confirma depósitos, revisa notificaciones y gestiona reservas.
 
-| Código | Regla |
-| --- | --- |
-| RN-50 | En modo `sola` el precio base es el precio de la pollera sola. |
-| RN-51 | En modo `combo` el precio base es el precio de la pollera con prendas y tembleques. |
-| RN-52 | En modo `combo`, camisa, enagua y tembleques se muestran como incluidos (precio `0`) y no se vuelven a cobrar. |
-| RN-53 | Los accesorios adicionales (joyero, zapatillas, velo y maquillaje) se suman siempre al total. |
-| RN-54 | Los accesorios desconocidos se ignoran: el servidor no confía en precios enviados desde el navegador. |
-| RN-55 | El resumen del look se guarda en las notas de la reserva con el prefijo `Look:` y un máximo de 400 caracteres. |
+## 8. Comunicación y recordatorios
+- El sistema envía correos de confirmación/solicitud cuando está configurado Resend o Mailjet.
+- Se registran correos enviados en `correos_enviados`.
+- Se prevén recordatorios de prueba, entrega y devolución.
 
-## Mis polleras (favoritos)
-
-| Código | Regla |
-| --- | --- |
-| RN-60 | "Mis polleras" vive en el navegador (`localStorage`, clave `polleras:closet:v2`); no requiere cuenta. |
-| RN-61 | Se permiten hasta 30 colecciones y 60 piezas por colección. |
-| RN-62 | Los datos viejos o corruptos se normalizan sin romper la vista; la versión anterior se migra marcando lo existente como visto. |
-| RN-63 | Una pieza recién agregada se marca como nueva; al revisar la lista se marca como vista y el aviso se apaga. |
-| RN-64 | Una misma pieza guardada en dos colecciones cuenta una sola vez en el aviso general, pero cada colección conserva su indicador. |
-
-## Notificaciones del equipo
-
-| Código | Regla |
-| --- | --- |
-| RN-70 | Confirmar una reserva desde el enlace del correo crea una notificación para el equipo. |
-| RN-71 | La notificación se guarda en la base de datos; si no hay base o falla, queda en memoria como respaldo. |
-| RN-72 | El panel lista como máximo las 30 notificaciones más recientes, primero las nuevas. |
-| RN-73 | Las notificaciones solo se consultan con la sesión válida del área del equipo. |
-
-## Correos y accesos
-
-| Código | Regla |
-| --- | --- |
-| RN-40 | El enlace de confirmación del correo debe tener un token válido de 32 caracteres hexadecimales. |
-| RN-41 | El token depende de la reserva y del tipo de correo (`RESERVA`, `CITA`, `DEVOLUCION`). |
-| RN-42 | Si faltan credenciales de correo, el evento se registra sin enviar. |
-| RN-43 | El área del equipo exige un código configurado en `CODIGO_EQUIPO`. |
-| RN-44 | El código del equipo se compara en tiempo constante, nunca en texto plano dentro de la base. |
-| RN-45 | Sin base de datos configurada, la aplicación funciona en modo ejemplo con datos en memoria. |
-| RN-46 | Los enlaces de confirmación se firman con `SECRETO_CONFIRMACION`; si falta, el botón de confirmación no se emite. |
-| RN-47 | El enlace de confirmación es idempotente: repetir el clic no duplica el bloqueo ni la notificación. |
-| RN-48 | El enlace válido confirma la reserva y registra la marca `confirmacionCorreoEn`, separada del depósito. |
-| RN-49 | Si la fecha ya está ocupada por otra reserva confirmada, la confirmación por enlace se rechaza y no cambia el estado. |
-
-## Consentimiento legal
-
-| Código | Regla |
-| --- | --- |
-| RN-80 | La solicitud exige aceptar por separado Términos y Privacidad. |
-| RN-81 | Cada aceptación se registra con fecha, IP, navegador, versión y hash del documento. |
-| RN-82 | La evidencia se agrupa por `grupoId` y se enlaza de forma lógica a la reserva. |
+## 9. Modo ejemplo
+- Si no hay `DATABASE_URL` válida, la app puede usar datos de ejemplo para demo.
+- Con base de datos real, el catálogo debe leer de PostgreSQL y mostrar origen "real".
