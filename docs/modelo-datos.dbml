@@ -1,0 +1,102 @@
+Project AJ_Polleras_Mi_Tierra {
+  database_type: 'PostgreSQL'
+}
+
+Table polleras {
+  id varchar [pk]
+  nombre varchar
+  talla varchar
+  color varchar
+  descripcion text
+  tecnica varchar
+  estilo varchar
+  precio numeric
+  precioCombo numeric
+  imagenUrl varchar
+  activa boolean
+  creadoEn timestamptz
+}
+
+Table prendas_venta {
+  id varchar [pk]
+  nombre varchar
+  categoria varchar
+  talla varchar
+  color varchar
+  descripcion text
+  precio numeric
+  imagenUrl varchar
+  activa boolean
+  vendida boolean
+  creadoEn timestamptz
+}
+
+Table accesorios {
+  id varchar [pk]
+  nombre varchar
+  tipo varchar
+  precio numeric
+  activo boolean
+}
+
+Table pollera_accesorios {
+  polleraId varchar [ref: > polleras.id]
+  accesorioId varchar [ref: > accesorios.id]
+  indexes {
+    (polleraId, accesorioId) [pk]
+  }
+}
+
+Table usuarios {
+  id varchar [pk]
+  nombre varchar
+  telefono varchar
+  correo varchar
+  rol varchar
+  activo boolean
+}
+
+Table reservas {
+  id varchar [pk]
+  polleraId varchar [ref: > polleras.id]
+  clientaNombre varchar
+  clientaTelefono varchar
+  fechaEvento date
+  estado varchar
+  consentimientoId varchar
+  creadoEn timestamptz
+}
+
+Table bloqueos_pollera {
+  id varchar [pk]
+  polleraId varchar [ref: > polleras.id]
+  fecha date
+  reservaId varchar [ref: > reservas.id]
+  creadoEn timestamptz
+}
+
+Table consentimientos {
+  id varchar [pk]
+  reservaId varchar [ref: > reservas.id]
+  aceptado boolean
+  fecha timestamptz
+  versionTexto varchar
+}
+
+Table notificaciones {
+  id varchar [pk]
+  tipo varchar
+  mensaje text
+  leida boolean
+  creadoEn timestamptz
+}
+
+Table correos_enviados {
+  id varchar [pk]
+  destinatario varchar
+  asunto varchar
+  estado varchar
+  creadoEn timestamptz
+}
+
+Ref: reservas.consentimientoId > consentimientos.id

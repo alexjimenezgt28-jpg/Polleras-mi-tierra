@@ -1,219 +1,79 @@
-# Diagramas de arquitectura
+# Arquitectura final — Polleras de Mi Tierra
 
-## Arquitectura de alto nivel (original)
+## Resumen
+Aplicación web fullstack para alquiler y venta de polleras típicas panameñas.
+Frontend y backend en Next.js 16 (App Router), React 19, TypeScript estricto y Tailwind CSS 4.
+Persistencia en PostgreSQL 15+ mediante Prisma 8. Correos con Resend o Mailjet.
+Panel de equipo multiusuario protegido por código y sesión firmada.
 
-Versión de arranque: una sola aplicación Next.js que mostraba el catálogo y guardaba las solicitudes, con base de datos y correo como pasos posteriores. La imagen siguiente es el diagrama de alto nivel enviado al profesor al inicio del semestre; el diagrama Mermaid que aparece después es su representación editable.
+## Stack principal
+- Next.js 16 (App Router), React 19, TypeScript.
+- Tailwind CSS 4 y Framer Motion.
+- Prisma 8 con PostgreSQL 15+. Contrato en src/prisma/contract.prisma.
+- Resend o Mailjet para correo transaccional.
+- Fotos locales en public/alquiler, public/ventas y public/logo.
+- Despliegue objetivo en Vercel.
 
-![Diagrama de arquitectura de alto nivel original](./arquitectura-alto-nivel-original.png)
+## Capas
+1. Presentación (app/ y components/):
+   - Catálogo de alquiler y ventas, fichas/modales, Look Builder, Lookbook, Mis polleras, páginas legales y panel /equipo.
+   - Animaciones con Framer Motion respetando prefers-reduced-motion.
+2. Dominio y API (API Routes, Server Actions y lib/):
+   - /api/confirmar-correo, /api/confirmar-reserva/[id], /api/notificaciones.
+   - Reglas de reserva, disponibilidad, bloqueo por fecha y consentimiento.
+3. Persistencia (Prisma + PostgreSQL):
+   - polleras, prendas_venta, accesorios, pollera_accesorios, reservas, bloqueos_pollera, usuarios, consentimientos, notificaciones, correos_enviados.
+   - Fotos locales: /alquiler/<archivo>.jpg y /ventas/<archivo>.jpg.
+4. Servicios externos:
+   - Correo: Resend o Mailjet.
+   - Cobro/depósito: flujo actual con Yappy/transferencia gestionado por el equipo; sin pasarela automática todavía.
+   - WhatsApp: contacto directo.
+5. Panel de equipo:
+   - Ruta /equipo protegida por CODIGO_EQUIPO y sesión firmada.
+   - Pestañas de reservas, notificaciones, recordatorios, clientas y reportes.
+6. Legal y consentimiento:
+   - Páginas /terminos, /privacidad, /cookies y /reembolso.
+   - Tabla consentimientos vinculada a la solicitud (Ley 81 de 2019).
+7. Proceso e IA:
+   - OpenCode, DeepSeek en la nube y Ollama local (qwen2.5-coder:3b) como alternativa.
+   - Skills de diseño inspiradas en Emil Kowalski e Impeccable.
+   - Registro en docs/ai-development-log.md.
 
-```mermaid
-flowchart LR
-    U[Clienta] --> W[App Next.js]
-    E[Equipo] --> W
-    W --> C[Catalogo y solicitudes]
-    C --> D[(Datos)]
-```
+## Flujo principal de alquiler
+1. La clienta explora /alquiler o /catalogo.
+2. Abre la ficha, elige fecha o arma su conjunto en Look Builder.
+3. Envía la solicitud aceptando el consentimiento.
+4. El equipo revisa en /equipo y confirma el depósito.
+5. La fecha queda bloqueada en bloqueos_pollera y se evita doble reserva.
+6. Se coordinan prueba, entrega y devolución.
 
-## Arquitectura de alto nivel (final)
+## Alquiler y venta
+- Alquiler: polleras con fecha, depósito y coordinación.
+- Venta: tabla prendas_venta (modelo PrendaVenta), sin reserva ni fecha; activa/vendida.
+- El catálogo de ventas distingue visualmente las prendas vendidas.
 
-Versión implementada. Se separan presentación, acciones, dominio, persistencia e integraciones. Existe un modo ejemplo cuando no hay base de datos.
+## Modelo de datos
+- Documento principal: docs/modelo-datos.md.
+- Diagrama lógico: docs/modelo-datos.dbml (compatible con dbdiagram.io).
+- Fuente de verdad de columnas y tipos: src/prisma/contract.prisma.
+- Entidades: polleras, prendas_venta, accesorios, pollera_accesorios, reservas, bloqueos_pollera, usuarios, consentimientos, notificaciones, correos_enviados.
+- Relaciones clave:
+  - polleras 1:N reservas.
+  - polleras 1:N bloqueos_pollera.
+  - polleras N:M accesorios mediante pollera_accesorios.
+  - consentimientos vinculados a la solicitud/reserva.
+  - prendas_venta independiente de reservas.
 
-```mermaid
-flowchart TB
-    subgraph Cliente
-        U[Clienta]
-        E[Equipo]
-    end
+## Diagrama de arquitectura
+- Diagrama de alto nivel: docs/arquitectura-alto-nivel-original.png (si está presente en el repo).
+- Diagrama lógico de datos: docs/modelo-datos.dbml.
 
-    subgraph Aplicacion["Aplicacion Next.js 16"]
-        P[Paginas App Router]
-        A[Server Actions]
-        R[API /api/confirmar-correo]
-        L[Logica de negocio lib]
-    end
+## Despliegue
+- Desarrollo: npm run dev en http://localhost:3000.
+- Producción recomendada: Vercel con DATABASE_URL, SITE_URL, CODIGO_EQUIPO, SECRETO_CONFIRMACION y credenciales de correo.
+- Dominio objetivo: pollerasmitierra.com (primero subdominio .vercel.app).
 
-    subgraph Datos
-        O[Prisma 8]
-        DB[(PostgreSQL)]
-        MEM[Modo ejemplo en memoria]
-    end
-
-    subgraph Correo
-        RES[Resend]
-        MJ[Mailjet]
-    end
-
-    U --> P
-    E --> P
-    P --> A
-    P --> R
-    A --> L
-    R --> L
-    L --> O
-    L --> MEM
-    O --> DB
-    L --> RES
-    L --> MJ
-```
-
-## Flujo de una reserva
-
-```mermaid
-sequenceDiagram
-    participant C as Clienta
-    participant P as Pagina
-    participant S as Server Action
-    participant L as lib/reservas
-    participant DB as Base de datos
-    participant M as Correo
-
-    C->>P: Envia solicitud
-    P->>S: solicitarReserva
-    S->>L: crearReserva
-    L->>L: Valida pollera y anticipacion
-    L->>DB: Guarda reserva PENDIENTE
-    L-->>S: Reserva creada
-    S->>M: Avisa a clienta y equipo
-    S-->>P: Mensaje de resultado
-    P-->>C: Confirmacion
-
-    Note over L,DB: La fecha se aparta solo cuando el equipo confirma el deposito.
-```
-
-## Flujo de desarrollo con IA
-
-```mermaid
-flowchart LR
-    H[Persona directora] -->|define objetivo| AG[Agentes de IA]
-    AG --> AN[Analisis]
-    AG --> BE[Backend]
-    AG --> FE[Frontend]
-    AG --> QA[Pruebas]
-    AG --> DOC[Documentacion]
-    AN --> G[Git: branches y commits]
-    BE --> G
-    FE --> G
-    QA --> G
-    DOC --> G
-    G --> V{lint, tipos, pruebas}
-    V -->|ok| H
-    V -->|falla| AG
-```
-
-## Nota sobre la versión original
-
-La imagen `arquitectura-alto-nivel-original.png` corresponde al diagrama enviado al profesor al inicio del semestre y se conserva sin retoques como evidencia del punto de partida. El diagrama Mermaid de arriba la representa de forma editable. La diferencia principal con la versión final es que esta agrega acciones de servidor, integración de correo, control de acceso del equipo, notificaciones, consentimiento y modo ejemplo.
-
-## Modelo de datos (ER)
-
-Entidades del contrato Prisma 8 (`src/prisma/contract.prisma`). Las claves son `PK` (primaria), `FK` (foránea) y `UK` (única).
-
-```mermaid
-erDiagram
-    USUARIO ||--o{ RESERVA : "registra"
-    POLLERA ||--o{ RESERVA : "se alquila en"
-    POLLERA ||--o{ BLOQUEO_POLLERA : "se bloquea"
-    RESERVA ||--o| BLOQUEO_POLLERA : "aparta la fecha"
-    POLLERA ||--o{ POLLERA_ACCESORIO : "ofrece"
-    ACCESORIO ||--o{ POLLERA_ACCESORIO : "combina con"
-    RESERVA ||--o{ CORREO_ENVIO : "genera"
-    RESERVA |o--o{ CONSENTIMIENTO : "se respalda con"
-
-    USUARIO {
-        string id PK
-        string nombre
-        string telefono UK
-        string correo UK
-        string rol
-        boolean activo
-        datetime creadoEn
-    }
-
-    POLLERA {
-        string id PK
-        string nombre
-        string talla
-        string color
-        string descripcion
-        string tecnica
-        string estilo
-        decimal precio
-        decimal precioCombo
-        string imagenUrl
-        boolean activa
-        datetime creadoEn
-    }
-
-    ACCESORIO {
-        string id PK
-        string nombre
-        string tipo
-        decimal precio
-        boolean activo
-    }
-
-    POLLERA_ACCESORIO {
-        string id PK
-        string polleraId FK
-        string accesorioId FK
-    }
-
-    RESERVA {
-        string id PK
-        string clienteNombre
-        string clienteTelefono
-        string clienteCorreo
-        date fechaReserva
-        string estado
-        string modalidad
-        string metodoPago
-        decimal depositoMonto
-        datetime depositoConfirmadoEn
-        string notas
-        datetime creadoEn
-        datetime actualizadoEn
-        string polleraId FK
-        string usuarioId FK
-    }
-
-    BLOQUEO_POLLERA {
-        string id PK
-        date fecha
-        datetime creadoEn
-        string polleraId FK
-        string reservaId FK
-    }
-
-    CORREO_ENVIO {
-        string id PK
-        string tipo
-        string destinatario
-        string asunto
-        string estado
-        string error
-        datetime creadoEn
-        string reservaId FK
-    }
-
-    CONSENTIMIENTO {
-        string id PK
-        string grupoId
-        string origen
-        string documento
-        string version
-        string hash
-        string correo
-        string reservaId
-        string ip
-        string userAgent
-        datetime aceptadoEn
-        datetime creadoEn
-    }
-```
-
-Notas:
-
-- `BLOQUEO_POLLERA.reservaId` es único: una fecha apartada pertenece a una sola reserva.
-- `CONSENTIMIENTO.reservaId` no es una foránea del contrato: enlaza de forma lógica la evidencia con la reserva y se agrupa por `grupoId`.
-- Los accesorios ya existen en el modelo (`ACCESORIO`, `POLLERA_ACCESORIO`). El Look Builder usa por ahora el catálogo de `lib/look.ts`; cuando se carguen accesorios reales, `calcularLook` puede leer de esas tablas sin cambiar la interfaz.
-- Las fechas se guardan como `date` para reservas y bloqueos, y como `datetime` para las marcas de auditoría.
+## Calidad
+- npm run lint, npm run typecheck, npm test (155 pruebas), npm run build y npm run check:secrets.
+- CI de GitHub Actions en verde.
+- Regla crítica de no doble reserva con prueba automatizada.
